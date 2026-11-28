@@ -10,7 +10,7 @@ function randomWord(): WordEntry {
 }
 
 function tilesFor(word: WordEntry): string[] {
-  return Math.random() < 0.5 ? word.syllables : [...word.syllables].reverse()
+  return Math.random() < 0.5 ? word.syllables : word.syllables.toReversed()
 }
 
 /** Poziom 3: tapnij sylaby w dobrej kolejności, żeby złożyć cały wyraz. */
