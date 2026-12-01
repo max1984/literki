@@ -1,14 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ALPHABET, letterPhrase, type LetterEntry } from '../data/alphabet'
-import { pickDistractors } from '../data/quiz'
+import { pickDistractors, pickNextEntry } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 
-function randomLetter(): LetterEntry {
-  return ALPHABET[Math.floor(Math.random() * ALPHABET.length)]
+function keyOfLetter(entry: LetterEntry): string {
+  return entry.char
+}
+
+function initialLetter(): LetterEntry {
+  return pickNextEntry(ALPHABET, useProgress.getState().learnedLetters, keyOfLetter)
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -32,20 +36,30 @@ function buildOptions(entry: LetterEntry): string[] {
 export function Level1Letters({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markLetter = useProgress((s) => s.markLetter)
-  const [current, setCurrent] = useState<LetterEntry>(randomLetter)
+  const [current, setCurrent] = useState<LetterEntry>(initialLetter)
   const [options, setOptions] = useState<string[]>(() => buildOptions(current))
   const [solved, setSolved] = useState(false)
   const [wrongTap, setWrongTap] = useState<string | null>(null)
   const [mood, setMood] = useState<MascotMood>('idle')
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (nextTimer.current) clearTimeout(nextTimer.current)
+      if (wrongTimer.current) clearTimeout(wrongTimer.current)
+    }
+  }, [])
 
   const nextQuestion = useCallback(() => {
-    const entry = randomLetter()
+    const learned = useProgress.getState().learnedLetters
+    const entry = pickNextEntry(ALPHABET, learned, keyOfLetter, current.char)
     setCurrent(entry)
     setOptions(buildOptions(entry))
     setSolved(false)
     setWrongTap(null)
     setMood('idle')
-  }, [])
+  }, [current])
 
   const playQuestion = () => {
     speak(`letter-${current.char}`, letterPhrase(current, current.ttsName ?? current.char))
@@ -58,10 +72,10 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
       setMood('excited')
       markLetter(current.char)
       speak(`letter-${current.char}`, letterPhrase(current, current.ttsName ?? current.char))
-      setTimeout(nextQuestion, 1600)
+      nextTimer.current = setTimeout(nextQuestion, 1600)
     } else {
       setWrongTap(char)
-      setTimeout(() => setWrongTap(null), 500)
+      wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
     }
   }
 

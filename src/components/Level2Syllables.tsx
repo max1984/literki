@@ -1,13 +1,20 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SYLLABLE_PARTS } from '../data/words'
+import { pickNextEntry } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 
-function randomIndex() {
-  return Math.floor(Math.random() * SYLLABLE_PARTS.length)
+type SyllablePart = (typeof SYLLABLE_PARTS)[number]
+
+function keyOfPart(entry: SyllablePart): string {
+  return entry.syllable
+}
+
+function initialPart(): SyllablePart {
+  return pickNextEntry(SYLLABLE_PARTS, useProgress.getState().learnedSyllables, keyOfPart)
 }
 
 /**
@@ -18,18 +25,26 @@ function randomIndex() {
 export function Level2Syllables({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markSyllable = useProgress((s) => s.markSyllable)
-  const [index, setIndex] = useState(randomIndex)
+  const [current, setCurrent] = useState<SyllablePart>(initialPart)
   const [selected, setSelected] = useState<[boolean, boolean]>([false, false])
   const [combined, setCombined] = useState(false)
   const [mood, setMood] = useState<MascotMood>('idle')
-  const current = SYLLABLE_PARTS[index]
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (nextTimer.current) clearTimeout(nextTimer.current)
+    }
+  }, [])
 
   const nextSyllable = useCallback(() => {
-    setIndex(randomIndex())
+    const learned = useProgress.getState().learnedSyllables
+    const part = pickNextEntry(SYLLABLE_PARTS, learned, keyOfPart, current.syllable)
+    setCurrent(part)
     setSelected([false, false])
     setCombined(false)
     setMood('idle')
-  }, [])
+  }, [current])
 
   const selectPart = (slot: 0 | 1) => {
     if (combined) return
@@ -47,7 +62,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
     setMood('excited')
     markSyllable(current.syllable)
     speak(`syllable-${current.syllable}`, current.syllable)
-    setTimeout(nextSyllable, 1700)
+    nextTimer.current = setTimeout(nextSyllable, 1700)
   }
 
   return (

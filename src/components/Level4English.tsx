@@ -1,13 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ENGLISH_WORDS, pickWordDistractors, type EnglishWordEntry } from '../data/english'
+import { pickNextEntry } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 
-function randomWord(): EnglishWordEntry {
-  return ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)]
+function keyOfEnglishWord(entry: EnglishWordEntry): string {
+  return entry.word
+}
+
+function initialWord(): EnglishWordEntry {
+  return pickNextEntry(ENGLISH_WORDS, useProgress.getState().learnedEnglishWords, keyOfEnglishWord)
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -33,20 +38,30 @@ function buildOptions(entry: EnglishWordEntry): EnglishWordEntry[] {
 export function Level4English({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markEnglishWord = useProgress((s) => s.markEnglishWord)
-  const [current, setCurrent] = useState<EnglishWordEntry>(randomWord)
+  const [current, setCurrent] = useState<EnglishWordEntry>(initialWord)
   const [options, setOptions] = useState<EnglishWordEntry[]>(() => buildOptions(current))
   const [solved, setSolved] = useState(false)
   const [wrongTap, setWrongTap] = useState<string | null>(null)
   const [mood, setMood] = useState<MascotMood>('idle')
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (nextTimer.current) clearTimeout(nextTimer.current)
+      if (wrongTimer.current) clearTimeout(wrongTimer.current)
+    }
+  }, [])
 
   const nextQuestion = useCallback(() => {
-    const entry = randomWord()
+    const learned = useProgress.getState().learnedEnglishWords
+    const entry = pickNextEntry(ENGLISH_WORDS, learned, keyOfEnglishWord, current.word)
     setCurrent(entry)
     setOptions(buildOptions(entry))
     setSolved(false)
     setWrongTap(null)
     setMood('idle')
-  }, [])
+  }, [current])
 
   const playQuestion = () => {
     speak(`en-word-${current.word}`, current.word, 'en-GB')
@@ -59,10 +74,10 @@ export function Level4English({ onBack }: { onBack: () => void }) {
       setMood('excited')
       markEnglishWord(current.word)
       speak(`en-word-${current.word}`, current.word, 'en-GB')
-      setTimeout(nextQuestion, 1600)
+      nextTimer.current = setTimeout(nextQuestion, 1600)
     } else {
       setWrongTap(word)
-      setTimeout(() => setWrongTap(null), 500)
+      wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
     }
   }
 

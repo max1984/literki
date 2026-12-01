@@ -1,13 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { WORDS, type WordEntry } from '../data/words'
+import { pickNextEntry } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 
-function randomWord(): WordEntry {
-  return WORDS[Math.floor(Math.random() * WORDS.length)]
+function keyOfWord(entry: WordEntry): string {
+  return entry.word
+}
+
+function initialWord(): WordEntry {
+  return pickNextEntry(WORDS, useProgress.getState().learnedWords, keyOfWord)
 }
 
 function tilesFor(word: WordEntry): string[] {
@@ -18,21 +23,31 @@ function tilesFor(word: WordEntry): string[] {
 export function Level3Words({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markWord = useProgress((s) => s.markWord)
-  const [current, setCurrent] = useState<WordEntry>(randomWord)
+  const [current, setCurrent] = useState<WordEntry>(initialWord)
   const [tiles, setTiles] = useState<string[]>(() => tilesFor(current))
   const [order, setOrder] = useState<number[]>([])
   const [done, setDone] = useState(false)
   const [shakeTile, setShakeTile] = useState<number | null>(null)
   const [mood, setMood] = useState<MascotMood>('idle')
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (nextTimer.current) clearTimeout(nextTimer.current)
+      if (shakeTimer.current) clearTimeout(shakeTimer.current)
+    }
+  }, [])
 
   const nextWord = useCallback(() => {
-    const word = randomWord()
+    const learned = useProgress.getState().learnedWords
+    const word = pickNextEntry(WORDS, learned, keyOfWord, current.word)
     setCurrent(word)
     setTiles(tilesFor(word))
     setOrder([])
     setDone(false)
     setMood('idle')
-  }, [])
+  }, [current])
 
   const tapTile = (tileIndex: number) => {
     if (done || order.includes(tileIndex)) return
@@ -45,11 +60,11 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
         setMood('excited')
         markWord(current.word)
         speak(`word-${current.word}`, current.word)
-        setTimeout(nextWord, 1900)
+        nextTimer.current = setTimeout(nextWord, 1900)
       }
     } else {
       setShakeTile(tileIndex)
-      setTimeout(() => setShakeTile(null), 400)
+      shakeTimer.current = setTimeout(() => setShakeTile(null), 400)
     }
   }
 
