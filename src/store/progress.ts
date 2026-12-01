@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
+import type { MascotAccessory } from '../components/Mascot'
 
 interface ProgressState {
   learnedLetters: string[]
@@ -53,3 +54,18 @@ export const useProgress = create<ProgressState>()(
     }
   )
 )
+
+/** Wylicza dodatki sówki odblokowane przez dotychczasowe postępy dziecka. */
+export function useEarnedAccessories(): MascotAccessory[] {
+  const letters = useProgress((s) => s.learnedLetters.length)
+  const syllables = useProgress((s) => s.learnedSyllables.length)
+  const words = useProgress((s) => s.learnedWords.length)
+  const english = useProgress((s) => s.learnedEnglishWords.length)
+
+  const list: MascotAccessory[] = []
+  if (letters >= 10) list.push('glasses')
+  if (syllables >= 10) list.push('scarf')
+  if (words >= 8) list.push('hat')
+  if (english >= 10) list.push('crown')
+  return list
+}

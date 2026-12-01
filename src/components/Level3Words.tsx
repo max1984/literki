@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { WORDS, type WordEntry } from '../data/words'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
-import { Mascot, type MascotMood } from './Mascot'
+import { type MascotMood } from './Mascot'
+import { LevelHeader } from './LevelHeader'
 
 function randomWord(): WordEntry {
   return WORDS[Math.floor(Math.random() * WORDS.length)]
@@ -54,55 +55,69 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-full flex flex-col px-4 py-6">
-      <div className="flex items-center justify-between w-full max-w-xl mx-auto">
-        <button type="button" onClick={onBack} className="text-lg font-bold text-berry">
-          ← Wróć
-        </button>
-        <Mascot mood={mood} size={70} />
-      </div>
+      <LevelHeader title="Poziom 3 · Wyrazy" badgeColor="var(--color-leaf-dark)" mood={mood} onBack={onBack} />
 
-      <div className="m-auto flex flex-col items-center gap-8">
-        <p className="text-2xl font-bold text-center text-gray-700">
-          Złóż wyraz <span className="text-4xl">{current.emoji}</span>
-        </p>
-
-        <div className="flex items-center gap-4 min-h-[3rem]">
-          {order.map((tileIndex) => (
-            <span key={tileIndex} className="text-4xl font-bold text-berry">
-              {tiles[tileIndex]}
-            </span>
-          ))}
+      <div className="m-auto w-full max-w-xl stage-card rounded-[2rem] px-5 py-8 sm:p-10 flex flex-col items-center gap-7">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-20 h-20 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-5xl shadow-inner">
+            {current.emoji}
+          </div>
+          <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Złóż wyraz z sylab</p>
         </div>
 
-        <div className="flex gap-4">
-          {tiles.map((syllable, i) => (
-            <motion.button
-              key={i}
-              type="button"
-              onClick={() => tapTile(i)}
-              disabled={order.includes(i) || done}
-              whileTap={{ scale: 0.9 }}
-              animate={shakeTile === i ? { x: [0, -8, 8, -8, 0] } : { x: 0 }}
-              className="tile rounded-3xl shadow-lg text-5xl font-bold text-white py-6 px-8"
-              style={{
-                backgroundColor: order.includes(i) ? 'var(--color-owl)' : 'var(--color-sky)',
-                opacity: order.includes(i) ? 0.35 : 1,
-              }}
-            >
-              {syllable}
-            </motion.button>
-          ))}
+        {/* Miejsca na układane sylaby */}
+        <div className="flex items-center justify-center gap-3 min-h-[4.2rem]">
+          {current.syllables.map((_, slotIdx) => {
+            const tileIdx = order[slotIdx]
+            const filled = tileIdx !== undefined
+            return (
+              <div
+                key={slotIdx}
+                className={`min-w-[84px] px-4 py-2 rounded-2xl border-3 text-center text-3xl sm:text-4xl font-bold transition-all ${
+                  filled
+                    ? 'bg-berry/10 border-berry-dark/50 text-berry-dark shadow-sm'
+                    : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
+                }`}
+              >
+                {filled ? tiles[tileIdx] : '•'}
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="flex gap-4 flex-wrap justify-center">
+          {tiles.map((syllable, i) => {
+            const used = order.includes(i)
+            return (
+              <motion.button
+                key={i}
+                type="button"
+                onClick={() => tapTile(i)}
+                disabled={used || done}
+                whileTap={{ scale: 0.94 }}
+                animate={shakeTile === i ? { x: [0, -8, 8, -8, 0] } : { x: 0 }}
+                className="tile toy-btn rounded-3xl text-4xl sm:text-5xl font-bold text-white py-5 px-8 cursor-pointer disabled:cursor-default"
+                style={{
+                  backgroundColor: used ? 'var(--color-owl)' : 'var(--color-sky-dark)',
+                  ['--toy-shadow' as string]: used ? '#5c492f' : '#0369a1',
+                  opacity: used ? 0.35 : 1,
+                }}
+              >
+                {syllable}
+              </motion.button>
+            )
+          })}
         </div>
 
         <AnimatePresence>
           {done && (
-            <motion.p
-              initial={{ opacity: 0, scale: 0.7 }}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-4xl font-bold text-leaf"
+              className="rounded-full bg-leaf/20 border-2 border-leaf-dark/40 px-7 py-2 text-3xl sm:text-4xl font-bold text-leaf-dark"
             >
               {current.word} {current.emoji}
-            </motion.p>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>

@@ -2,11 +2,16 @@
 
 @theme {
   --font-sans: "Andika", system-ui, sans-serif;
-  --color-sky: #5ec8f2;
-  --color-sun: #ffcb47;
-  --color-leaf: #6fcf6f;
-  --color-berry: #ff6f91;
+  --color-sky: #38bdf8;
+  --color-sky-dark: #0284c7;
+  --color-sun: #fbbf24;
+  --color-sun-dark: #d97706;
+  --color-leaf: #4ade80;
+  --color-leaf-dark: #16a34a;
+  --color-berry: #fb7185;
+  --color-berry-dark: #e11d48;
   --color-owl: #8b6f47;
+  --color-cream: #fefaf0;
 }
 
 html,
@@ -18,6 +23,8 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
+  background: linear-gradient(180deg, #e0f4ff 0%, #fefaf0 55%, #f3fbe9 100%);
+  color: #1e293b;
   /* Dzieci opierają dłonie na ekranie i stukają szybko — bez tego double-tap
      potrafi przypadkowo przybliżyć/oddalić stronę w Safari na iOS. */
   touch-action: manipulation;
@@ -29,4 +36,36 @@ body {
 .tile,
 button {
   user-select: none;
+}
+
+/* Dotykowe przyciski i kafelki 3D w stylu drewnianych/silikonowych klocków */
+.toy-btn {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 6px 0 var(--toy-shadow, rgba(15, 23, 42, 0.22)),
+    0 12px 24px rgba(15, 23, 42, 0.12);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+.toy-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 7px 0 var(--toy-shadow, rgba(15, 23, 42, 0.22)),
+    0 16px 28px rgba(15, 23, 42, 0.15);
+}
+.toy-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 2px 0 var(--toy-shadow, rgba(15, 23, 42, 0.22)),
+    0 4px 10px rgba(15, 23, 42, 0.1);
+}
+
+.stage-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 16px 40px rgba(30, 58, 95, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }

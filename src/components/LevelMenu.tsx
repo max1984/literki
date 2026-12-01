@@ -1,33 +1,122 @@
+import { ALPHABET } from '../data/alphabet'
+import { WORDS, SYLLABLE_PARTS } from '../data/words'
+import { ENGLISH_WORDS } from '../data/english'
+import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
 export type Level = 1 | 2 | 3 | 4
 
-const LEVELS: { id: Level; label: string; emoji: string; color: string }[] = [
-  { id: 1, label: 'Litery', emoji: '🔤', color: 'var(--color-sky)' },
-  { id: 2, label: 'Głoski i sylaby', emoji: '🧩', color: 'var(--color-sun)' },
-  { id: 3, label: 'Sylaby i wyrazy', emoji: '📖', color: 'var(--color-leaf)' },
-  { id: 4, label: 'Angielski', emoji: '🇬🇧', color: 'var(--color-berry)' },
+const LEVELS: {
+  id: Level
+  tag: string
+  label: string
+  subtitle: string
+  emoji: string
+  color: string
+  shadow: string
+}[] = [
+  {
+    id: 1,
+    tag: 'Poziom 1',
+    label: 'Litery',
+    subtitle: 'Poznaj alfabet',
+    emoji: '🔤',
+    color: 'var(--color-sky-dark)',
+    shadow: '#0369a1',
+  },
+  {
+    id: 2,
+    tag: 'Poziom 2',
+    label: 'Głoski i sylaby',
+    subtitle: 'Łącz litery w sylaby',
+    emoji: '🧩',
+    color: 'var(--color-sun-dark)',
+    shadow: '#b45309',
+  },
+  {
+    id: 3,
+    tag: 'Poziom 3',
+    label: 'Sylaby i wyrazy',
+    subtitle: 'Układaj całe słowa',
+    emoji: '📖',
+    color: 'var(--color-leaf-dark)',
+    shadow: '#15803d',
+  },
+  {
+    id: 4,
+    tag: 'Poziom 4',
+    label: 'Angielski',
+    subtitle: 'Słówka ze słuchu',
+    emoji: '🇬🇧',
+    color: 'var(--color-berry-dark)',
+    shadow: '#be123c',
+  },
 ]
 
 export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
+  const learnedLetters = useProgress((s) => s.learnedLetters.length)
+  const learnedSyllables = useProgress((s) => s.learnedSyllables.length)
+  const learnedWords = useProgress((s) => s.learnedWords.length)
+  const learnedEnglish = useProgress((s) => s.learnedEnglishWords.length)
+  const accessories = useEarnedAccessories()
+
+  const counts: Record<Level, { learned: number; total: number }> = {
+    1: { learned: learnedLetters, total: ALPHABET.length },
+    2: { learned: learnedSyllables, total: SYLLABLE_PARTS.length },
+    3: { learned: learnedWords, total: WORDS.length },
+    4: { learned: learnedEnglish, total: ENGLISH_WORDS.length },
+  }
+  const totalLearned = learnedLetters + learnedSyllables + learnedWords + learnedEnglish
+
   return (
     <div className="min-h-full flex flex-col items-center px-4 py-8">
-      <div className="m-auto flex flex-col items-center gap-8">
-        <Mascot mood="idle" size={100} />
-        <h2 className="text-3xl font-bold text-berry text-center">Wybierz poziom</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-4xl">
-          {LEVELS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => onSelect(l.id)}
-              className="tile rounded-3xl shadow-xl flex flex-col items-center justify-center gap-2 p-6 text-white font-bold text-xl active:scale-95 transition-transform"
-              style={{ backgroundColor: l.color, minHeight: 140 }}
-            >
-              <span className="text-5xl">{l.emoji}</span>
-              {l.label}
-            </button>
-          ))}
+      <div className="m-auto w-full max-w-4xl flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-3">
+          <Mascot mood="idle" size={114} accessories={accessories} />
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/90 border-2 border-sun/60 px-4 py-1 text-sm font-bold text-amber-900 shadow-sm">
+            <span>⭐</span>
+            <span>Zdobyte gwiazdki: {totalLearned}</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">Wybierz poziom</h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+          {LEVELS.map((l) => {
+            const { learned, total } = counts[l.id]
+            const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0
+            return (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => onSelect(l.id)}
+                style={{ backgroundColor: l.color, ['--toy-shadow' as string]: l.shadow }}
+                className="toy-btn rounded-3xl flex flex-col items-center justify-between gap-3 p-5 text-white text-center cursor-pointer min-h-[210px]"
+              >
+                <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs font-bold uppercase tracking-wider">
+                  {l.tag}
+                </span>
+                <div className="w-16 h-16 rounded-2xl bg-white/25 flex items-center justify-center text-4xl shadow-inner">
+                  {l.emoji}
+                </div>
+                <div>
+                  <div className="font-bold text-xl leading-tight">{l.label}</div>
+                  <div className="text-xs text-white/90 mt-1">{l.subtitle}</div>
+                </div>
+                <div className="w-full">
+                  <div className="flex justify-between text-xs font-bold text-white/90 mb-1">
+                    <span>Postęp</span>
+                    <span>{learned}/{total}</span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-black/20 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-white transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

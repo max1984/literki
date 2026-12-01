@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { SYLLABLE_PARTS } from '../data/words'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
-import { Mascot, type MascotMood } from './Mascot'
+import { type MascotMood } from './Mascot'
+import { LevelHeader } from './LevelHeader'
 
 function randomIndex() {
   return Math.floor(Math.random() * SYLLABLE_PARTS.length)
@@ -51,36 +52,44 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-full flex flex-col px-4 py-6">
-      <div className="flex items-center justify-between w-full max-w-xl mx-auto">
-        <button type="button" onClick={onBack} className="text-lg font-bold text-berry">
-          ← Wróć
-        </button>
-        <Mascot mood={mood} size={70} />
-      </div>
+      <LevelHeader title="Poziom 2 · Sylaby" badgeColor="var(--color-sun-dark)" mood={mood} onBack={onBack} />
 
-      <div className="m-auto flex flex-col items-center gap-8">
-        <p className="text-2xl font-bold text-center text-gray-700">Złóż głoski w sylabę</p>
+      <div className="m-auto w-full max-w-xl stage-card rounded-[2rem] px-5 py-8 sm:p-10 flex flex-col items-center gap-7">
+        <div className="text-center">
+          <p className="text-2xl sm:text-3xl font-bold text-slate-800">Złóż głoski w sylabę</p>
+          <p className="text-sm text-slate-500 mt-1">Dotknij oba klocki, a potem połącz je w całość</p>
+        </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-center gap-3 sm:gap-5 flex-wrap">
           <motion.button
             type="button"
             onClick={() => selectPart(0)}
-            whileTap={{ scale: 0.9 }}
-            className="tile rounded-3xl shadow-lg text-6xl font-bold text-white py-8 px-10"
-            style={{ backgroundColor: selected[0] ? 'var(--color-leaf)' : 'var(--color-sky)' }}
+            whileTap={{ scale: 0.94 }}
+            className="tile toy-btn rounded-3xl text-5xl sm:text-6xl font-bold text-white py-7 px-9 cursor-pointer"
+            style={{
+              backgroundColor: selected[0] ? 'var(--color-leaf-dark)' : 'var(--color-sky-dark)',
+              ['--toy-shadow' as string]: selected[0] ? '#15803d' : '#0369a1',
+            }}
           >
             {current.consonant}
           </motion.button>
-          <span className="text-5xl font-bold text-gray-400">+</span>
+          <span className="text-4xl font-bold text-slate-400">+</span>
           <motion.button
             type="button"
             onClick={() => selectPart(1)}
-            whileTap={{ scale: 0.9 }}
-            className="tile rounded-3xl shadow-lg text-6xl font-bold text-white py-8 px-10"
-            style={{ backgroundColor: selected[1] ? 'var(--color-leaf)' : 'var(--color-sun)' }}
+            whileTap={{ scale: 0.94 }}
+            className="tile toy-btn rounded-3xl text-5xl sm:text-6xl font-bold text-white py-7 px-9 cursor-pointer"
+            style={{
+              backgroundColor: selected[1] ? 'var(--color-leaf-dark)' : 'var(--color-sun-dark)',
+              ['--toy-shadow' as string]: selected[1] ? '#15803d' : '#b45309',
+            }}
           >
             {current.vowel}
           </motion.button>
+          <span className="text-4xl font-bold text-slate-400">=</span>
+          <div className="min-w-[104px] rounded-3xl border-3 border-dashed border-slate-300 bg-slate-50 px-5 py-5 text-center text-4xl font-bold text-leaf-dark">
+            {combined ? current.syllable : '?'}
+          </div>
         </div>
 
         <AnimatePresence mode="wait">
@@ -91,20 +100,21 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
               disabled={!canCombine}
               onClick={combine}
               initial={{ opacity: 0 }}
-              animate={{ opacity: canCombine ? 1 : 0.4 }}
-              className="rounded-full bg-berry text-white text-xl font-bold px-8 py-4 shadow-lg active:scale-95 transition-transform disabled:cursor-not-allowed"
+              animate={{ opacity: canCombine ? 1 : 0.45 }}
+              style={{ ['--toy-shadow' as string]: '#be123c' }}
+              className="toy-btn rounded-full bg-berry-dark text-white text-xl font-bold px-9 py-4 cursor-pointer disabled:cursor-not-allowed"
             >
               Złóż sylabę →
             </motion.button>
           ) : (
-            <motion.p
+            <motion.div
               key="result"
-              initial={{ opacity: 0, scale: 0.7 }}
+              initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-5xl font-bold text-leaf"
+              className="rounded-full bg-leaf/20 border-2 border-leaf-dark/40 px-8 py-2.5 text-4xl font-bold text-leaf-dark"
             >
               {current.syllable} 🎉
-            </motion.p>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
