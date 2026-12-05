@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { WORDS, type WordEntry } from '../data/words'
-import { pickNextEntry } from '../data/quiz'
+import { pickNextEntry, scrambleSyllables } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
@@ -16,7 +16,7 @@ function initialWord(): WordEntry {
 }
 
 function tilesFor(word: WordEntry): string[] {
-  return Math.random() < 0.5 ? word.syllables : word.syllables.toReversed()
+  return scrambleSyllables(word.syllables)
 }
 
 /** Poziom 3: tapnij sylaby w dobrej kolejności, żeby złożyć cały wyraz. */
@@ -55,7 +55,9 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
     if (tiles[tileIndex] === expected) {
       const newOrder = [...order, tileIndex]
       setOrder(newOrder)
-      if (newOrder.length === current.syllables.length) {
+      if (newOrder.length < current.syllables.length) {
+        speak(`syllable-${expected}`, expected)
+      } else {
         setDone(true)
         setMood('excited')
         markWord(current.word)

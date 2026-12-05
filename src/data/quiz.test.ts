@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { pickDistractors, pickNextEntry } from './quiz'
+import { pickDistractors, pickNextEntry, scrambleSyllables } from './quiz'
+import { WORDS } from './words'
 import { ALPHABET } from './alphabet'
 
 /** rng, który zwraca kolejne wartości z kolejki (zamiast losowych) —
@@ -114,5 +115,37 @@ describe('pickNextEntry', () => {
   it('bez currentKey (pierwsze pytanie) może zwrócić każdy element', () => {
     const result = pickNextEntry(items, [], keyOf, undefined, Math.random)
     expect(items.map(keyOf)).toContain(result.key)
+  })
+})
+
+describe('scrambleSyllables', () => {
+  const seq = (values: number[]) => {
+    let i = 0
+    return () => values[i++ % values.length]
+  }
+
+  it('nigdy nie zostawia słowa o różnych sylabach w poprawnej kolejności — żadne rng tego nie wymusi', () => {
+    for (const r of [0, 0.25, 0.5, 0.75, 0.999]) {
+      expect(scrambleSyllables(['ko', 'tek'], () => r)).toEqual(['tek', 'ko'])
+      expect(scrambleSyllables(['ra', 'kie', 'ta'], () => r)).not.toEqual(['ra', 'kie', 'ta'])
+    }
+  })
+
+  it('dla każdego słowa z danych układ startowy różni się od docelowego (gdy sylaby nie są identyczne)', () => {
+    for (const w of WORDS) {
+      for (let k = 0; k < 20; k++) {
+        const out = scrambleSyllables(w.syllables)
+        expect([...out].sort()).toEqual([...w.syllables].sort())
+        if (new Set(w.syllables).size > 1) expect(out).not.toEqual(w.syllables)
+      }
+    }
+  })
+
+  it('zostawia identyczne sylaby bez zmian ("mama") i nie modyfikuje wejścia', () => {
+    const input = ['ma', 'ma']
+    expect(scrambleSyllables(input, seq([0.3]))).toEqual(['ma', 'ma'])
+    const word = ['ra', 'kie', 'ta']
+    scrambleSyllables(word, seq([0.1, 0.9]))
+    expect(word).toEqual(['ra', 'kie', 'ta'])
   })
 })

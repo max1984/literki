@@ -49,3 +49,24 @@ export function pickNextEntry<T>(
   const idx = Math.min(Math.floor(rng() * candidates.length), candidates.length - 1)
   return candidates[idx]
 }
+
+/**
+ * Tasuje sylaby kafelków tak, żeby układ startowy NIGDY nie był już poprawną
+ * kolejnością (dziecko nie może złożyć wyrazu, klikając z rozpędu od lewej
+ * do prawej bez czytania). Wyjątek: wszystkie sylaby identyczne ("mama"),
+ * gdzie każda kolejność jest poprawna. Fisher-Yates, a gdy wynik przypadkiem
+ * równa się oryginałowi — przesunięcie o jedną pozycję, które dla
+ * niejednakowych sylab zawsze daje inną kolejność.
+ */
+export function scrambleSyllables(syllables: string[], rng: () => number = Math.random): string[] {
+  const out = [...syllables]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.min(Math.floor(rng() * (i + 1)), i)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  const allSame = syllables.every((s) => s === syllables[0])
+  if (!allSame && out.every((s, i) => s === syllables[i])) {
+    return [...out.slice(1), out[0]]
+  }
+  return out
+}
