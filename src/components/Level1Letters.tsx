@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ALPHABET, letterPhrase, type LetterEntry } from '../data/alphabet'
+import { ALPHABET, letterPhrase, pickExample, type LetterEntry, type LetterExample } from '../data/alphabet'
 import { pickDistractors, pickNextEntry } from '../data/quiz'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
@@ -24,11 +24,11 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
-function buildOptions(entry: LetterEntry): string[] {
+function buildOptions(entry: LetterEntry, example: LetterExample): string[] {
   // Jeśli litera nie jest pierwsza w słowie-przykładzie (np. "y" w "ryba"),
   // obrazek sam w sobie podpowiada pierwszą literę słowa — trzeba ją
   // wykluczyć z dystraktorów, żeby obrazek nie naprowadzał na złą odpowiedź.
-  const extraExcluded = entry.highlightIndex !== 0 ? [entry.exampleWord[0]] : []
+  const extraExcluded = example.highlightIndex !== 0 ? [example.word[0]] : []
   return shuffle([entry.char, ...pickDistractors(entry.char, 3, Math.random, extraExcluded)])
 }
 
@@ -37,7 +37,9 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markLetter = useProgress((s) => s.markLetter)
   const [current, setCurrent] = useState<LetterEntry>(initialLetter)
-  const [options, setOptions] = useState<string[]>(() => buildOptions(current))
+  // Za każdym pytaniem inny przykład tej samej litery (b jak balon / banan / biedronka…).
+  const [example, setExample] = useState<LetterExample>(() => pickExample(current))
+  const [options, setOptions] = useState<string[]>(() => buildOptions(current, example))
   const [solved, setSolved] = useState(false)
   const [wrongTap, setWrongTap] = useState<string | null>(null)
   const [mood, setMood] = useState<MascotMood>('idle')
@@ -54,15 +56,17 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
   const nextQuestion = useCallback(() => {
     const learned = useProgress.getState().learnedLetters
     const entry = pickNextEntry(ALPHABET, learned, keyOfLetter, current.char)
+    const nextExample = pickExample(entry, Math.random, example.word)
     setCurrent(entry)
-    setOptions(buildOptions(entry))
+    setExample(nextExample)
+    setOptions(buildOptions(entry, nextExample))
     setSolved(false)
     setWrongTap(null)
     setMood('idle')
-  }, [current])
+  }, [current, example])
 
   const playQuestion = () => {
-    speak(`letter-${current.char}`, letterPhrase(current, current.ttsName ?? current.char))
+    speak(`letter-${current.char}-${example.word}`, letterPhrase(example, current.ttsName ?? current.char))
   }
 
   const handleAnswer = (char: string) => {
@@ -71,7 +75,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
       setSolved(true)
       setMood('excited')
       markLetter(current.char)
-      speak(`letter-${current.char}`, letterPhrase(current, current.ttsName ?? current.char))
+      speak(`letter-${current.char}-${example.word}`, letterPhrase(example, current.ttsName ?? current.char))
       nextTimer.current = setTimeout(nextQuestion, 1600)
     } else {
       setWrongTap(char)
@@ -86,7 +90,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
       <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-3">
           <div className="w-20 h-20 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center text-5xl shadow-inner">
-            {current.emoji}
+            {example.emoji}
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">
             Która to litera?
@@ -144,7 +148,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
               exit={{ opacity: 0 }}
               className="rounded-full bg-leaf/20 border-2 border-leaf-dark/40 px-6 py-2 text-2xl font-bold text-leaf-dark"
             >
-              Super! {letterPhrase(current, current.char)} {current.emoji}
+              Super! {letterPhrase(example, current.char)} {example.emoji}
             </motion.div>
           )}
         </AnimatePresence>

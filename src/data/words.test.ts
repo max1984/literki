@@ -29,6 +29,18 @@ describe('WORDS', () => {
     }
   })
 
+  it('sylaba nie zmiękcza spółgłoski przez "i" (zi = ź, si = ś, ci = ć, ni = ń — poziom 2 składa głoski dosłownie)', () => {
+    for (const { word, syllables } of WORDS) {
+      for (const syl of syllables) {
+        expect(['zi', 'si', 'ci', 'ni', 'dzi'].includes(syl), `${syl} w ${word}`).toBe(false)
+      }
+    }
+  })
+
+  it('jest co najmniej 30 słów do ćwiczenia', () => {
+    expect(WORDS.length).toBeGreaterThanOrEqual(30)
+  })
+
   it('nie ma duplikatów słów', () => {
     const words = WORDS.map((w) => w.word)
     expect(new Set(words).size).toBe(words.length)

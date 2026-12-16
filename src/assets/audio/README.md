@@ -8,7 +8,7 @@ wykryje i zacznie odtwarzać ZAMIAST syntezatora, bez żadnej zmiany w kodzie.
 
 Konwencja nazw plików (nazwa pliku = klucz, rozszerzenie `.mp3`):
 
-- `letter-<litera>.mp3` — np. `letter-b.mp3` → wypowiedziane "b jak balon"
+- `letter-<litera>-<słowo>.mp3` — np. `letter-b-balon.mp3` → wypowiedziane "b jak balon" (każda litera ma kilka przykładów, lista w `src/data/alphabet.ts`)
 - `syllable-<sylaba>.mp3` — np. `syllable-ma.mp3` → wypowiedziana sylaba "ma"
 - `word-<słowo>.mp3` — np. `word-mama.mp3` → wypowiedziane słowo "mama"
 - `en-word-<word>.mp3` — np. `en-word-cat.mp3` → wypowiedziane po angielsku słowo "cat" (poziom 4)

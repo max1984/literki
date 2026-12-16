@@ -38,12 +38,14 @@ describe('pickDistractors', () => {
   })
 
   it('z extraExcluded nigdy nie proponuje litery, którą podpowiada obrazek', () => {
-    // Gdy litera nie jest pierwsza w exampleWord (np. "y" w "ryba"), obrazek
+    // Gdy litera nie jest pierwsza w słowie-przykładzie (np. "y" w "ryba"), obrazek
     // sam podpowiada pierwszą literę słowa — ta nie może być dystraktorem.
-    for (const entry of ALPHABET.filter((l) => l.highlightIndex !== 0)) {
-      const firstLetter = entry.exampleWord[0]
-      for (let i = 0; i < 20; i++) {
-        expect(pickDistractors(entry.char, 5, Math.random, [firstLetter])).not.toContain(firstLetter)
+    for (const entry of ALPHABET) {
+      for (const example of entry.examples.filter((e) => e.highlightIndex !== 0)) {
+        const firstLetter = example.word[0]
+        for (let i = 0; i < 20; i++) {
+          expect(pickDistractors(entry.char, 5, Math.random, [firstLetter])).not.toContain(firstLetter)
+        }
       }
     }
   })

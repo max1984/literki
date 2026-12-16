@@ -28,6 +28,21 @@ export const WORDS: WordEntry[] = [
   { word: 'lupa', syllables: ['lu', 'pa'], emoji: '🔍' },
   { word: 'lama', syllables: ['la', 'ma'], emoji: '🦙' },
   { word: 'nuta', syllables: ['nu', 'ta'], emoji: '🎵' },
+  { word: 'kawa', syllables: ['ka', 'wa'], emoji: '☕' },
+  { word: 'woda', syllables: ['wo', 'da'], emoji: '💧' },
+  { word: 'lato', syllables: ['la', 'to'], emoji: '☀️' },
+  { word: 'mewa', syllables: ['me', 'wa'], emoji: '🐦' },
+  { word: 'lisy', syllables: ['li', 'sy'], emoji: '🦊' },
+  { word: 'kasa', syllables: ['ka', 'sa'], emoji: '💰' },
+  { word: 'fala', syllables: ['fa', 'la'], emoji: '🌊' },
+  { word: 'domy', syllables: ['do', 'my'], emoji: '🏘️' },
+  { word: 'żuki', syllables: ['żu', 'ki'], emoji: '🪲' },
+  { word: 'wazy', syllables: ['wa', 'zy'], emoji: '🏺' },
+  { word: 'jajo', syllables: ['ja', 'jo'], emoji: '🥚' },
+  { word: 'sery', syllables: ['se', 'ry'], emoji: '🧀' },
+  { word: 'lina', syllables: ['li', 'na'], emoji: '🪢' },
+  { word: 'łapa', syllables: ['ła', 'pa'], emoji: '🐾' },
+  { word: 'kiwi', syllables: ['ki', 'wi'], emoji: '🥝' },
 ]
 
 /** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2. */

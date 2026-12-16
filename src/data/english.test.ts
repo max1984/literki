@@ -12,6 +12,10 @@ describe('ENGLISH_WORDS', () => {
     expect(new Set(emoji).size).toBe(emoji.length)
   })
 
+  it('jest co najmniej 40 słówek', () => {
+    expect(ENGLISH_WORDS.length).toBeGreaterThanOrEqual(40)
+  })
+
   it('każde słowo i emoji jest niepuste', () => {
     for (const { word, emoji } of ENGLISH_WORDS) {
       expect(word.length).toBeGreaterThan(0)
