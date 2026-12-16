@@ -57,6 +57,10 @@ export function pickVoiceForLang(
 export function useSpeech() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  // Chrome i Safari potrafią „zgubić” wypowiedź, do której nic nie trzyma
+  // referencji (GC w trakcie mówienia ucina dźwięk albo gubi ustawiony głos).
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
+  const pendingRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -64,6 +68,17 @@ export function useSpeech() {
     update()
     window.speechSynthesis.addEventListener('voiceschanged', update)
     return () => window.speechSynthesis.removeEventListener('voiceschanged', update)
+  }, [])
+
+  // Wyjście z ekranu nie może zostawić mówiącego syntezatora ani grającego nagrania.
+  useEffect(() => {
+    return () => {
+      if (pendingRef.current) clearTimeout(pendingRef.current)
+      audioRef.current?.pause()
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && utteranceRef.current) {
+        window.speechSynthesis.cancel()
+      }
+    }
   }, [])
 
   const speak = useCallback(
@@ -77,17 +92,41 @@ export function useSpeech() {
         return
       }
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-      // cancel() tylko gdy faktycznie jest coś do przerwania — wołanie go na
-      // pustej kolejce bywa niepotrzebne.
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel()
+      const synth = window.speechSynthesis
+      if (pendingRef.current) {
+        clearTimeout(pendingRef.current)
+        pendingRef.current = null
       }
+
       const utterance = new SpeechSynthesisUtterance(fallbackText.toLowerCase())
       utterance.lang = lang
       utterance.rate = 0.8
-      const voice = pickVoiceForLang(voices, lang)
+      // Przy pierwszym kliknięciu `voiceschanged` mogło jeszcze nie przyjść.
+      const available = voices.length > 0 ? voices : synth.getVoices()
+      const voice = pickVoiceForLang(available, lang)
       if (voice) utterance.voice = voice
-      window.speechSynthesis.speak(utterance)
+      const release = () => {
+        if (utteranceRef.current === utterance) utteranceRef.current = null
+      }
+      utterance.onend = release
+      utterance.onerror = release
+
+      const start = () => {
+        pendingRef.current = null
+        utteranceRef.current = utterance
+        synth.speak(utterance)
+      }
+
+      // cancel() tylko gdy faktycznie jest coś do przerwania. speak() w tym samym
+      // takcie co cancel() na części przeglądarek resetuje wybrany głos (po polsku
+      // zamiast po angielsku), więc wtedy startujemy w kolejnym takcie. Nie ruszamy
+      // tego przy pierwszej wypowiedzi: iOS wymaga, by ta padła wprost w geście.
+      if (synth.speaking || synth.pending) {
+        synth.cancel()
+        pendingRef.current = setTimeout(start, 0)
+      } else {
+        start()
+      }
     },
     [voices]
   )
