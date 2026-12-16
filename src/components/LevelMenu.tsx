@@ -4,7 +4,7 @@ import { ENGLISH_WORDS } from '../data/english'
 import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
-export type Level = 1 | 2 | 3 | 4
+export type Level = 1 | 2 | 3 | 4 | 5
 
 const LEVELS: {
   id: Level
@@ -51,6 +51,15 @@ const LEVELS: {
     color: 'var(--color-berry-dark)',
     shadow: '#be123c',
   },
+  {
+    id: 5,
+    tag: 'Poziom 5',
+    label: 'Czytam sam!',
+    subtitle: 'Przeczytaj wyraz i wybierz obrazek',
+    emoji: '🦉',
+    color: '#7e22ce',
+    shadow: '#581c87',
+  },
 ]
 
 export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
@@ -58,6 +67,7 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
   const learnedSyllables = useProgress((s) => s.learnedSyllables.length)
   const learnedWords = useProgress((s) => s.learnedWords.length)
   const learnedEnglish = useProgress((s) => s.learnedEnglishWords.length)
+  const learnedReading = useProgress((s) => s.learnedReadingWords.length)
   const accessories = useEarnedAccessories()
 
   const counts: Record<Level, { learned: number; total: number }> = {
@@ -65,8 +75,9 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     2: { learned: learnedSyllables, total: SYLLABLE_PARTS.length },
     3: { learned: learnedWords, total: WORDS.length },
     4: { learned: learnedEnglish, total: ENGLISH_WORDS.length },
+    5: { learned: learnedReading, total: WORDS.length },
   }
-  const totalLearned = learnedLetters + learnedSyllables + learnedWords + learnedEnglish
+  const totalLearned = learnedLetters + learnedSyllables + learnedWords + learnedEnglish + learnedReading
 
   return (
     <div className="min-h-full flex flex-col items-center px-4 py-8">
@@ -80,7 +91,7 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">Wybierz poziom</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
           {LEVELS.map((l) => {
             const { learned, total } = counts[l.id]
             const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0

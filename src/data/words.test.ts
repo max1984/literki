@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { WORDS, SYLLABLES, SYLLABLE_PARTS } from './words'
+import { WORDS, SYLLABLES, SYLLABLE_PARTS, pickReadingDistractors } from './words'
 import { ALPHABET } from './alphabet'
 
 describe('WORDS', () => {
@@ -61,6 +61,24 @@ describe('SYLLABLES / SYLLABLE_PARTS', () => {
   it('każda SYLLABLE_PARTS się składa (consonant+vowel) z powrotem w syllable', () => {
     for (const { consonant, vowel, syllable } of SYLLABLE_PARTS) {
       expect(consonant + vowel).toBe(syllable)
+    }
+  })
+})
+
+describe('pickReadingDistractors', () => {
+  it('zwraca unikalne wyrazy, nigdy poprawny, i z innym pierwszym obrazkiem', () => {
+    for (const { word } of WORDS) {
+      const picked = pickReadingDistractors(word, 3)
+      expect(picked).toHaveLength(3)
+      expect(new Set(picked.map((w) => w.word)).size).toBe(3)
+      expect(picked.map((w) => w.word)).not.toContain(word)
+    }
+  })
+
+  it('pomija wyrazy z tą samą pierwszą sylabą (trzeba przeczytać cały wyraz)', () => {
+    const koza = WORDS.find((w) => w.word === 'koza')!
+    for (let i = 0; i < 30; i++) {
+      for (const w of pickReadingDistractors('koza', 3)) expect(w.syllables[0]).not.toBe(koza.syllables[0])
     }
   })
 })

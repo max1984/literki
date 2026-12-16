@@ -57,3 +57,28 @@ export const SYLLABLE_PARTS: { consonant: string; vowel: string; syllable: strin
     syllable,
   })
 )
+
+/**
+ * Błędne obrazki dla poziomu 5 („przeczytaj wyraz, wybierz obrazek”). Pomija
+ * wyrazy zaczynające się tą samą sylabą co poprawny (np. „koza” i „koty”),
+ * żeby trafienie wymagało przeczytania całego wyrazu, a nie tylko początku —
+ * chyba że takich wyrazów zabraknie.
+ */
+export function pickReadingDistractors(
+  correctWord: string,
+  count: number,
+  rng: () => number = Math.random
+): WordEntry[] {
+  const correct = WORDS.find((w) => w.word === correctWord)
+  const others = WORDS.filter((w) => w.word !== correctWord)
+  const firstSyllable = correct?.syllables[0]
+  const preferred = others.filter((w) => w.syllables[0] !== firstSyllable)
+  const pool = preferred.length >= count ? preferred : others
+  const available = [...pool]
+  const picked: WordEntry[] = []
+  while (picked.length < count && available.length > 0) {
+    const idx = Math.floor(rng() * available.length)
+    picked.push(available.splice(idx, 1)[0])
+  }
+  return picked
+}

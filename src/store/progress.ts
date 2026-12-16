@@ -7,10 +7,13 @@ interface ProgressState {
   learnedSyllables: string[]
   learnedWords: string[]
   learnedEnglishWords: string[]
+  /** Poziom 5 „Czytam sam!”: wyrazy przeczytane samodzielnie (dopasowany obrazek). */
+  learnedReadingWords: string[]
   markLetter: (char: string) => void
   markSyllable: (syllable: string) => void
   markWord: (word: string) => void
   markEnglishWord: (word: string) => void
+  markReadingWord: (word: string) => void
 }
 
 function addUnique(list: string[], value: string): string[] {
@@ -43,10 +46,12 @@ export const useProgress = create<ProgressState>()(
       learnedSyllables: [],
       learnedWords: [],
       learnedEnglishWords: [],
+      learnedReadingWords: [],
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
       markWord: (word) => set((s) => ({ learnedWords: addUnique(s.learnedWords, word) })),
       markEnglishWord: (word) => set((s) => ({ learnedEnglishWords: addUnique(s.learnedEnglishWords, word) })),
+      markReadingWord: (word) => set((s) => ({ learnedReadingWords: addUnique(s.learnedReadingWords, word) })),
     }),
     {
       name: 'literki-progress',
