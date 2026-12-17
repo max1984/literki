@@ -13,7 +13,7 @@ describe('ENGLISH_WORDS', () => {
   })
 
   it('jest co najmniej 40 słówek', () => {
-    expect(ENGLISH_WORDS.length).toBeGreaterThanOrEqual(40)
+    expect(ENGLISH_WORDS.length).toBeGreaterThanOrEqual(52)
   })
 
   it('każde słowo i emoji jest niepuste', () => {

@@ -51,6 +51,18 @@ export const ENGLISH_WORDS: EnglishWordEntry[] = [
   { word: 'key', emoji: '🔑' },
   { word: 'heart', emoji: '❤️' },
   { word: 'pizza', emoji: '🍕' },
+  { word: 'elephant', emoji: '🐘' },
+  { word: 'monkey', emoji: '🐒' },
+  { word: 'snake', emoji: '🐍' },
+  { word: 'bee', emoji: '🐝' },
+  { word: 'penguin', emoji: '🐧' },
+  { word: 'shoe', emoji: '👟' },
+  { word: 'bed', emoji: '🛏️' },
+  { word: 'chair', emoji: '🪑' },
+  { word: 'umbrella', emoji: '☂️' },
+  { word: 'bike', emoji: '🚲' },
+  { word: 'carrot', emoji: '🥕' },
+  { word: 'strawberry', emoji: '🍓' },
 ]
 
 /** Błędne odpowiedzi dla pytania "usłysz słowo po angielsku, wybierz obrazek". */
