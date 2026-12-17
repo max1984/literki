@@ -227,3 +227,32 @@ export function pickWordDistractors(
   }
   return picked
 }
+
+export interface EnglishLetterEntry {
+  /** Mała litera, np. "g". */
+  letter: string
+  /** Słowo z ENGLISH_WORDS, którym litera jest przedstawiana. */
+  word: string
+  emoji: string
+  /** Zdanie czytane przez lektora i pokazywane pod literą, np. "G is for green". */
+  phrase: string
+}
+
+// Poziom 6: alfabet angielski po kolei, jak w anglojęzycznych przedszkolach
+// („A is for apple”). Słowa pochodzą z ENGLISH_WORDS, więc dziecko spotyka je
+// potem także na poziomie 4. Wyjątek: X, bo żadne proste słowo nie zaczyna się
+// od tej litery — tu „X is in box”.
+const ABC: [string, string, string?][] = [
+  ['a', 'apple'], ['b', 'ball'], ['c', 'cat'], ['d', 'dog'], ['e', 'egg'], ['f', 'fish'],
+  ['g', 'green'], ['h', 'house'], ['i', 'ice cream'], ['j', 'jeans'], ['k', 'key'], ['l', 'lion'],
+  ['m', 'moon'], ['n', 'nose'], ['o', 'orange'], ['p', 'pig'], ['q', 'queen'], ['r', 'rainbow'],
+  ['s', 'sun'], ['t', 'tiger'], ['u', 'umbrella'], ['v', 'violin'], ['w', 'whale'],
+  ['x', 'box', 'X is in box'], ['y', 'yellow'], ['z', 'zebra'],
+]
+
+export const ENGLISH_ALPHABET: EnglishLetterEntry[] = ABC.map(([letter, word, phrase]) => ({
+  letter,
+  word,
+  emoji: ENGLISH_WORDS.find((w) => w.word === word)?.emoji ?? '',
+  phrase: phrase ?? `${letter.toUpperCase()} is for ${word}`,
+}))

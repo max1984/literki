@@ -1,10 +1,10 @@
 import { ALPHABET } from '../data/alphabet'
 import { WORDS, SYLLABLE_PARTS } from '../data/words'
-import { ENGLISH_WORDS } from '../data/english'
+import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
 import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
-export type Level = 1 | 2 | 3 | 4 | 5
+export type Level = 1 | 2 | 3 | 4 | 5 | 6
 
 const LEVELS: {
   id: Level
@@ -60,6 +60,15 @@ const LEVELS: {
     color: '#7e22ce',
     shadow: '#581c87',
   },
+  {
+    id: 6,
+    tag: 'Poziom 6',
+    label: 'ABC po angielsku',
+    subtitle: 'Litery po kolei: A is for apple',
+    emoji: '🔠',
+    color: '#0f766e',
+    shadow: '#134e4a',
+  },
 ]
 
 export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
@@ -68,6 +77,7 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
   const learnedWords = useProgress((s) => s.learnedWords.length)
   const learnedEnglish = useProgress((s) => s.learnedEnglishWords.length)
   const learnedReading = useProgress((s) => s.learnedReadingWords.length)
+  const learnedEnglishLetters = useProgress((s) => s.learnedEnglishLetters.length)
   const accessories = useEarnedAccessories()
 
   const counts: Record<Level, { learned: number; total: number }> = {
@@ -76,8 +86,10 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     3: { learned: learnedWords, total: WORDS.length },
     4: { learned: learnedEnglish, total: ENGLISH_WORDS.length },
     5: { learned: learnedReading, total: WORDS.length },
+    6: { learned: learnedEnglishLetters, total: ENGLISH_ALPHABET.length },
   }
-  const totalLearned = learnedLetters + learnedSyllables + learnedWords + learnedEnglish + learnedReading
+  const totalLearned =
+    learnedLetters + learnedSyllables + learnedWords + learnedEnglish + learnedReading + learnedEnglishLetters
 
   return (
     <div className="min-h-full flex flex-col items-center px-4 py-8">

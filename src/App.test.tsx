@@ -23,6 +23,7 @@ describe('nawigacja App', () => {
       ['Sylaby i wyrazy', 'Poziom 3 · Wyrazy'],
       ['Angielski', 'Poziom 4 · Angielski'],
       ['Czytam sam!', 'Poziom 5 · Czytam sam!'],
+      ['ABC po angielsku', 'Poziom 6 · ABC po angielsku'],
     ]) {
       fireEvent.click(screen.getByText(menuLabel))
       await screen.findByText(levelTitle)

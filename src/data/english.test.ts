@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ENGLISH_WORDS, pickWordDistractors } from './english'
+import { ENGLISH_WORDS, pickWordDistractors, ENGLISH_ALPHABET } from './english'
 
 describe('ENGLISH_WORDS', () => {
   it('nie ma duplikatów słów', () => {
@@ -35,5 +35,25 @@ describe('pickWordDistractors', () => {
   it('z deterministycznym rng zawsze daje ten sam wynik (powtarzalność w testach)', () => {
     const rng = () => 0
     expect(pickWordDistractors('dog', 3, rng)).toEqual(pickWordDistractors('dog', 3, rng))
+  })
+})
+
+describe('ENGLISH_ALPHABET', () => {
+  it('ma 26 liter a–z po kolei', () => {
+    expect(ENGLISH_ALPHABET.map((e) => e.letter).join('')).toBe('abcdefghijklmnopqrstuvwxyz')
+  })
+
+  it('każde słowo jest w ENGLISH_WORDS i ma obrazek', () => {
+    for (const e of ENGLISH_ALPHABET) {
+      expect(ENGLISH_WORDS.some((w) => w.word === e.word), e.word).toBe(true)
+      expect(e.emoji.length, e.word).toBeGreaterThan(0)
+    }
+  })
+
+  it('słowo zaczyna się od swojej litery (poza X, które jest w środku słowa)', () => {
+    for (const e of ENGLISH_ALPHABET) {
+      if (e.letter === 'x') expect(e.word).toContain('x')
+      else expect(e.word.startsWith(e.letter), e.word).toBe(true)
+    }
   })
 })
