@@ -50,6 +50,10 @@ export const WORDS: WordEntry[] = [
   { word: 'rafa', syllables: ['ra', 'fa'], emoji: '🪸' },
   { word: 'jeże', syllables: ['je', 'że'], emoji: '🦔' },
   { word: 'sofa', syllables: ['so', 'fa'], emoji: '🛋️' },
+  { word: 'zero', syllables: ['ze', 'ro'], emoji: '0️⃣' },
+  { word: 'tory', syllables: ['to', 'ry'], emoji: '🛤️' },
+  { word: 'lawa', syllables: ['la', 'wa'], emoji: '🌋' },
+  { word: 'raki', syllables: ['ra', 'ki'], emoji: '🦞' },
 ]
 
 /** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2. */
