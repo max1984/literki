@@ -11,7 +11,7 @@ describe('ALPHABET', () => {
   })
 
   it('każda litera ma co najmniej 3 przykłady', () => {
-    for (const l of ALPHABET) expect(l.examples.length, l.char).toBeGreaterThanOrEqual(3)
+    for (const l of ALPHABET) expect(l.examples.length, l.char).toBeGreaterThanOrEqual(4)
   })
 
   it('highlightIndex zawsze wskazuje właściwą literę w słowie', () => {

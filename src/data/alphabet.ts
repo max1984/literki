@@ -59,7 +59,7 @@ export const ALPHABET: LetterEntry[] = [
   { char: 'w', upper: 'W', examples: [{ word: 'woda', highlightIndex: 0, emoji: '💧' }, { word: 'wieloryb', highlightIndex: 0, emoji: '🐋' }, { word: 'wiewiórka', highlightIndex: 0, emoji: '🐿️' }, { word: 'wilk', highlightIndex: 0, emoji: '🐺' }] },
   { char: 'y', upper: 'Y', examples: [{ word: 'ryba', highlightIndex: 1, emoji: '🐟' }, { word: 'mysz', highlightIndex: 1, emoji: '🐭' }, { word: 'buty', highlightIndex: 3, emoji: '👢' }, { word: 'dym', highlightIndex: 1, emoji: '💨' }], ttsName: 'igrek' },
   { char: 'z', upper: 'Z', examples: [{ word: 'zebra', highlightIndex: 0, emoji: '🦓' }, { word: 'zamek', highlightIndex: 0, emoji: '🏰' }, { word: 'zegar', highlightIndex: 0, emoji: '🕰️' }, { word: 'zając', highlightIndex: 0, emoji: '🐰' }] },
-  { char: 'ź', upper: 'Ź', examples: [{ word: 'źrebak', highlightIndex: 0, emoji: '🐴' }, { word: 'źdźbło', highlightIndex: 0, emoji: '🌾' }, { word: 'źródło', highlightIndex: 0, emoji: '⛲' }] },
+  { char: 'ź', upper: 'Ź', examples: [{ word: 'źrebak', highlightIndex: 0, emoji: '🐴' }, { word: 'źdźbło', highlightIndex: 0, emoji: '🌾' }, { word: 'źródło', highlightIndex: 0, emoji: '⛲' }, { word: 'buźka', highlightIndex: 2, emoji: '😘' }] },
   { char: 'ż', upper: 'Ż', examples: [{ word: 'żaba', highlightIndex: 0, emoji: '🐸' }, { word: 'żyrafa', highlightIndex: 0, emoji: '🦒' }, { word: 'żółw', highlightIndex: 0, emoji: '🐢' }, { word: 'żołnierz', highlightIndex: 0, emoji: '💂' }] },
 ]
 
