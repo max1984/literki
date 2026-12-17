@@ -10,7 +10,7 @@ describe('ALPHABET', () => {
     expect(new Set(chars).size).toBe(32)
   })
 
-  it('każda litera ma co najmniej 3 przykłady', () => {
+  it('każda litera ma co najmniej 4 przykłady', () => {
     for (const l of ALPHABET) expect(l.examples.length, l.char).toBeGreaterThanOrEqual(4)
   })
 
