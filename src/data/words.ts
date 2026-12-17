@@ -43,6 +43,13 @@ export const WORDS: WordEntry[] = [
   { word: 'lina', syllables: ['li', 'na'], emoji: '🪢' },
   { word: 'łapa', syllables: ['ła', 'pa'], emoji: '🐾' },
   { word: 'kiwi', syllables: ['ki', 'wi'], emoji: '🥝' },
+  { word: 'piła', syllables: ['pi', 'ła'], emoji: '🪚' },
+  { word: 'koło', syllables: ['ko', 'ło'], emoji: '🛞' },
+  { word: 'waga', syllables: ['wa', 'ga'], emoji: '⚖️' },
+  { word: 'meta', syllables: ['me', 'ta'], emoji: '🏁' },
+  { word: 'rafa', syllables: ['ra', 'fa'], emoji: '🪸' },
+  { word: 'jeże', syllables: ['je', 'że'], emoji: '🦔' },
+  { word: 'sofa', syllables: ['so', 'fa'], emoji: '🛋️' },
 ]
 
 /** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2. */
