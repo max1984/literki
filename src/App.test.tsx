@@ -8,7 +8,10 @@ const { default: App } = await import('./App')
 
 describe('nawigacja App', () => {
   beforeEach(() => {
-    useProgress.setState({ learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [] })
+    useProgress.setState({
+      learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
+      learnedReadingWords: [], learnedEnglishLetters: [],
+    })
   })
   afterEach(() => cleanup())
 
@@ -37,5 +40,13 @@ describe('nawigacja App', () => {
     render(<App />)
     fireEvent.click(screen.getByText('Zacznij! 🎉'))
     expect(await screen.findByText('Zdobyte gwiazdki: 3')).toBeTruthy()
+  })
+
+  it('postęp poziomu 6 (ABC po angielsku) liczy się w menu i w gwiazdkach', async () => {
+    useProgress.setState({ learnedLetters: ['a'], learnedEnglishLetters: ['a', 'b', 'c'] })
+    render(<App />)
+    fireEvent.click(screen.getByText('Zacznij! 🎉'))
+    expect(await screen.findByText('Zdobyte gwiazdki: 4')).toBeTruthy()
+    expect(screen.getByText('3/26')).toBeTruthy()
   })
 })
