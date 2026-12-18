@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, fireEvent, cleanup, screen } from '@testing-library/react'
+import { render, fireEvent, cleanup, screen, within } from '@testing-library/react'
 import { useProgress } from './store/progress'
 
 vi.mock('./audio/useSpeech', () => ({ useSpeech: () => ({ speak: vi.fn() }) }))
@@ -10,7 +10,7 @@ describe('nawigacja App', () => {
   beforeEach(() => {
     useProgress.setState({
       learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
-      learnedReadingWords: [], learnedEnglishLetters: [], learnedDigraphWords: [],
+      learnedReadingWords: [], learnedEnglishLetters: [], learnedDigraphWords: [], learnedForeignWords: {},
     })
   })
   afterEach(() => cleanup())
@@ -20,21 +20,24 @@ describe('nawigacja App', () => {
     fireEvent.click(screen.getByText('Zacznij! 🎉'))
     await screen.findByText('Wybierz poziom')
 
-    for (const [menuLabel, levelTitle] of [
-      ['Litery', 'Poziom 1 · Litery'],
-      ['Głoski i sylaby', 'Poziom 2 · Sylaby'],
-      ['Sylaby i wyrazy', 'Poziom 3 · Wyrazy'],
-      ['Angielski', 'Poziom 4 · Angielski'],
-      ['Czytam sam!', 'Poziom 5 · Czytam sam!'],
-      ['ABC po angielsku', 'Poziom 6 · ABC po angielsku'],
-      ['Dwuznaki', 'Poziom 7 · Dwuznaki'],
+    for (const [section, menuLabel, levelTitle] of [
+      ['Polski', 'Litery', 'Poziom 1 · Litery'],
+      ['Polski', 'Głoski i sylaby', 'Poziom 2 · Sylaby'],
+      ['Polski', 'Sylaby i wyrazy', 'Poziom 3 · Wyrazy'],
+      ['Polski', 'Czytam sam!', 'Poziom 4 · Czytam sam!'],
+      ['Polski', 'Dwuznaki', 'Poziom 5 · Dwuznaki'],
+      ['Angielski', 'ABC', 'Angielski · ABC'],
+      ['Angielski', 'Słówka', 'Angielski · Słówka'],
+      ['Włoski', 'Słówka', 'Włoski · Słówka'],
+      ['Japoński', 'Słówka', 'Japoński · Słówka'],
+      ['Koreański', 'Słówka', 'Koreański · Słówka'],
     ]) {
-      fireEvent.click(screen.getByText(menuLabel))
+      fireEvent.click(within(screen.getByRole('region', { name: section })).getByText(menuLabel))
       await screen.findByText(levelTitle)
       fireEvent.click(screen.getByText('← Wróć'))
       await screen.findByText('Wybierz poziom')
     }
-  })
+  }, 20000)
 
   it('menu pokazuje liczbę zdobytych gwiazdek z postępu', async () => {
     useProgress.setState({ learnedLetters: ['a', 'b'], learnedWords: ['sowa'] })
@@ -49,5 +52,13 @@ describe('nawigacja App', () => {
     fireEvent.click(screen.getByText('Zacznij! 🎉'))
     expect(await screen.findByText('Zdobyte gwiazdki: 4')).toBeTruthy()
     expect(screen.getByText('3/26')).toBeTruthy()
+  })
+
+  it('menu grupuje poziomy według języka', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('Zacznij! 🎉'))
+    await screen.findByText('Wybierz poziom')
+    const sections = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
+    expect(sections).toEqual(['Polski', 'Angielski', 'Włoski', 'Japoński', 'Koreański'])
   })
 })

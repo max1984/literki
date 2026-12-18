@@ -1,0 +1,99 @@
+import { ENGLISH_WORDS } from './english'
+
+export interface ForeignLanguage {
+  /** Klucz postępu i trasy, np. 'it'. */
+  code: 'it' | 'ja' | 'ko'
+  name: string
+  flag: string
+  /** Głos syntezatora mowy (BCP 47). */
+  voice: string
+  /** Słówko w danym języku dla angielskiego klucza z ENGLISH_WORDS (stąd obrazek). */
+  words: Record<string, string>
+}
+
+export interface VocabEntry {
+  word: string
+  emoji: string
+}
+
+// Słówka ze słuchu w kolejnych językach — ta sama zasada co poziom angielski:
+// dziecko słyszy słowo i wybiera obrazek, słowa nie widzi. Obrazki są wspólne
+// z angielską listą. Japoński zapisany kaną (hiragana/katakana), żeby lektor
+// przeczytał dokładnie to słowo, a nie inną lekturę znaku kanji. W koreańskim
+// nie ma „pear”: 배 znaczy też „łódź”, więc obrazek nie byłby jednoznaczny.
+export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
+  {
+    code: 'it',
+    name: 'Włoski',
+    flag: '🇮🇹',
+    voice: 'it-IT',
+    words: {
+      cat: 'gatto', dog: 'cane', sun: 'sole', moon: 'luna', apple: 'mela', ball: 'palla',
+      house: 'casa', tree: 'albero', fish: 'pesce', bird: 'uccello', car: 'macchina', book: 'libro',
+      milk: 'latte', egg: 'uovo', star: 'stella', bear: 'orso', duck: 'anatra', flower: 'fiore',
+      banana: 'banana', pig: 'maiale', cow: 'mucca', horse: 'cavallo', lion: 'leone', frog: 'rana',
+      rabbit: 'coniglio', mouse: 'topo', cake: 'torta', bread: 'pane', cheese: 'formaggio',
+      orange: 'arancia', pear: 'pera', train: 'treno', boat: 'barca', plane: 'aereo', key: 'chiave',
+      heart: 'cuore', pizza: 'pizza', elephant: 'elefante', monkey: 'scimmia', snake: 'serpente',
+      bee: 'ape', penguin: 'pinguino', shoe: 'scarpa', bed: 'letto', chair: 'sedia',
+      umbrella: 'ombrello', bike: 'bicicletta', carrot: 'carota', strawberry: 'fragola',
+    },
+  },
+  {
+    code: 'ja',
+    name: 'Japoński',
+    flag: '🇯🇵',
+    voice: 'ja-JP',
+    words: {
+      cat: 'ねこ', dog: 'いぬ', sun: 'たいよう', moon: 'つき', apple: 'りんご', ball: 'ボール',
+      house: 'いえ', tree: 'き', fish: 'さかな', bird: 'とり', car: 'くるま', book: 'ほん',
+      milk: 'ぎゅうにゅう', egg: 'たまご', star: 'ほし', bear: 'くま', duck: 'あひる', flower: 'はな',
+      banana: 'バナナ', pig: 'ぶた', cow: 'うし', horse: 'うま', lion: 'ライオン', frog: 'かえる',
+      rabbit: 'うさぎ', mouse: 'ねずみ', cake: 'ケーキ', bread: 'パン', cheese: 'チーズ',
+      orange: 'オレンジ', pear: 'なし', train: 'でんしゃ', boat: 'ふね', plane: 'ひこうき', key: 'かぎ',
+      heart: 'ハート', pizza: 'ピザ', elephant: 'ぞう', monkey: 'さる', snake: 'へび',
+      bee: 'はち', penguin: 'ペンギン', shoe: 'くつ', bed: 'ベッド', chair: 'いす',
+      umbrella: 'かさ', bike: 'じてんしゃ', carrot: 'にんじん', strawberry: 'いちご',
+    },
+  },
+  {
+    code: 'ko',
+    name: 'Koreański',
+    flag: '🇰🇷',
+    voice: 'ko-KR',
+    words: {
+      cat: '고양이', dog: '강아지', sun: '해', moon: '달', apple: '사과', ball: '공',
+      house: '집', tree: '나무', fish: '물고기', bird: '새', car: '자동차', book: '책',
+      milk: '우유', egg: '달걀', star: '별', bear: '곰', duck: '오리', flower: '꽃',
+      banana: '바나나', pig: '돼지', cow: '소', horse: '말', lion: '사자', frog: '개구리',
+      rabbit: '토끼', mouse: '쥐', cake: '케이크', bread: '빵', cheese: '치즈',
+      orange: '오렌지', train: '기차', boat: '배', plane: '비행기', key: '열쇠',
+      heart: '하트', pizza: '피자', elephant: '코끼리', monkey: '원숭이', snake: '뱀',
+      bee: '벌', penguin: '펭귄', shoe: '신발', bed: '침대', chair: '의자',
+      umbrella: '우산', bike: '자전거', carrot: '당근', strawberry: '딸기',
+    },
+  },
+]
+
+/** Lista słówek danego języka z obrazkami z ENGLISH_WORDS. */
+export function vocabFor(lang: ForeignLanguage): VocabEntry[] {
+  return Object.entries(lang.words).map(([key, word]) => ({
+    word,
+    emoji: ENGLISH_WORDS.find((w) => w.word === key)?.emoji ?? '',
+  }))
+}
+
+/** Losowe błędne odpowiedzi z tej samej listy (bez poprawnego słowa). */
+export function pickVocabDistractors(
+  words: VocabEntry[],
+  correctWord: string,
+  count: number,
+  rng: () => number = Math.random
+): VocabEntry[] {
+  const available = words.filter((w) => w.word !== correctWord)
+  const picked: VocabEntry[] = []
+  while (picked.length < count && available.length > 0) {
+    picked.push(available.splice(Math.floor(rng() * available.length), 1)[0])
+  }
+  return picked
+}

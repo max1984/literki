@@ -47,7 +47,7 @@ export function Level6EnglishABC({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-full flex flex-col px-4 py-6">
-      <LevelHeader title="Poziom 6 · ABC po angielsku" badgeColor={TEAL} mood={mood} onBack={onBack} />
+      <LevelHeader title="Angielski · ABC" badgeColor={TEAL} mood={mood} onBack={onBack} />
 
       <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <AnimatePresence mode="wait">

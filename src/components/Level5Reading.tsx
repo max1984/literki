@@ -6,6 +6,7 @@ import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
+import { EmojiPicture } from './EmojiPicture'
 
 function keyOfWord(entry: WordEntry): string {
   return entry.word
@@ -79,7 +80,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-full flex flex-col px-4 py-6">
-      <LevelHeader title="Poziom 5 · Czytam sam!" badgeColor="#7e22ce" mood={mood} onBack={onBack} />
+      <LevelHeader title="Poziom 4 · Czytam sam!" badgeColor="#7e22ce" mood={mood} onBack={onBack} />
 
       <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">
@@ -117,7 +118,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
                     ['--toy-shadow' as string]: isCorrect ? '#15803d' : isWrong ? '#be123c' : '#581c87',
                   }}
                 >
-                  {entry.emoji}
+                  <EmojiPicture emoji={entry.emoji} />
                 </motion.button>
               )
             })}

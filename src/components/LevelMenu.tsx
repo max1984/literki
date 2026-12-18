@@ -2,83 +2,64 @@ import { ALPHABET } from '../data/alphabet'
 import { WORDS, SYLLABLE_PARTS } from '../data/words'
 import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
 import { DIGRAPH_WORDS } from '../data/digraphs'
+import { FOREIGN_LANGUAGES } from '../data/languages'
 import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7
+/** Identyfikator ekranu ćwiczenia (liczby: poziomy polskie i angielskie, kody: kolejne języki). */
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko'
 
-const LEVELS: {
+interface LevelCard {
   id: Level
-  tag: string
   label: string
   subtitle: string
   emoji: string
   color: string
   shadow: string
-}[] = [
+}
+
+interface Section {
+  name: string
+  flag: string
+  levels: LevelCard[]
+}
+
+// Poziomy pogrupowane według języka, w kolejności nauki. Numer poziomu liczy się
+// w obrębie języka; `id` to tylko stały identyfikator ekranu i zapisanego postępu.
+const SECTIONS: Section[] = [
   {
-    id: 1,
-    tag: 'Poziom 1',
-    label: 'Litery',
-    subtitle: 'Poznaj alfabet',
-    emoji: '🔤',
-    color: 'var(--color-sky-dark)',
-    shadow: '#0369a1',
+    name: 'Polski',
+    flag: '🇵🇱',
+    levels: [
+      { id: 1, label: 'Litery', subtitle: 'Poznaj alfabet', emoji: '🔤', color: 'var(--color-sky-dark)', shadow: '#0369a1' },
+      { id: 2, label: 'Głoski i sylaby', subtitle: 'Łącz litery w sylaby', emoji: '🧩', color: 'var(--color-sun-dark)', shadow: '#b45309' },
+      { id: 3, label: 'Sylaby i wyrazy', subtitle: 'Układaj całe słowa', emoji: '📖', color: 'var(--color-leaf-dark)', shadow: '#15803d' },
+      { id: 5, label: 'Czytam sam!', subtitle: 'Przeczytaj wyraz i wybierz obrazek', emoji: '🦉', color: '#7e22ce', shadow: '#581c87' },
+      { id: 7, label: 'Dwuznaki', subtitle: 'ch, sz, cz, rz, dz', emoji: '🔡', color: '#be185d', shadow: '#831843' },
+    ],
   },
   {
-    id: 2,
-    tag: 'Poziom 2',
-    label: 'Głoski i sylaby',
-    subtitle: 'Łącz litery w sylaby',
-    emoji: '🧩',
-    color: 'var(--color-sun-dark)',
-    shadow: '#b45309',
+    name: 'Angielski',
+    flag: '🇬🇧',
+    levels: [
+      { id: 6, label: 'ABC', subtitle: 'Litery po kolei: A is for apple', emoji: '🔠', color: '#0f766e', shadow: '#134e4a' },
+      { id: 4, label: 'Słówka', subtitle: 'Posłuchaj i wybierz obrazek', emoji: '🎧', color: 'var(--color-berry-dark)', shadow: '#be123c' },
+    ],
   },
-  {
-    id: 3,
-    tag: 'Poziom 3',
-    label: 'Sylaby i wyrazy',
-    subtitle: 'Układaj całe słowa',
-    emoji: '📖',
-    color: 'var(--color-leaf-dark)',
-    shadow: '#15803d',
-  },
-  {
-    id: 4,
-    tag: 'Poziom 4',
-    label: 'Angielski',
-    subtitle: 'Słówka ze słuchu',
-    emoji: '🇬🇧',
-    color: 'var(--color-berry-dark)',
-    shadow: '#be123c',
-  },
-  {
-    id: 5,
-    tag: 'Poziom 5',
-    label: 'Czytam sam!',
-    subtitle: 'Przeczytaj wyraz i wybierz obrazek',
-    emoji: '🦉',
-    color: '#7e22ce',
-    shadow: '#581c87',
-  },
-  {
-    id: 6,
-    tag: 'Poziom 6',
-    label: 'ABC po angielsku',
-    subtitle: 'Litery po kolei: A is for apple',
-    emoji: '🔠',
-    color: '#0f766e',
-    shadow: '#134e4a',
-  },
-  {
-    id: 7,
-    tag: 'Poziom 7',
-    label: 'Dwuznaki',
-    subtitle: 'ch, sz, cz, rz, dz',
-    emoji: '🔡',
-    color: '#be185d',
-    shadow: '#831843',
-  },
+  ...FOREIGN_LANGUAGES.map((lang) => ({
+    name: lang.name,
+    flag: lang.flag,
+    levels: [
+      {
+        id: lang.code,
+        label: 'Słówka',
+        subtitle: 'Posłuchaj i wybierz obrazek',
+        emoji: '🎧',
+        color: { it: '#15803d', ja: '#dc2626', ko: '#1d4ed8' }[lang.code],
+        shadow: { it: '#14532d', ja: '#991b1b', ko: '#1e3a8a' }[lang.code],
+      } satisfies LevelCard,
+    ],
+  })),
 ]
 
 export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
@@ -89,8 +70,10 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
   const learnedReading = useProgress((s) => s.learnedReadingWords.length)
   const learnedEnglishLetters = useProgress((s) => s.learnedEnglishLetters.length)
   const learnedDigraphs = useProgress((s) => s.learnedDigraphWords.length)
+  const learnedForeign = useProgress((s) => s.learnedForeignWords)
   const accessories = useEarnedAccessories()
 
+  const foreignCount = (code: string) => learnedForeign[code]?.length ?? 0
   const counts: Record<Level, { learned: number; total: number }> = {
     1: { learned: learnedLetters, total: ALPHABET.length },
     2: { learned: learnedSyllables, total: SYLLABLE_PARTS.length },
@@ -99,10 +82,11 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     5: { learned: learnedReading, total: WORDS.length },
     6: { learned: learnedEnglishLetters, total: ENGLISH_ALPHABET.length },
     7: { learned: learnedDigraphs, total: DIGRAPH_WORDS.length },
+    it: { learned: foreignCount('it'), total: Object.keys(FOREIGN_LANGUAGES[0].words).length },
+    ja: { learned: foreignCount('ja'), total: Object.keys(FOREIGN_LANGUAGES[1].words).length },
+    ko: { learned: foreignCount('ko'), total: Object.keys(FOREIGN_LANGUAGES[2].words).length },
   }
-  const totalLearned =
-    learnedLetters + learnedSyllables + learnedWords + learnedEnglish + learnedReading + learnedEnglishLetters +
-    learnedDigraphs
+  const totalLearned = Object.values(counts).reduce((sum, c) => sum + c.learned, 0)
 
   return (
     <div className="min-h-full flex flex-col items-center px-4 py-8">
@@ -116,44 +100,52 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">Wybierz poziom</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-          {LEVELS.map((l) => {
-            const { learned, total } = counts[l.id]
-            const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0
-            return (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => onSelect(l.id)}
-                style={{ backgroundColor: l.color, ['--toy-shadow' as string]: l.shadow }}
-                className="toy-btn rounded-3xl flex flex-col items-center justify-between gap-3 p-5 text-white text-center cursor-pointer min-h-[210px]"
-              >
-                <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs font-bold uppercase tracking-wider">
-                  {l.tag}
-                </span>
-                <div className="w-16 h-16 rounded-2xl bg-white/25 flex items-center justify-center text-4xl shadow-inner">
-                  {l.emoji}
-                </div>
-                <div>
-                  <div className="font-bold text-xl leading-tight">{l.label}</div>
-                  <div className="text-xs text-white/90 mt-1">{l.subtitle}</div>
-                </div>
-                <div className="w-full">
-                  <div className="flex justify-between text-xs font-bold text-white/90 mb-1">
-                    <span>Postęp</span>
-                    <span>{learned}/{total}</span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-black/20 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-white transition-all duration-300"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              </button>
-            )
-          })}
-        </div>
+        {SECTIONS.map((section) => (
+          <section key={section.name} className="w-full flex flex-col gap-3" aria-label={section.name}>
+            <h3 className="text-2xl font-bold text-slate-700 flex items-center gap-2">
+              <span aria-hidden="true">{section.flag}</span>
+              {section.name}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+              {section.levels.map((l, i) => {
+                const { learned, total } = counts[l.id]
+                const pct = total > 0 ? Math.min(100, Math.round((learned / total) * 100)) : 0
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => onSelect(l.id)}
+                    style={{ backgroundColor: l.color, ['--toy-shadow' as string]: l.shadow }}
+                    className="toy-btn rounded-3xl flex flex-col items-center justify-between gap-3 p-5 text-white text-center cursor-pointer min-h-[210px]"
+                  >
+                    <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs font-bold uppercase tracking-wider">
+                      Poziom {i + 1}
+                    </span>
+                    <div className="w-16 h-16 rounded-2xl bg-white/25 flex items-center justify-center text-4xl shadow-inner">
+                      {l.emoji}
+                    </div>
+                    <div>
+                      <div className="font-bold text-xl leading-tight">{l.label}</div>
+                      <div className="text-xs text-white/90 mt-1">{l.subtitle}</div>
+                    </div>
+                    <div className="w-full">
+                      <div className="flex justify-between text-xs font-bold text-white/90 mb-1">
+                        <span>Postęp</span>
+                        <span>{learned}/{total}</span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-black/20 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-white transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   )

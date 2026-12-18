@@ -6,6 +6,7 @@ import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
+import { EmojiPicture } from './EmojiPicture'
 
 function keyOfLetter(entry: LetterEntry): string {
   return entry.char
@@ -90,7 +91,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
       <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-3">
           <div className="min-w-20 h-20 px-3 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center text-5xl shadow-inner">
-            {example.emoji}
+            <EmojiPicture emoji={example.emoji} />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">
             Która to litera?
