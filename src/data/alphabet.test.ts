@@ -49,6 +49,9 @@ describe('ALPHABET', () => {
   it('litery, które nigdy nie zaczynają słowa i mają ustaloną nazwę alfabetyczną, mają ttsName (inaczej TTS zgaduje wymowę gołej litery i potrafi np. wymówić "ń" jak "n")', () => {
     expect(ALPHABET.find((l) => l.char === 'ń')!.ttsName).toBe('eń')
     expect(ALPHABET.find((l) => l.char === 'y')!.ttsName).toBe('igrek')
+    // Samo „ą” syntezator czytał jak „o” („o jak w słowie pająk”), samo „ę” jak „e”.
+    expect(ALPHABET.find((l) => l.char === 'ą')!.ttsName).toBe('a z ogonkiem')
+    expect(ALPHABET.find((l) => l.char === 'ę')!.ttsName).toBe('e z ogonkiem')
   })
 
   it('każda litera ma niepustą wielką wersję, a każdy przykład słowo i emoji', () => {
