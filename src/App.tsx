@@ -8,6 +8,7 @@ import { Level3Words } from './components/Level3Words'
 import { Level4English } from './components/Level4English'
 import { Level5Reading } from './components/Level5Reading'
 import { Level6EnglishABC } from './components/Level6EnglishABC'
+import { Level7Digraphs } from './components/Level7Digraphs'
 
 type Screen = 'start' | 'menu' | `level${Level}`
 
@@ -46,6 +47,7 @@ function App() {
           {screen === 'level4' && <Level4English onBack={() => setScreen('menu')} />}
           {screen === 'level5' && <Level5Reading onBack={() => setScreen('menu')} />}
           {screen === 'level6' && <Level6EnglishABC onBack={() => setScreen('menu')} />}
+          {screen === 'level7' && <Level7Digraphs onBack={() => setScreen('menu')} />}
         </motion.div>
       </AnimatePresence>
     </div>

@@ -82,3 +82,17 @@ describe('pickReadingDistractors', () => {
     }
   })
 })
+
+describe('obrazki do liczby mnogiej', () => {
+  it('słowa w liczbie mnogiej mają więcej niż jeden obrazek', () => {
+    const plurals = ['koty', 'lisy', 'żuki', 'sery', 'jeże', 'raki', 'buty']
+    for (const w of plurals) {
+      const entry = WORDS.find((x) => x.word === w)!
+      expect([...new Intl.Segmenter().segment(entry.emoji)].length, w).toBeGreaterThan(1)
+    }
+  })
+
+  it('nie ma słowa „wazy” (mało znane dzieciom)', () => {
+    expect(WORDS.some((w) => w.word === 'wazy')).toBe(false)
+  })
+})

@@ -10,7 +10,7 @@ describe('nawigacja App', () => {
   beforeEach(() => {
     useProgress.setState({
       learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
-      learnedReadingWords: [], learnedEnglishLetters: [],
+      learnedReadingWords: [], learnedEnglishLetters: [], learnedDigraphWords: [],
     })
   })
   afterEach(() => cleanup())
@@ -27,6 +27,7 @@ describe('nawigacja App', () => {
       ['Angielski', 'Poziom 4 · Angielski'],
       ['Czytam sam!', 'Poziom 5 · Czytam sam!'],
       ['ABC po angielsku', 'Poziom 6 · ABC po angielsku'],
+      ['Dwuznaki', 'Poziom 7 · Dwuznaki'],
     ]) {
       fireEvent.click(screen.getByText(menuLabel))
       await screen.findByText(levelTitle)

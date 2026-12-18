@@ -76,7 +76,7 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
 
       <div className="m-auto w-full max-w-xl stage-card rounded-[2rem] px-5 py-8 sm:p-10 flex flex-col items-center gap-7">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-20 h-20 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-5xl shadow-inner">
+          <div className="min-w-20 h-20 px-3 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-5xl shadow-inner">
             {current.emoji}
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Złóż wyraz z sylab</p>

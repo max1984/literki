@@ -9,13 +9,15 @@ export interface WordEntry {
 // (CV-CV) — bez grup spółgłoskowych, żeby dziecko po poziomie 2 (głoska →
 // sylaba) mogło je od razu składać. Lista jest też źródłem sylab do
 // poziomu 2 (wyprowadzone z tych słów, nie odwrotnie).
+// Słowa w liczbie mnogiej mają podwójny obrazek (🐱🐱 przy „koty”), żeby dziecko
+// nie widziało jednej rzeczy przy wyrazie oznaczającym kilka.
 export const WORDS: WordEntry[] = [
   { word: 'mama', syllables: ['ma', 'ma'], emoji: '👩' },
   { word: 'tata', syllables: ['ta', 'ta'], emoji: '👨' },
   { word: 'sowa', syllables: ['so', 'wa'], emoji: '🦉' },
   { word: 'koza', syllables: ['ko', 'za'], emoji: '🐐' },
   { word: 'lody', syllables: ['lo', 'dy'], emoji: '🍦' },
-  { word: 'buty', syllables: ['bu', 'ty'], emoji: '👞' },
+  { word: 'buty', syllables: ['bu', 'ty'], emoji: '👞👞' },
   { word: 'ryba', syllables: ['ry', 'ba'], emoji: '🐟' },
   { word: 'kura', syllables: ['ku', 'ra'], emoji: '🐔' },
   { word: 'noga', syllables: ['no', 'ga'], emoji: '🦵' },
@@ -24,7 +26,7 @@ export const WORDS: WordEntry[] = [
   { word: 'zupa', syllables: ['zu', 'pa'], emoji: '🍲' },
   { word: 'kino', syllables: ['ki', 'no'], emoji: '🎬' },
   { word: 'foka', syllables: ['fo', 'ka'], emoji: '🦭' },
-  { word: 'koty', syllables: ['ko', 'ty'], emoji: '🐱' },
+  { word: 'koty', syllables: ['ko', 'ty'], emoji: '🐱🐱' },
   { word: 'lupa', syllables: ['lu', 'pa'], emoji: '🔍' },
   { word: 'lama', syllables: ['la', 'ma'], emoji: '🦙' },
   { word: 'nuta', syllables: ['nu', 'ta'], emoji: '🎵' },
@@ -32,14 +34,13 @@ export const WORDS: WordEntry[] = [
   { word: 'woda', syllables: ['wo', 'da'], emoji: '💧' },
   { word: 'lato', syllables: ['la', 'to'], emoji: '☀️' },
   { word: 'mewa', syllables: ['me', 'wa'], emoji: '🐦' },
-  { word: 'lisy', syllables: ['li', 'sy'], emoji: '🦊' },
+  { word: 'lisy', syllables: ['li', 'sy'], emoji: '🦊🦊' },
   { word: 'kasa', syllables: ['ka', 'sa'], emoji: '💰' },
   { word: 'fala', syllables: ['fa', 'la'], emoji: '🌊' },
   { word: 'domy', syllables: ['do', 'my'], emoji: '🏘️' },
-  { word: 'żuki', syllables: ['żu', 'ki'], emoji: '🪲' },
-  { word: 'wazy', syllables: ['wa', 'zy'], emoji: '🏺' },
+  { word: 'żuki', syllables: ['żu', 'ki'], emoji: '🪲🪲' },
   { word: 'jajo', syllables: ['ja', 'jo'], emoji: '🥚' },
-  { word: 'sery', syllables: ['se', 'ry'], emoji: '🧀' },
+  { word: 'sery', syllables: ['se', 'ry'], emoji: '🧀🧀' },
   { word: 'lina', syllables: ['li', 'na'], emoji: '🪢' },
   { word: 'łapa', syllables: ['ła', 'pa'], emoji: '🐾' },
   { word: 'kiwi', syllables: ['ki', 'wi'], emoji: '🥝' },
@@ -48,12 +49,12 @@ export const WORDS: WordEntry[] = [
   { word: 'waga', syllables: ['wa', 'ga'], emoji: '⚖️' },
   { word: 'meta', syllables: ['me', 'ta'], emoji: '🏁' },
   { word: 'rafa', syllables: ['ra', 'fa'], emoji: '🪸' },
-  { word: 'jeże', syllables: ['je', 'że'], emoji: '🦔' },
+  { word: 'jeże', syllables: ['je', 'że'], emoji: '🦔🦔' },
   { word: 'sofa', syllables: ['so', 'fa'], emoji: '🛋️' },
   { word: 'zero', syllables: ['ze', 'ro'], emoji: '0️⃣' },
   { word: 'tory', syllables: ['to', 'ry'], emoji: '🛤️' },
   { word: 'lawa', syllables: ['la', 'wa'], emoji: '🌋' },
-  { word: 'raki', syllables: ['ra', 'ki'], emoji: '🦞' },
+  { word: 'raki', syllables: ['ra', 'ki'], emoji: '🦞🦞' },
 ]
 
 /** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2. */

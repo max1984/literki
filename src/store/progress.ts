@@ -11,12 +11,15 @@ interface ProgressState {
   learnedReadingWords: string[]
   /** Poziom 6 „ABC po angielsku”: obejrzane litery alfabetu angielskiego. */
   learnedEnglishLetters: string[]
+  /** Poziom 7 „Dwuznaki”: wyrazy, w których dziecko trafiło brakujący dwuznak. */
+  learnedDigraphWords: string[]
   markLetter: (char: string) => void
   markSyllable: (syllable: string) => void
   markWord: (word: string) => void
   markEnglishWord: (word: string) => void
   markReadingWord: (word: string) => void
   markEnglishLetter: (letter: string) => void
+  markDigraphWord: (word: string) => void
 }
 
 function addUnique(list: string[], value: string): string[] {
@@ -51,6 +54,7 @@ export const useProgress = create<ProgressState>()(
       learnedEnglishWords: [],
       learnedReadingWords: [],
       learnedEnglishLetters: [],
+      learnedDigraphWords: [],
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
       markWord: (word) => set((s) => ({ learnedWords: addUnique(s.learnedWords, word) })),
@@ -58,6 +62,7 @@ export const useProgress = create<ProgressState>()(
       markReadingWord: (word) => set((s) => ({ learnedReadingWords: addUnique(s.learnedReadingWords, word) })),
       markEnglishLetter: (letter) =>
         set((s) => ({ learnedEnglishLetters: addUnique(s.learnedEnglishLetters, letter) })),
+      markDigraphWord: (word) => set((s) => ({ learnedDigraphWords: addUnique(s.learnedDigraphWords, word) })),
     }),
     {
       name: 'literki-progress',
