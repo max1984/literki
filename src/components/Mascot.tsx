@@ -88,27 +88,27 @@ export function Mascot({
 
       {/* dodatki za postępy */}
       {has('scarf') && (
-        <g>
+        <g data-accessory="scarf">
           <path d="M40 93 Q70 105 100 93 Q96 104 70 109 Q44 104 40 93 Z" fill="#fb7185" stroke="#e11d48" strokeWidth="1.5" />
           <path d="M82 100 L92 118 L80 120 L74 104 Z" fill="#fb7185" stroke="#e11d48" strokeWidth="1.5" strokeLinejoin="round" />
         </g>
       )}
       {has('glasses') && (
-        <g fill="none" stroke="#1e293b" strokeWidth="3">
+        <g data-accessory="glasses" fill="none" stroke="#1e293b" strokeWidth="3">
           <circle cx="51" cy="63" r="16.5" />
           <circle cx="89" cy="63" r="16.5" />
           <path d="M67.5 63 H72.5" />
         </g>
       )}
       {has('hat') && (
-        <g>
+        <g data-accessory="hat">
           <path d="M44 37 Q70 18 96 37 Z" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
           <rect x="40" y="34" width="60" height="8" rx="4" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
           <circle cx="70" cy="18" r="6" fill="#fb7185" />
         </g>
       )}
       {has('crown') && (
-        <g>
+        <g data-accessory="crown">
           <path d="M48 34 L45 14 L60 25 L70 10 L80 25 L95 14 L92 34 Z" fill="#fbbf24" stroke="#d97706" strokeWidth="2" strokeLinejoin="round" />
           <circle cx="70" cy="25" r="2.8" fill="#fb7185" />
         </g>
