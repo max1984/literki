@@ -83,14 +83,41 @@ export function vocabFor(lang: ForeignLanguage): VocabEntry[] {
   }))
 }
 
-/** Losowe błędne odpowiedzi z tej samej listy (bez poprawnego słowa). */
+/**
+ * Słowo ogólne → jego przykłady (po obrazkach, więc działa w każdym języku). Przy pytaniu
+ * o „bird” obrazek pingwina byłby też poprawną odpowiedzią, więc ogólne słowo i jego
+ * przykłady nigdy nie trafiają razem do jednego pytania. Przykłady między sobą mogą
+ * (kaczka i sowa to różne ptaki).
+ */
+export const CATEGORY_EMOJI: Record<string, string[]> = {
+  '🐦': ['🦆', '🐧', '🦉', '🦅', '🐔', '🦜', '🦩'],
+  '🐟': ['🦈', '🐳', '🐬'],
+  '🌸': ['🌹', '🌻'],
+  '⚽': ['🏀', '🎾'],
+  '🚗': ['🚕', '🚒', '🚑'],
+  '🍬': ['🍭', '🍫', '🍪'],
+}
+
+/** Obrazki, których nie można pokazać obok `emoji` (jego kategoria albo jej przykłady). */
+export function clashingEmoji(emoji: string): Set<string> {
+  const out = new Set<string>()
+  for (const [general, members] of Object.entries(CATEGORY_EMOJI)) {
+    if (emoji === general) members.forEach((m) => out.add(m))
+    if (members.includes(emoji)) out.add(general)
+  }
+  return out
+}
+
+/** Losowe błędne odpowiedzi z tej samej listy (bez poprawnego słowa i bez obrazków, które też by pasowały). */
 export function pickVocabDistractors(
   words: VocabEntry[],
   correctWord: string,
   count: number,
   rng: () => number = Math.random
 ): VocabEntry[] {
-  const available = words.filter((w) => w.word !== correctWord)
+  const correct = words.find((w) => w.word === correctWord)
+  const clash = correct ? clashingEmoji(correct.emoji) : new Set<string>()
+  const available = words.filter((w) => w.word !== correctWord && !clash.has(w.emoji))
   const picked: VocabEntry[] = []
   while (picked.length < count && available.length > 0) {
     picked.push(available.splice(Math.floor(rng() * available.length), 1)[0])
