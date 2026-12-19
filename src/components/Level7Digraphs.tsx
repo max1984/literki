@@ -75,7 +75,10 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
         <div className="flex flex-col items-center gap-3">
           <div className="text-7xl" aria-hidden="true">{current.emoji}</div>
           <p
-            className="text-5xl sm:text-6xl font-bold tracking-wide text-slate-800"
+            // One line always: a break at the gap split „b▢ / oskwinia” on a 320 px iPhone. Long
+            // words shrink with the viewport instead, capped at the old 3.75rem.
+            className="font-bold tracking-wide text-slate-800 whitespace-nowrap"
+            style={{ fontSize: `min(3.75rem, ${Math.round(1150 / (current.word.length + 1)) / 10}vw)` }}
             aria-label={solved ? current.word : [before, 'luka', after].filter(Boolean).join(' ')}
           >
             {before}
