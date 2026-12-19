@@ -37,10 +37,13 @@ export const DIGRAPH_WORDS: DigraphWord[] = [
   { word: 'morze', digraph: 'rz', emoji: '🌊' },
   { word: 'burza', digraph: 'rz', emoji: '⛈️' },
   { word: 'orzeł', digraph: 'rz', emoji: '🦅' },
+  { word: 'brzoskwinia', digraph: 'rz', emoji: '🍑' },
   { word: 'dzwon', digraph: 'dz', emoji: '🔔' },
   { word: 'kukurydza', digraph: 'dz', emoji: '🌽' },
   { word: 'pieniądze', digraph: 'dz', emoji: '💰' },
   { word: 'dzban', digraph: 'dz', emoji: '🏺' },
+  { word: 'pędzel', digraph: 'dz', emoji: '🖌️' },
+  { word: 'sadzonka', digraph: 'dz', emoji: '🌱' },
 ]
 
 /** Wyraz rozcięty wokół dwuznaku: „chleb” → { before: '', after: 'leb' }. */
