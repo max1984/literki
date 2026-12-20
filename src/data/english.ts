@@ -189,7 +189,7 @@ export const ENGLISH_WORDS: EnglishWordEntry[] = [
   { word: 'ghost', emoji: '👻' },
   { word: 'basketball', emoji: '🏀' },
   { word: 'tennis', emoji: '🎾' },
-  { word: 'cup', emoji: '🏆' },
+  { word: 'cup', emoji: '☕' },
   { word: 'castle', emoji: '🏰' },
   { word: 'school', emoji: '🏫' },
   { word: 'tent', emoji: '⛺' },
