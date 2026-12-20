@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, fireEvent, cleanup } from '@testing-library/react'
+import { render, fireEvent, cleanup, act } from '@testing-library/react'
 import { Level1Letters } from './Level1Letters'
 import { useProgress } from '../store/progress'
 
@@ -67,5 +67,23 @@ describe('Level1Letters', () => {
     unmount()
 
     expect(clearTimeoutSpy).toHaveBeenCalledWith(wrongTapTimerId)
+  })
+
+  it('drugie błędne tapnięcie w ciągu 0,5 s nie jest gaszone timerem pierwszego', () => {
+    const { container } = render(<Level1Letters onBack={() => {}} />)
+    const wrong = Array.from(container.querySelectorAll('.tile')).filter(
+      (el) => el.textContent !== 'a'
+    ) as HTMLElement[]
+    const marked = (el: HTMLElement) => el.style.backgroundColor === 'var(--color-berry-dark)'
+    {
+      fireEvent.click(wrong[0])
+      act(() => vi.advanceTimersByTime(300))
+      fireEvent.click(wrong[1])
+      // 500 ms po pierwszym tapnięciu: jego timer już by zgasił drugie podświetlenie.
+      act(() => vi.advanceTimersByTime(300))
+      expect(marked(wrong[1])).toBe(true)
+      act(() => vi.advanceTimersByTime(300))
+      expect(marked(wrong[1])).toBe(false)
+    }
   })
 })

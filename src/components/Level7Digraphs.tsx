@@ -61,6 +61,7 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
     } else {
       setWrongTap(d)
       setMood('idle')
+      if (wrongTimer.current) clearTimeout(wrongTimer.current)
       wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
     }
   }

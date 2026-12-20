@@ -67,6 +67,7 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
       }
     } else {
       setShakeTile(tileIndex)
+      if (shakeTimer.current) clearTimeout(shakeTimer.current)
       shakeTimer.current = setTimeout(() => setShakeTile(null), 400)
     }
   }

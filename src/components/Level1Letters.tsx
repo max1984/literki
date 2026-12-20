@@ -80,6 +80,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
       nextTimer.current = setTimeout(nextQuestion, 1600)
     } else {
       setWrongTap(char)
+      if (wrongTimer.current) clearTimeout(wrongTimer.current)
       wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
     }
   }

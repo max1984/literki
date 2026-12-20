@@ -82,6 +82,7 @@ export function VocabularyLevel({ title, color, shadow, words, voice, audioPrefi
       nextTimer.current = setTimeout(nextQuestion, 1600)
     } else {
       setWrongTap(word)
+      if (wrongTimer.current) clearTimeout(wrongTimer.current)
       wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
     }
   }
