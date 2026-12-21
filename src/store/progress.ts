@@ -15,6 +15,8 @@ interface ProgressState {
   learnedDigraphWords: string[]
   /** Słówka w kolejnych językach, osobno dla każdego (klucz: 'it', 'ja', 'ko'). */
   learnedForeignWords: Record<string, string[]>
+  /** Obejrzane znaki alfabetów obcych (klucz: 'ja' hiragana, 'ko' hangul). */
+  learnedForeignLetters: Record<string, string[]>
   markLetter: (char: string) => void
   markSyllable: (syllable: string) => void
   markWord: (word: string) => void
@@ -23,6 +25,7 @@ interface ProgressState {
   markEnglishLetter: (letter: string) => void
   markDigraphWord: (word: string) => void
   markForeignWord: (lang: string, word: string) => void
+  markForeignLetter: (lang: string, char: string) => void
 }
 
 function addUnique(list: string[], value: string): string[] {
@@ -59,6 +62,7 @@ export const useProgress = create<ProgressState>()(
       learnedEnglishLetters: [],
       learnedDigraphWords: [],
       learnedForeignWords: {},
+      learnedForeignLetters: {},
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
       markWord: (word) => set((s) => ({ learnedWords: addUnique(s.learnedWords, word) })),
@@ -70,6 +74,10 @@ export const useProgress = create<ProgressState>()(
       markForeignWord: (lang, word) =>
         set((s) => ({
           learnedForeignWords: { ...s.learnedForeignWords, [lang]: addUnique(s.learnedForeignWords[lang] ?? [], word) },
+        })),
+      markForeignLetter: (lang, char) =>
+        set((s) => ({
+          learnedForeignLetters: { ...s.learnedForeignLetters, [lang]: addUnique(s.learnedForeignLetters[lang] ?? [], char) },
         })),
     }),
     {

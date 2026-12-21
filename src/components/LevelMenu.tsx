@@ -3,11 +3,12 @@ import { WORDS, SYLLABLE_PARTS } from '../data/words'
 import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
 import { DIGRAPH_WORDS } from '../data/digraphs'
 import { FOREIGN_LANGUAGES } from '../data/languages'
+import { HANGUL, HIRAGANA } from '../data/scripts'
 import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
 /** Identyfikator ekranu ćwiczenia (liczby: poziomy polskie i angielskie, kody: kolejne języki). */
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko'
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc'
 
 interface LevelCard {
   id: Level
@@ -50,6 +51,19 @@ const SECTIONS: Section[] = [
     name: lang.name,
     flag: lang.flag,
     levels: [
+      // Japoński i koreański mają własne pismo, więc zaczynają od znaków, jak angielskie ABC.
+      ...(lang.code === 'ja' || lang.code === 'ko'
+        ? [
+            {
+              id: lang.code === 'ja' ? 'ja-abc' : 'ko-abc',
+              label: lang.code === 'ja' ? 'Hiragana' : 'Hangul',
+              subtitle: lang.code === 'ja' ? 'Znaki po kolei: あ jak あり' : 'Litery po kolei: ㄱ jak 기린',
+              emoji: lang.code === 'ja' ? 'あ' : '가',
+              color: lang.code === 'ja' ? '#b91c1c' : '#1e40af',
+              shadow: lang.code === 'ja' ? '#7f1d1d' : '#172554',
+            } satisfies LevelCard,
+          ]
+        : []),
       {
         id: lang.code,
         label: 'Słówka',
@@ -71,6 +85,7 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
   const learnedEnglishLetters = useProgress((s) => s.learnedEnglishLetters.length)
   const learnedDigraphs = useProgress((s) => s.learnedDigraphWords.length)
   const learnedForeign = useProgress((s) => s.learnedForeignWords)
+  const learnedForeignLetters = useProgress((s) => s.learnedForeignLetters)
   const accessories = useEarnedAccessories()
 
   const foreignCount = (code: string) => learnedForeign[code]?.length ?? 0
@@ -85,6 +100,8 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     it: { learned: foreignCount('it'), total: Object.keys(FOREIGN_LANGUAGES[0].words).length },
     ja: { learned: foreignCount('ja'), total: Object.keys(FOREIGN_LANGUAGES[1].words).length },
     ko: { learned: foreignCount('ko'), total: Object.keys(FOREIGN_LANGUAGES[2].words).length },
+    'ja-abc': { learned: learnedForeignLetters?.ja?.length ?? 0, total: HIRAGANA.length },
+    'ko-abc': { learned: learnedForeignLetters?.ko?.length ?? 0, total: HANGUL.length },
   }
   const totalLearned = Object.values(counts).reduce((sum, c) => sum + c.learned, 0)
 

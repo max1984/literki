@@ -10,6 +10,7 @@ import { Level5Reading } from './components/Level5Reading'
 import { Level6EnglishABC } from './components/Level6EnglishABC'
 import { Level7Digraphs } from './components/Level7Digraphs'
 import { ForeignVocabulary } from './components/ForeignVocabulary'
+import { ForeignAlphabet } from './components/ForeignAlphabet'
 
 type Screen = 'start' | 'menu' | `level${Level}`
 
@@ -52,6 +53,8 @@ function App() {
           {screen === 'levelit' && <ForeignVocabulary code="it" onBack={() => setScreen('menu')} />}
           {screen === 'levelja' && <ForeignVocabulary code="ja" onBack={() => setScreen('menu')} />}
           {screen === 'levelko' && <ForeignVocabulary code="ko" onBack={() => setScreen('menu')} />}
+          {screen === 'levelja-abc' && <ForeignAlphabet code="ja" onBack={() => setScreen('menu')} />}
+          {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
         </motion.div>
       </AnimatePresence>
     </div>
