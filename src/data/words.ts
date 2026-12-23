@@ -57,8 +57,34 @@ export const WORDS: WordEntry[] = [
   { word: 'raki', syllables: ['ra', 'ki'], emoji: '🦞🦞' },
 ]
 
-/** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2. */
-export const SYLLABLES: string[] = Array.from(new Set(WORDS.flatMap((w) => w.syllables))).sort()
+// Dłuższe wyrazy poziomu 3: trzy i cztery sylaby CV, dalej bez grup spółgłoskowych.
+// Przychodzą po WORDS. Ich sylaby nie trafiają na poziom 2.
+export const LONG_WORDS: WordEntry[] = [
+  { word: 'gitara', syllables: ['gi', 'ta', 'ra'], emoji: '🎸' },
+  { word: 'papuga', syllables: ['pa', 'pu', 'ga'], emoji: '🦜' },
+  { word: 'korona', syllables: ['ko', 'ro', 'na'], emoji: '👑' },
+  { word: 'cebula', syllables: ['ce', 'bu', 'la'], emoji: '🧅' },
+  { word: 'balony', syllables: ['ba', 'lo', 'ny'], emoji: '🎈🎈' },
+  { word: 'banany', syllables: ['ba', 'na', 'ny'], emoji: '🍌🍌' },
+  { word: 'jagody', syllables: ['ja', 'go', 'dy'], emoji: '🫐' },
+  { word: 'sałata', syllables: ['sa', 'ła', 'ta'], emoji: '🥬' },
+  { word: 'kamera', syllables: ['ka', 'me', 'ra'], emoji: '🎥' },
+  { word: 'moneta', syllables: ['mo', 'ne', 'ta'], emoji: '🪙' },
+  { word: 'kometa', syllables: ['ko', 'me', 'ta'], emoji: '☄️' },
+  { word: 'rowery', syllables: ['ro', 'we', 'ry'], emoji: '🚲🚲' },
+  { word: 'roboty', syllables: ['ro', 'bo', 'ty'], emoji: '🤖🤖' },
+  { word: 'motyle', syllables: ['mo', 'ty', 'le'], emoji: '🦋🦋' },
+  { word: 'lizaki', syllables: ['li', 'za', 'ki'], emoji: '🍭🍭' },
+  { word: 'kokosy', syllables: ['ko', 'ko', 'sy'], emoji: '🥥🥥' },
+  { word: 'bizony', syllables: ['bi', 'zo', 'ny'], emoji: '🦬🦬' },
+  { word: 'wagony', syllables: ['wa', 'go', 'ny'], emoji: '🚃🚃' },
+  { word: 'pomidory', syllables: ['po', 'mi', 'do', 'ry'], emoji: '🍅🍅' },
+  { word: 'tulipany', syllables: ['tu', 'li', 'pa', 'ny'], emoji: '🌷🌷' },
+]
+
+/** Zbiór unikalnych sylab użytych w WORDS — ćwiczone na poziomie 2, w kolejności
+ * wyrazów (ma, ta, so…), więc dziecko zna je, zanim spotka te wyrazy na poziomie 3. */
+export const SYLLABLES: string[] = Array.from(new Set(WORDS.flatMap((w) => w.syllables)))
 
 /** Spółgłoski i samogłoski potrzebne do złożenia sylab z SYLLABLES na
  * poziomie 2 ("głoska + głoska = sylaba"). */
@@ -69,3 +95,12 @@ export const SYLLABLE_PARTS: { consonant: string; vowel: string; syllable: strin
     syllable,
   })
 )
+
+// Głoski, które dziecko (i syntezator) łatwo myli ze słuchu: nie mogą być razem
+// odpowiedziami w pytaniu o usłyszaną sylabę.
+const SIMILAR_SOUNDS = ['bp', 'dt', 'gk', 'wfł', 'zsż', 'mn', 'lłrj', 'iye', 'ou']
+
+/** Głoski podobne do `letter`, razem z nią samą. */
+export function similarSounds(letter: string): string[] {
+  return [letter, ...SIMILAR_SOUNDS.filter((group) => group.includes(letter)).flatMap((group) => [...group])]
+}

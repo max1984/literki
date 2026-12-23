@@ -1,4 +1,3 @@
-import { pickNextEntry } from './quiz'
 import { WORDS } from './words'
 
 export interface ReadingWord {
@@ -245,18 +244,3 @@ export function pickReadingDistractors(
 
 /** Ile nieprzeczytanych jeszcze wyrazów jest naraz w grze. */
 export const READING_WINDOW = 15
-
-/**
- * Kolejny wyraz: już przeczytane do powtórki albo jeden z najbliższych nowych.
- * Dzięki temu trudne wyrazy przychodzą dopiero, gdy łatwiejsze są opanowane.
- */
-export function pickNextReadingWord(
-  learnedWords: string[],
-  currentWord?: string,
-  rng: () => number = Math.random
-): ReadingWord {
-  const learned = new Set(learnedWords)
-  const upcoming = READING_WORDS.filter((w) => !learned.has(w.word)).slice(0, READING_WINDOW)
-  const inPlay = [...READING_WORDS.filter((w) => learned.has(w.word)), ...upcoming]
-  return pickNextEntry(inPlay, learnedWords, (w) => w.word, currentWord, rng)
-}

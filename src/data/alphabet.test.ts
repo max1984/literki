@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ALPHABET, homophoneGroupOf, HOMOPHONE_GROUPS, letterPhrase, pickExample } from './alphabet'
+import { ALPHABET, homophoneGroupOf, HOMOPHONE_GROUPS, letterPhrase, pickExample, LETTERS_BY_DIFFICULTY } from './alphabet'
 
 const allExamples = ALPHABET.flatMap((l) => l.examples.map((e) => ({ ...e, char: l.char })))
 
@@ -124,5 +124,13 @@ describe('homophoneGroupOf', () => {
     for (const group of HOMOPHONE_GROUPS) {
       for (const char of group) expect(chars.has(char)).toBe(true)
     }
+  })
+})
+
+describe('LETTERS_BY_DIFFICULTY', () => {
+  it('to te same 32 litery, tylko od najłatwiejszych', () => {
+    expect(LETTERS_BY_DIFFICULTY).toHaveLength(ALPHABET.length)
+    expect(new Set(LETTERS_BY_DIFFICULTY)).toEqual(new Set(ALPHABET))
+    for (const l of LETTERS_BY_DIFFICULTY.slice(0, 20)) expect('ąćęłńóśźż').not.toContain(l.char)
   })
 })

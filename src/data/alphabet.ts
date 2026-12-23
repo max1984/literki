@@ -22,7 +22,8 @@ export interface LetterEntry {
    * nie mają w realnej mowie żadnego przykładu wymowy w tej pozycji —
    * syntezator zgaduje i potrafi np. wymówić samo "ń" tak jak "n". Dla liter
    * z ustaloną nazwą alfabetyczną (eń, igrek) wymuszamy ją tutaj zamiast
-   * podawać gołą literę. */
+   * podawać gołą literę. Tak samo „w” i „z”: w zdaniu syntezator bierze je
+   * za przyimki („w jak woda”), a nie za litery wu i zet. */
   ttsName?: string
 }
 
@@ -56,12 +57,21 @@ export const ALPHABET: LetterEntry[] = [
   { char: 'ś', upper: 'Ś', examples: [{ word: 'śnieg', highlightIndex: 0, emoji: '❄️' }, { word: 'ślimak', highlightIndex: 0, emoji: '🐌' }, { word: 'świnia', highlightIndex: 0, emoji: '🐷' }, { word: 'świeca', highlightIndex: 0, emoji: '🕯️' }] },
   { char: 't', upper: 'T', examples: [{ word: 'tygrys', highlightIndex: 0, emoji: '🐯' }, { word: 'telefon', highlightIndex: 0, emoji: '📱' }, { word: 'truskawka', highlightIndex: 0, emoji: '🍓' }, { word: 'traktor', highlightIndex: 0, emoji: '🚜' }] },
   { char: 'u', upper: 'U', examples: [{ word: 'ucho', highlightIndex: 0, emoji: '👂' }, { word: 'ufo', highlightIndex: 0, emoji: '🛸' }, { word: 'usta', highlightIndex: 0, emoji: '👄' }, { word: 'uśmiech', highlightIndex: 0, emoji: '😀' }] },
-  { char: 'w', upper: 'W', examples: [{ word: 'woda', highlightIndex: 0, emoji: '💧' }, { word: 'wieloryb', highlightIndex: 0, emoji: '🐋' }, { word: 'wiewiórka', highlightIndex: 0, emoji: '🐿️' }, { word: 'wilk', highlightIndex: 0, emoji: '🐺' }] },
+  { char: 'w', upper: 'W', examples: [{ word: 'woda', highlightIndex: 0, emoji: '💧' }, { word: 'wieloryb', highlightIndex: 0, emoji: '🐋' }, { word: 'wiewiórka', highlightIndex: 0, emoji: '🐿️' }, { word: 'wilk', highlightIndex: 0, emoji: '🐺' }], ttsName: 'wu' },
   { char: 'y', upper: 'Y', examples: [{ word: 'ryba', highlightIndex: 1, emoji: '🐟' }, { word: 'mysz', highlightIndex: 1, emoji: '🐭' }, { word: 'buty', highlightIndex: 3, emoji: '👢👢' }, { word: 'dym', highlightIndex: 1, emoji: '💨' }], ttsName: 'igrek' },
-  { char: 'z', upper: 'Z', examples: [{ word: 'zebra', highlightIndex: 0, emoji: '🦓' }, { word: 'zamek', highlightIndex: 0, emoji: '🏰' }, { word: 'zegar', highlightIndex: 0, emoji: '🕰️' }, { word: 'zając', highlightIndex: 0, emoji: '🐰' }] },
+  { char: 'z', upper: 'Z', examples: [{ word: 'zebra', highlightIndex: 0, emoji: '🦓' }, { word: 'zamek', highlightIndex: 0, emoji: '🏰' }, { word: 'zegar', highlightIndex: 0, emoji: '🕰️' }, { word: 'zając', highlightIndex: 0, emoji: '🐰' }], ttsName: 'zet' },
   { char: 'ź', upper: 'Ź', examples: [{ word: 'źrebak', highlightIndex: 0, emoji: '🐴' }, { word: 'źdźbło', highlightIndex: 0, emoji: '🌾' }, { word: 'źródło', highlightIndex: 0, emoji: '⛲' }, { word: 'buźka', highlightIndex: 2, emoji: '😘' }] },
   { char: 'ż', upper: 'Ż', examples: [{ word: 'żaba', highlightIndex: 0, emoji: '🐸' }, { word: 'żyrafa', highlightIndex: 0, emoji: '🦒' }, { word: 'żółw', highlightIndex: 0, emoji: '🐢' }, { word: 'żołnierz', highlightIndex: 0, emoji: '💂' }] },
 ]
+
+// Kolejność nauki: najpierw samogłoski i częste, łatwe do wymówienia spółgłoski,
+// na końcu litery z kreską i ogonkiem oraz rzadkie.
+const TEACHING_ORDER = 'aometilkusypdbnwjrgzcfhłóżśąęćńź'
+
+/** Litery alfabetu od najłatwiejszych (ALPHABET zostaje w kolejności alfabetycznej). */
+export const LETTERS_BY_DIFFICULTY: LetterEntry[] = [...TEACHING_ORDER].map(
+  (char) => ALPHABET.find((l) => l.char === char)!
+)
 
 // Litery, które brzmią identycznie po polsku — nigdy nie pokazuj ich razem
 // jako "usłysz głoskę, wybierz literę" (dziecko nie ma szans zgadnąć która).

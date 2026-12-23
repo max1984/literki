@@ -1,139 +1,70 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { pickNextReadingWord, pickReadingDistractors, type ReadingWord } from '../data/reading'
-import { useSpeech } from '../audio/useSpeech'
+import { levelInfo } from '../data/levels'
+import { shuffle } from '../data/quiz'
+import { READING_WINDOW, READING_WORDS, pickReadingDistractors, type ReadingWord } from '../data/reading'
+import { MISSES_TO_HINT, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
-import { type MascotMood } from './Mascot'
-import { LevelHeader } from './LevelHeader'
+import { AnswerTile, tileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
+import { Praise, QuizScreen } from './QuizScreen'
 
-function initialWord(): ReadingWord {
-  return pickNextReadingWord(useProgress.getState().learnedReadingWords)
-}
-
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
-
-function buildOptions(entry: ReadingWord): ReadingWord[] {
-  return shuffle([entry, ...pickReadingDistractors(entry, 3)])
-}
+const keyOf = (entry: ReadingWord) => entry.word
+const learned = () => useProgress.getState().learnedReadingWords
+const word = (entry: ReadingWord) => [{ key: `word-${entry.word}`, text: entry.word }]
 
 /**
- * Poziom 5 „Czytam sam!”: dziecko widzi tylko NAPISANY wyraz — bez obrazka i
- * bez czytania na głos — i wybiera pasujący obrazek z czterech. Dopiero po
- * trafieniu sówka czyta wyraz. To sprawdza samodzielne czytanie, którego
- * poziom 3 nie sprawdza (tam obrazek jest widoczny od początku).
+ * Poziom „Czytam sam!”: dziecko widzi tylko NAPISANY wyraz — bez obrazka i bez
+ * czytania na głos — i wybiera pasujący obrazek z czterech. Lektor czyta wyraz
+ * dopiero po trafieniu albo po dwóch pomyłkach, jako pomoc.
  */
 export function Level5Reading({ onBack }: { onBack: () => void }) {
-  const { speak } = useSpeech()
   const markReadingWord = useProgress((s) => s.markReadingWord)
-  const [current, setCurrent] = useState<ReadingWord>(initialWord)
-  const [options, setOptions] = useState<ReadingWord[]>(() => buildOptions(current))
-  const [solved, setSolved] = useState(false)
-  const [wrongTap, setWrongTap] = useState<string | null>(null)
-  const [mood, setMood] = useState<MascotMood>('idle')
-  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (nextTimer.current) clearTimeout(nextTimer.current)
-      if (wrongTimer.current) clearTimeout(wrongTimer.current)
-    }
-  }, [])
-
-  const nextQuestion = useCallback(() => {
-    const learned = useProgress.getState().learnedReadingWords
-    const entry = pickNextReadingWord(learned, current.word)
-    setCurrent(entry)
-    setOptions(buildOptions(entry))
-    setSolved(false)
-    setWrongTap(null)
-    setMood('idle')
-  }, [current])
-
-  const handleAnswer = (word: string) => {
-    if (solved) return
-    if (word === current.word) {
-      setSolved(true)
-      setMood('excited')
-      markReadingWord(current.word)
-      speak(`word-${current.word}`, current.word)
-      nextTimer.current = setTimeout(nextQuestion, 1800)
-    } else {
-      if (wrongTimer.current) clearTimeout(wrongTimer.current)
-      setWrongTap(word)
-      wrongTimer.current = setTimeout(() => setWrongTap(null), 500)
-    }
-  }
+  const quiz = useQuiz<ReadingWord, ReadingWord[]>({
+    items: READING_WORDS,
+    keyOf,
+    learned,
+    mark: markReadingWord,
+    window: READING_WINDOW,
+    build: (entry) => shuffle([entry, ...pickReadingDistractors(entry, 3)]),
+    intro: 'Przeczytaj wyraz i wybierz obrazek.',
+    prompt: () => [],
+    afterMiss: (entry, _, misses) => (misses >= MISSES_TO_HINT ? word(entry) : []),
+    praise: word,
+  })
+  const { item, data: options } = quiz
+  const { color, shadow } = levelInfo(5)
 
   return (
-    <div className="min-h-full flex flex-col px-4 py-6">
-      <LevelHeader title="Poziom 4 · Czytam sam!" badgeColor="#7e22ce" mood={mood} onBack={onBack} />
+    <QuizScreen level={5} quiz={quiz} onBack={onBack}>
+      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Przeczytaj i wybierz obrazek</p>
 
-      <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
-        <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">
-          Przeczytaj i wybierz obrazek
-        </p>
-
-        <div
-          className="reading-word max-w-full rounded-3xl bg-white border-4 border-purple-300 px-5 sm:px-8 py-4 font-bold tracking-wider text-slate-800 uppercase whitespace-nowrap"
-          style={{ ['--letters' as string]: current.word.length }}
-          aria-label={`Wyraz do przeczytania: ${current.word}`}
-        >
-          {current.word}
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-xl">
-          <AnimatePresence>
-            {options.map((entry) => {
-              const isCorrect = solved && entry.word === current.word
-              const isWrong = wrongTap === entry.word
-              return (
-                <motion.button
-                  key={`${current.word}-${entry.word}`}
-                  type="button"
-                  onClick={() => handleAnswer(entry.word)}
-                  whileTap={{ scale: 0.94 }}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={isWrong ? { opacity: 1, scale: 1, x: [0, -7, 7, -6, 0] } : { opacity: 1, scale: 1, x: 0 }}
-                  className="tile toy-btn rounded-3xl text-5xl font-bold text-white py-6 cursor-pointer"
-                  aria-label={`Obrazek ${entry.emoji}`}
-                  style={{
-                    backgroundColor: isCorrect
-                      ? 'var(--color-leaf-dark)'
-                      : isWrong
-                        ? 'var(--color-berry-dark)'
-                        : '#7e22ce',
-                    ['--toy-shadow' as string]: isCorrect ? '#15803d' : isWrong ? '#be123c' : '#581c87',
-                  }}
-                >
-                  <EmojiPicture emoji={entry.emoji} />
-                </motion.button>
-              )
-            })}
-          </AnimatePresence>
-        </div>
-
-        <AnimatePresence>
-          {solved && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="rounded-full bg-leaf/20 border-2 border-leaf-dark/40 px-6 py-2 text-2xl font-bold text-leaf-dark"
-            >
-              Super! Umiesz czytać: {current.word} {current.emoji}
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div
+        className="reading-word max-w-full rounded-3xl bg-white border-4 border-purple-300 px-5 sm:px-8 py-4 font-bold tracking-wider text-slate-800 whitespace-nowrap"
+        style={{ ['--letters' as string]: item.word.length }}
+        role="group"
+        aria-label={`Wyraz do przeczytania: ${item.word}`}
+      >
+        {item.word}
       </div>
-    </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-5 w-full">
+        {options.map((entry) => (
+          <AnswerTile
+            key={`${quiz.id}-${entry.word}`}
+            state={tileState(quiz, entry.word, item.word)}
+            color={color}
+            shadow={shadow}
+            label={`Obrazek ${entry.emoji}`}
+            onClick={() => (entry.word === item.word ? quiz.solve() : quiz.miss(entry.word))}
+            className="text-6xl md:text-7xl py-5 sm:py-7 md:py-9"
+          >
+            <EmojiPicture emoji={entry.emoji} />
+          </AnswerTile>
+        ))}
+      </div>
+
+      <Praise show={quiz.phase === 'solved'}>
+        Super! {item.word} {item.emoji}
+      </Praise>
+    </QuizScreen>
   )
 }

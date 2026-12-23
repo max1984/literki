@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { StartScreen } from './components/StartScreen'
-import { LevelMenu, type Level } from './components/LevelMenu'
+import { LevelMenu } from './components/LevelMenu'
+import { useSpeech } from './audio/useSpeech'
+import type { Level } from './data/levels'
 import { Level1Letters } from './components/Level1Letters'
 import { Level2Syllables } from './components/Level2Syllables'
 import { Level3Words } from './components/Level3Words'
@@ -24,8 +26,15 @@ function Screen({ onMount, children }: { onMount: () => void; children: ReactNod
 function App() {
   const [screen, setScreen] = useState<ScreenId>('start')
   const scroller = useRef<HTMLDivElement>(null)
+  // Hook na poziomie App, bo powitanie ma brzmieć dalej, gdy ekran startowy już zniknie.
+  const { say } = useSpeech()
   // Miejsce w menu, z którego dziecko weszło do poziomu: po „Wróć” ma je zobaczyć znowu.
   const [menuTop, setMenuTop] = useState(0)
+
+  const start = () => {
+    say({ key: 'greeting', text: 'Cześć! W co się dziś bawimy?' })
+    setScreen('menu')
+  }
 
   const openLevel = (level: Level) => {
     setMenuTop(scroller.current?.scrollTop ?? 0)
@@ -38,6 +47,7 @@ function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div ref={scroller} className="relative h-dvh w-screen overflow-y-auto bg-gradient-to-b from-[#e0f4ff] via-[#fefaf0] to-[#f1fae8]">
       {/* Dekoracyjne tło nieba i chmurek — wyłącznie wizualne */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -59,10 +69,11 @@ function App() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="relative z-10 min-h-full"
+          // Ekrany mają flex-1, więc wypełniają całą wysokość i mogą wyśrodkować kartę.
+          className="relative z-10 min-h-full flex flex-col"
         >
           <Screen onMount={placeScreen}>
-            {screen === 'start' && <StartScreen onStart={() => setScreen('menu')} />}
+            {screen === 'start' && <StartScreen onStart={start} />}
             {screen === 'menu' && <LevelMenu onSelect={openLevel} />}
             {screen === 'level1' && <Level1Letters onBack={() => setScreen('menu')} />}
             {screen === 'level2' && <Level2Syllables onBack={() => setScreen('menu')} />}
@@ -80,6 +91,7 @@ function App() {
         </motion.div>
       </AnimatePresence>
     </div>
+    </MotionConfig>
   )
 }
 

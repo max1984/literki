@@ -35,6 +35,34 @@ describe('pickVoiceForLang', () => {
   })
 })
 
+describe('pickVoiceForLang: głosy systemowe Apple', () => {
+  const eloquence = (name: string, lang: string) =>
+    ({ ...voice(lang, true, name), voiceURI: `com.apple.eloquence.${lang}.${name}` }) as SpeechSynthesisVoice
+
+  it('głos robotyczny przegrywa z naturalnym, choć jest wcześniej na liście', () => {
+    const voices = [eloquence('Eddy (Japanese (Japan))', 'ja-JP'), eloquence('Grandma (Japanese (Japan))', 'ja-JP'), voice('ja-JP', true, 'Kyoko')]
+    expect(pickVoiceForLang(voices, 'ja-JP')?.name).toBe('Kyoko')
+  })
+
+  it('naturalny głos sieciowy też jest lepszy od robotycznego', () => {
+    const voices = [eloquence('Flo (Italian (Italy))', 'it-IT'), voice('it-IT', false, 'Google italiano')]
+    expect(pickVoiceForLang(voices, 'it-IT')?.name).toBe('Google italiano')
+  })
+
+  it('gdy są tylko robotyczne, wybiera któryś z nich zamiast ciszy', () => {
+    expect(pickVoiceForLang([eloquence('Reed', 'ko-KR')], 'ko-KR')?.name).toBe('Reed')
+  })
+
+  it('wersja ulepszona wygrywa ze zwykłą', () => {
+    const voices = [voice('pl-PL', true, 'Zosia'), voice('pl-PL', true, 'Zosia (Enhanced)')]
+    expect(pickVoiceForLang(voices, 'pl-PL')?.name).toBe('Zosia (Enhanced)')
+  })
+
+  it('rozumie zapis języka z Androida (en_GB)', () => {
+    expect(pickVoiceForLang([voice('en_US', true), voice('en_GB', true)], 'en-GB')?.lang).toBe('en_GB')
+  })
+})
+
 describe('useSpeech', () => {
   type Synth = {
     speaking: boolean
@@ -86,7 +114,7 @@ describe('useSpeech', () => {
 
   it('speaks right away (inside the tap) when nothing is playing', () => {
     const { result } = renderHook(() => useSpeech())
-    act(() => result.current.speak('en-word-cat', 'cat', 'en-GB'))
+    act(() => result.current.say({ key: 'en-word-cat', text: 'cat', lang: 'en-GB' }))
     expect(synth.spoken).toHaveLength(1)
     expect(synth.cancel).not.toHaveBeenCalled()
   })
@@ -94,14 +122,14 @@ describe('useSpeech', () => {
   it('picks the voice from getVoices() when the voices list was still empty', () => {
     synth.getVoices = vi.fn().mockReturnValueOnce([]).mockReturnValue([voice('pl-PL', true), voice('en-GB', true, 'local-en')])
     const { result } = renderHook(() => useSpeech())
-    act(() => result.current.speak('en-word-dog', 'dog', 'en-GB'))
+    act(() => result.current.say({ key: 'en-word-dog', text: 'dog', lang: 'en-GB' }))
     expect(synth.spoken[0].voice?.name).toBe('local-en')
   })
 
   it('after cancelling speech it starts the next word on the following tick, with the right voice', () => {
     const { result } = renderHook(() => useSpeech())
     synth.speaking = true
-    act(() => result.current.speak('en-word-sun', 'sun', 'en-GB'))
+    act(() => result.current.say({ key: 'en-word-sun', text: 'sun', lang: 'en-GB' }))
     expect(synth.cancel).toHaveBeenCalledTimes(1)
     expect(synth.spoken).toHaveLength(0)
     act(() => vi.runAllTimers())
@@ -112,16 +140,62 @@ describe('useSpeech', () => {
   it('a quick second tap replaces the pending word instead of speaking both', () => {
     const { result } = renderHook(() => useSpeech())
     synth.speaking = true
-    act(() => result.current.speak('en-word-sun', 'sun', 'en-GB'))
-    act(() => result.current.speak('en-word-moon', 'moon', 'en-GB'))
+    act(() => result.current.say({ key: 'en-word-sun', text: 'sun', lang: 'en-GB' }))
+    act(() => result.current.say({ key: 'en-word-moon', text: 'moon', lang: 'en-GB' }))
     act(() => vi.runAllTimers())
     expect(synth.spoken.map((u) => (u as unknown as { text: string }).text)).toEqual(['moon'])
   })
 
   it('stops speech when the screen unmounts', () => {
     const { result, unmount } = renderHook(() => useSpeech())
-    act(() => result.current.speak('word-mama', 'mama'))
+    act(() => result.current.say({ key: 'word-mama', text: 'mama' }))
     unmount()
     expect(synth.cancel).toHaveBeenCalled()
+  })
+
+  const text = (u: SpeechSynthesisUtterance) => (u as unknown as { text: string }).text
+  const end = (u: SpeechSynthesisUtterance) => act(() => (u.onend as unknown as () => void)())
+
+  it('mówi kwestie po kolei, a koniec zgłasza raz, po ostatniej', () => {
+    const onEnd = vi.fn()
+    const { result } = renderHook(() => useSpeech())
+    act(() => result.current.say([{ key: 'intro', text: 'Posłuchaj.' }, { key: 'en-word-cat', text: 'cat', lang: 'en-GB' }], onEnd))
+    expect(synth.spoken.map(text)).toEqual(['posłuchaj.'])
+    end(synth.spoken[0])
+    expect(synth.spoken.map(text)).toEqual(['posłuchaj.', 'cat'])
+    expect(synth.spoken[1].lang).toBe('en-GB')
+    expect(onEnd).not.toHaveBeenCalled()
+    end(synth.spoken[1])
+    act(() => vi.runAllTimers())
+    expect(onEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('gdy przeglądarka nie zgłosi końca, robi to sam po pewnym czasie', () => {
+    const onEnd = vi.fn()
+    const { result } = renderHook(() => useSpeech())
+    act(() => result.current.say({ key: 'word-sowa', text: 'sowa' }, onEnd))
+    act(() => vi.advanceTimersByTime(2000))
+    expect(onEnd).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(3000))
+    expect(onEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('przerwana kwestia nie zgłasza końca ani nie ciągnie reszty kolejki', () => {
+    const onEnd = vi.fn()
+    const { result } = renderHook(() => useSpeech())
+    act(() => result.current.say([{ key: 'a', text: 'pierwsza' }, { key: 'b', text: 'druga' }], onEnd))
+    act(() => result.current.say({ key: 'c', text: 'nowa' }))
+    end(synth.spoken[0])
+    act(() => vi.runAllTimers())
+    expect(synth.spoken.map(text)).toEqual(['pierwsza', 'nowa'])
+    expect(onEnd).not.toHaveBeenCalled()
+  })
+
+  it('brak głosu zgłasza dopiero, gdy lista głosów jest znana', () => {
+    const { result } = renderHook(() => useSpeech())
+    expect(result.current.lacksVoice('ja-JP')).toBe(true)
+    expect(result.current.lacksVoice('en-GB')).toBe(false)
+    synth.getVoices = () => []
+    expect(renderHook(() => useSpeech()).result.current.lacksVoice('ja-JP')).toBe(false)
   })
 })

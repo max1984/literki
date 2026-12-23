@@ -24,26 +24,44 @@ export function pickDistractors(
   return picked
 }
 
+/** Losowa kolejność (Fisher-Yates), bez zmiany wejścia. */
+export function shuffle<T>(items: T[], rng: () => number = Math.random): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.min(Math.floor(rng() * (i + 1)), i)
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+/** `count` różnych losowych elementów. */
+export function sample<T>(items: T[], count: number, rng: () => number = Math.random): T[] {
+  return shuffle(items, rng).slice(0, count)
+}
+
 /**
- * Wybiera kolejny element quizu: nigdy nie powtarza `currentKey` pod rząd
- * (gdy jest więcej niż jeden element do wyboru) i w 75% przypadków
- * priorytetyzuje element spoza `learnedKeys`, żeby dziecko naturalnie
- * kończyło poziom, zamiast losować po równo wśród już opanowanych rzeczy.
+ * Wybiera kolejny element quizu: nie powtarza niczego z `recent` (chyba że nic
+ * innego nie ma) i w 75% przypadków priorytetyzuje element spoza `learnedKeys`,
+ * żeby dziecko naturalnie kończyło poziom, zamiast losować po równo wśród już
+ * opanowanych rzeczy.
  *
- * Pula "nieopanowanych" jest liczona PO wykluczeniu `currentKey` — dzięki
- * temu, gdy jedyny nieopanowany element to właśnie ten, na który dziecko
- * odpowiedziało przed chwilą, funkcja poprawnie spada na pulę opanowanych,
- * a nie zwraca currentKey.
+ * `items` są ułożone od najłatwiejszych, a w grze jest naraz tylko `window`
+ * pierwszych nieopanowanych: trudne przychodzą, gdy łatwiejsze są opanowane.
  */
 export function pickNextEntry<T>(
   items: T[],
   learnedKeys: string[],
   keyOf: (item: T) => string,
-  currentKey?: string,
-  rng: () => number = Math.random
+  recent: string | string[] = [],
+  rng: () => number = Math.random,
+  window: number = Infinity
 ): T {
-  const pool = items.length > 1 && currentKey !== undefined ? items.filter((item) => keyOf(item) !== currentKey) : items
   const learned = new Set(learnedKeys)
+  let upcoming = 0
+  const inPlay = items.filter((item) => learned.has(keyOf(item)) || upcoming++ < window)
+  const avoid = new Set(typeof recent === 'string' ? [recent] : recent)
+  const fresh = inPlay.filter((item) => !avoid.has(keyOf(item)))
+  const pool = fresh.length > 0 ? fresh : inPlay
   const unlearned = pool.filter((item) => !learned.has(keyOf(item)))
   const candidates = unlearned.length > 0 && rng() < 0.75 ? unlearned : pool
   const idx = Math.min(Math.floor(rng() * candidates.length), candidates.length - 1)
@@ -51,22 +69,10 @@ export function pickNextEntry<T>(
 }
 
 /**
- * Tasuje sylaby kafelków tak, żeby układ startowy NIGDY nie był już poprawną
- * kolejnością (dziecko nie może złożyć wyrazu, klikając z rozpędu od lewej
- * do prawej bez czytania). Wyjątek: wszystkie sylaby identyczne ("mama"),
- * gdzie każda kolejność jest poprawna. Fisher-Yates, a gdy wynik przypadkiem
- * równa się oryginałowi — przesunięcie o jedną pozycję, które dla
- * niejednakowych sylab zawsze daje inną kolejność.
+ * Kafelki do ułożenia wyrazu: jego sylaby i jedna obca, w losowej kolejności.
+ * Bez obcej wyraz z dwóch sylab dałoby się ułożyć bez czytania, bo kafelki
+ * zawsze stałyby odwrotnie (albo zawsze dobrze).
  */
-export function scrambleSyllables(syllables: string[], rng: () => number = Math.random): string[] {
-  const out = [...syllables]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.min(Math.floor(rng() * (i + 1)), i)
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  const allSame = syllables.every((s) => s === syllables[0])
-  if (!allSame && out.every((s, i) => s === syllables[i])) {
-    return [...out.slice(1), out[0]]
-  }
-  return out
+export function syllableTiles(syllables: string[], all: string[], rng: () => number = Math.random): string[] {
+  return shuffle([...syllables, ...sample(all.filter((s) => !syllables.includes(s)), 1, rng)], rng)
 }

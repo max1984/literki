@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { WORDS, SYLLABLES, SYLLABLE_PARTS } from './words'
+import { LONG_WORDS, WORDS, SYLLABLES, SYLLABLE_PARTS, similarSounds } from './words'
 import { ALPHABET } from './alphabet'
 
 describe('WORDS', () => {
@@ -76,5 +76,34 @@ describe('obrazki do liczby mnogiej', () => {
 
   it('nie ma słowa „wazy” (mało znane dzieciom)', () => {
     expect(WORDS.some((w) => w.word === 'wazy')).toBe(false)
+  })
+})
+
+describe('LONG_WORDS', () => {
+  it('mają 3–4 sylaby spółgłoska+samogłoska, które składają się w wyraz', () => {
+    for (const { word, syllables } of LONG_WORDS) {
+      expect(syllables.join(''), word).toBe(word)
+      expect([3, 4], word).toContain(syllables.length)
+      for (const s of syllables) expect(s, word).toMatch(/^[bcdfgjklłmnprstwzż][aeiouy]$/)
+      for (const s of syllables) expect(['zi', 'si', 'ci', 'ni'], word).not.toContain(s)
+    }
+  })
+
+  it('nie powtarzają wyrazów ani obrazków z krótkich', () => {
+    const all = [...WORDS, ...LONG_WORDS]
+    expect(new Set(all.map((w) => w.word)).size).toBe(all.length)
+    expect(new Set(all.map((w) => w.emoji)).size).toBe(all.length)
+  })
+})
+
+describe('similarSounds', () => {
+  it('dla każdej litery zostawia co najmniej dwie, których nie da się z nią pomylić', () => {
+    for (const slot of ['consonant', 'vowel'] as const) {
+      const letters = [...new Set(SYLLABLE_PARTS.map((p) => p[slot]))]
+      for (const l of letters) {
+        expect(similarSounds(l)).toContain(l)
+        expect(letters.filter((x) => !similarSounds(l).includes(x)).length, l).toBeGreaterThanOrEqual(2)
+      }
+    }
   })
 })

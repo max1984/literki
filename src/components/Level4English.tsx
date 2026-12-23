@@ -12,9 +12,7 @@ export function Level4English({ onBack }: { onBack: () => void }) {
   const markEnglishWord = useProgress((s) => s.markEnglishWord)
   return (
     <VocabularyLevel
-      title="Angielski · Słówka"
-      color="var(--color-berry-dark)"
-      shadow="#be123c"
+      level={4}
       words={ENGLISH_WORDS}
       voice="en-GB"
       audioPrefix="en-word"

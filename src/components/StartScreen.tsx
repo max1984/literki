@@ -1,10 +1,11 @@
 import { Mascot } from './Mascot'
 
-/** Ekran startowy — Safari na iOS blokuje audio/mowę poza gestem
- * użytkownika, więc apka NIC nie mówi, dopóki dziecko nie tapnie tutaj. */
+/** Ekran startowy. Safari na iOS blokuje mowę poza gestem użytkownika, więc apka
+ * nic nie mówi, dopóki dziecko nie tapnie tutaj; `onStart` od razu wita głosem
+ * (App), co odblokowuje mowę także w poziomach. */
 export function StartScreen({ onStart }: { onStart: () => void }) {
   return (
-    <div className="min-h-full flex flex-col items-center px-4 py-8 text-center">
+    <div className="flex-1 flex flex-col items-center px-4 py-8 text-center">
       <div className="m-auto w-full max-w-lg stage-card rounded-[2.5rem] px-6 py-10 sm:px-10 sm:py-12 flex flex-col items-center gap-6">
         <span className="inline-flex items-center gap-2 rounded-full bg-sun/25 border border-sun/60 px-4 py-1 text-sm font-bold text-amber-900">
           ✨ Nauka przez zabawę

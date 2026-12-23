@@ -78,6 +78,6 @@ button {
 
 @media (min-width: 40rem) {
   .reading-word {
-    font-size: min(3.75rem, calc((min(100vw, 44rem) - 11rem) / (var(--letters) * 0.85)));
+    font-size: min(5.5rem, calc((min(100vw, 48rem) - 13rem) / (var(--letters) * 0.8)));
   }
 }

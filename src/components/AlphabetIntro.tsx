@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSpeech } from '../audio/useSpeech'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
+import { MissingVoiceNote } from './MissingVoiceNote'
 
 export interface IntroEntry {
   /** Klucz postępu i nagrania (np. 'g', 'あ'). */
@@ -14,6 +15,8 @@ export interface IntroEntry {
   emoji: string
   /** Zdanie pokazywane pod obrazkiem i czytane przez lektora. */
   phrase: string
+  /** Tekst dla lektora, gdy ma brzmieć inaczej niż napis (np. „wu jak woda”). */
+  speech?: string
   /** Dodatkowa linijka po polsku (zapis łacinką, znaczenie słowa). */
   hint?: string
 }
@@ -43,7 +46,7 @@ interface Props {
 export function AlphabetIntro({
   title, entries, voice, audioPrefix, listenLabel, color, shadow, softBg, softBorder, learned, onMark, onBack,
 }: Props) {
-  const { speak } = useSpeech()
+  const { say, lacksVoice } = useSpeech()
   // Zaczynamy od pierwszego znaku, którego dziecko jeszcze nie oglądało.
   const [index, setIndex] = useState(() => {
     const idx = entries.findIndex((e) => !learned.includes(e.key))
@@ -53,24 +56,29 @@ export function AlphabetIntro({
   const entry = entries[index]
   const isLast = index === entries.length - 1
 
-  const say = (e: IntroEntry) => {
+  const read = (e: IntroEntry) => {
     onMark(e.key)
-    speak(`${audioPrefix}-${e.key}`, e.phrase, voice)
+    say({ key: `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice })
   }
 
-  // Mowa startuje tylko po kliknięciu (przeglądarki blokują dźwięk bez gestu),
-  // więc przejście do znaku od razu go czyta, a pierwsze wejście czeka na przycisk.
+  // Lektor sam czyta pierwszy znak: małe dziecko nie wie, że ma tapnąć przycisk.
+  const readFirst = useEffectEvent(() => read(entry))
+  useEffect(() => {
+    const timer = setTimeout(() => readFirst(), 400)
+    return () => clearTimeout(timer)
+  }, [])
+
   const show = (next: number) => {
     setIndex(next)
     setMood(next === entries.length - 1 ? 'excited' : 'idle')
-    say(entries[next])
+    read(entries[next])
   }
 
   return (
-    <div className="min-h-full flex flex-col px-4 py-6">
-      <LevelHeader title={title} badgeColor={color} mood={mood} onBack={onBack} />
+    <div className="flex-1 flex flex-col px-4 py-6">
+      <LevelHeader title={title} badgeColor={color} mood={mood} onBack={onBack} onMascot={() => read(entry)} />
 
-      <div className="m-auto w-full max-w-2xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
+      <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={entry.key}
@@ -80,10 +88,10 @@ export function AlphabetIntro({
             transition={{ duration: 0.2 }}
             className="flex flex-col items-center gap-3"
           >
-            <div className="text-8xl sm:text-9xl font-bold leading-none" style={{ color }} aria-hidden="true">
+            <div className="text-8xl sm:text-9xl md:text-[10rem] font-bold leading-none" style={{ color }} aria-hidden="true">
               {entry.glyph}
             </div>
-            <div className="text-7xl" aria-hidden="true">{entry.emoji}</div>
+            <div className="text-7xl md:text-8xl" aria-hidden="true">{entry.emoji}</div>
             <p className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">{entry.phrase}</p>
             {entry.hint && <p className="text-base sm:text-lg text-slate-500 text-center">{entry.hint}</p>}
           </motion.div>
@@ -102,7 +110,7 @@ export function AlphabetIntro({
           </button>
           <button
             type="button"
-            onClick={() => say(entry)}
+            onClick={() => read(entry)}
             style={{ backgroundColor: color, ['--toy-shadow' as string]: shadow }}
             className="toy-btn rounded-full text-white text-xl font-bold px-6 sm:px-7 py-3.5 cursor-pointer whitespace-nowrap"
           >
@@ -119,7 +127,9 @@ export function AlphabetIntro({
           </button>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Alfabet">
+        {lacksVoice(voice) && <MissingVoiceNote />}
+
+        <div className="flex flex-wrap justify-center gap-1.5 md:gap-2" role="group" aria-label="Alfabet">
           {entries.map((e, i) => {
             const active = i === index
             const seen = learned.includes(e.key)
@@ -130,7 +140,7 @@ export function AlphabetIntro({
                 onClick={() => show(i)}
                 aria-pressed={active}
                 aria-label={`Litera ${e.tile}`}
-                className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl text-lg font-bold cursor-pointer border-2 transition-colors"
+                className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl text-lg md:text-xl font-bold cursor-pointer border-2 transition-colors"
                 style={{
                   backgroundColor: active ? color : seen ? softBg : 'white',
                   color: active ? 'white' : color,

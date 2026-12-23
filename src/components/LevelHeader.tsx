@@ -6,16 +6,19 @@ export function LevelHeader({
   badgeColor,
   mood,
   onBack,
+  onMascot,
 }: {
   title: string
   badgeColor: string
   mood: MascotMood
   onBack: () => void
+  /** Tapnięcie w sówkę: powtarza pytanie. */
+  onMascot?: () => void
 }) {
   const accessories = useEarnedAccessories()
 
   return (
-    <div className="flex items-center justify-between w-full max-w-2xl mx-auto gap-3">
+    <div className="flex items-center justify-between w-full max-w-3xl mx-auto gap-3">
       <button
         type="button"
         onClick={onBack}
@@ -30,7 +33,13 @@ export function LevelHeader({
       >
         {title}
       </span>
-      <Mascot mood={mood} size={74} accessories={accessories} />
+      {onMascot ? (
+        <button type="button" onClick={onMascot} aria-label="Sówka: powtórz" className="cursor-pointer">
+          <Mascot mood={mood} size={74} accessories={accessories} />
+        </button>
+      ) : (
+        <Mascot mood={mood} size={74} accessories={accessories} />
+      )}
     </div>
   )
 }

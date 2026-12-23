@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ALPHABET } from './alphabet'
 import {
-  LOOKALIKES, READING_WINDOW, READING_WORDS, areLookalikes, isHardToRead, pickNextReadingWord, pickReadingDistractors,
+  LOOKALIKES, READING_WINDOW, READING_WORDS, areLookalikes, isHardToRead, pickReadingDistractors,
 } from './reading'
+import { pickNextEntry } from './quiz'
 import { WORDS } from './words'
 
 const words = READING_WORDS.map((w) => w.word)
@@ -65,7 +66,11 @@ describe('pickReadingDistractors', () => {
   })
 })
 
-describe('pickNextReadingWord', () => {
+// Tak samo wybiera poziom „Czytam sam!”.
+const pickNextReadingWord = (learned: string[], current?: string) =>
+  pickNextEntry(READING_WORDS, learned, (w) => w.word, current, Math.random, READING_WINDOW)
+
+describe('kolejne wyrazy do czytania', () => {
   it('na początku daje tylko najłatwiejsze wyrazy', () => {
     const first = words.slice(0, READING_WINDOW)
     for (let i = 0; i < 200; i++) expect(first).toContain(pickNextReadingWord([]).word)

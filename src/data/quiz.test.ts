@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { pickDistractors, pickNextEntry, scrambleSyllables } from './quiz'
-import { WORDS } from './words'
+import { pickDistractors, pickNextEntry, sample, shuffle, syllableTiles } from './quiz'
+import { LONG_WORDS, SYLLABLES, WORDS } from './words'
 import { ALPHABET } from './alphabet'
 
 /** rng, który zwraca kolejne wartości z kolejki (zamiast losowych) —
@@ -120,34 +120,48 @@ describe('pickNextEntry', () => {
   })
 })
 
-describe('scrambleSyllables', () => {
-  const seq = (values: number[]) => {
-    let i = 0
-    return () => values[i++ % values.length]
-  }
+describe('pickNextEntry: od najłatwiejszych', () => {
+  const items = ['a', 'b', 'c', 'd', 'e', 'f']
+  const pick = (learned: string[], recent: string[] = []) =>
+    new Set(Array.from({ length: 300 }, () => pickNextEntry(items, learned, (x) => x, recent, Math.random, 2)))
 
-  it('nigdy nie zostawia słowa o różnych sylabach w poprawnej kolejności — żadne rng tego nie wymusi', () => {
-    for (const r of [0, 0.25, 0.5, 0.75, 0.999]) {
-      expect(scrambleSyllables(['ko', 'tek'], () => r)).toEqual(['tek', 'ko'])
-      expect(scrambleSyllables(['ra', 'kie', 'ta'], () => r)).not.toEqual(['ra', 'kie', 'ta'])
+  it('na początku w grze są tylko pierwsze elementy okna', () => {
+    expect(pick([])).toEqual(new Set(['a', 'b']))
+  })
+
+  it('opanowanie jednego wpuszcza następny, a opanowane wracają do powtórki', () => {
+    expect(pick(['a'])).toEqual(new Set(['a', 'b', 'c']))
+  })
+
+  it('pomija kilka ostatnich pytań, ale nigdy nie zostaje bez pytania', () => {
+    expect(pick(['a', 'b'], ['a', 'c'])).toEqual(new Set(['b', 'd']))
+    expect(pick([], ['a', 'b'])).toEqual(new Set(['a', 'b']))
+  })
+})
+
+describe('shuffle i sample', () => {
+  it('zachowują elementy i nie zmieniają wejścia', () => {
+    const input = [1, 2, 3, 4]
+    expect([...shuffle(input)].sort()).toEqual([1, 2, 3, 4])
+    expect(input).toEqual([1, 2, 3, 4])
+    expect(new Set(sample(input, 3)).size).toBe(3)
+    expect(shuffle(input, () => 0.9999)).toHaveLength(4)
+  })
+})
+
+describe('syllableTiles', () => {
+  it('zawsze zawiera wszystkie sylaby wyrazu i dokładnie jedną obcą', () => {
+    for (const w of [...WORDS, ...LONG_WORDS]) {
+      const tiles = syllableTiles(w.syllables, SYLLABLES)
+      const left = [...tiles]
+      for (const s of w.syllables) left.splice(left.indexOf(s), 1)
+      expect(left, w.word).toHaveLength(1)
+      expect(w.syllables, w.word).not.toContain(left[0])
     }
   })
 
-  it('dla każdego słowa z danych układ startowy różni się od docelowego (gdy sylaby nie są identyczne)', () => {
-    for (const w of WORDS) {
-      for (let k = 0; k < 20; k++) {
-        const out = scrambleSyllables(w.syllables)
-        expect([...out].sort()).toEqual([...w.syllables].sort())
-        if (new Set(w.syllables).size > 1) expect(out).not.toEqual(w.syllables)
-      }
-    }
-  })
-
-  it('zostawia identyczne sylaby bez zmian ("mama") i nie modyfikuje wejścia', () => {
-    const input = ['ma', 'ma']
-    expect(scrambleSyllables(input, seq([0.3]))).toEqual(['ma', 'ma'])
-    const word = ['ra', 'kie', 'ta']
-    scrambleSyllables(word, seq([0.1, 0.9]))
-    expect(word).toEqual(['ra', 'kie', 'ta'])
+  it('kolejność kafelków niczego nie zdradza: dobra sylaba bywa pierwsza i nie pierwsza', () => {
+    const first = new Set(Array.from({ length: 200 }, () => syllableTiles(['ko', 'za'], SYLLABLES)[0] === 'ko'))
+    expect(first).toEqual(new Set([true, false]))
   })
 })

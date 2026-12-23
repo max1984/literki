@@ -1,145 +1,111 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { WORDS, type WordEntry } from '../data/words'
-import { pickNextEntry, scrambleSyllables } from '../data/quiz'
-import { useSpeech } from '../audio/useSpeech'
+import { useState } from 'react'
+import { levelInfo } from '../data/levels'
+import { syllableTiles } from '../data/quiz'
+import { LONG_WORDS, SYLLABLES, WORDS, type WordEntry } from '../data/words'
+import { useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
-import { type MascotMood } from './Mascot'
-import { LevelHeader } from './LevelHeader'
+import { AnswerTile, type TileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
+import { ListenButton } from './ListenButton'
+import { Praise, QuizScreen } from './QuizScreen'
 
-function keyOfWord(entry: WordEntry): string {
-  return entry.word
-}
+const ALL_WORDS = [...WORDS, ...LONG_WORDS]
+const keyOf = (entry: WordEntry) => entry.word
+const learned = () => useProgress.getState().learnedWords
+const wholeWord = (entry: WordEntry) => [{ key: `word-${entry.word}`, text: entry.word }]
 
-function initialWord(): WordEntry {
-  return pickNextEntry(WORDS, useProgress.getState().learnedWords, keyOfWord)
-}
-
-function tilesFor(word: WordEntry): string[] {
-  return scrambleSyllables(word.syllables)
-}
-
-/** Poziom 3: tapnij sylaby w dobrej kolejności, żeby złożyć cały wyraz. */
+/** Poziom „Sylaby i wyrazy”: tapnij sylaby w dobrej kolejności, żeby złożyć cały wyraz. */
 export function Level3Words({ onBack }: { onBack: () => void }) {
-  const { speak } = useSpeech()
   const markWord = useProgress((s) => s.markWord)
-  const [current, setCurrent] = useState<WordEntry>(initialWord)
-  const [tiles, setTiles] = useState<string[]>(() => tilesFor(current))
-  const [order, setOrder] = useState<number[]>([])
-  const [done, setDone] = useState(false)
-  const [shakeTile, setShakeTile] = useState<number | null>(null)
-  const [mood, setMood] = useState<MascotMood>('idle')
-  const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const quiz = useQuiz<WordEntry, string[]>({
+    items: ALL_WORDS,
+    keyOf,
+    learned,
+    mark: markWord,
+    window: 10,
+    build: (entry) => syllableTiles(entry.syllables, SYLLABLES),
+    intro: 'Ułóż wyraz z sylab.',
+    prompt: wholeWord,
+    praise: wholeWord,
+  })
+  const { item, data: tiles } = quiz
+  // Numery tapniętych kafelków, przypisane do pytania: nowe pytanie samo zaczyna od pustych.
+  const [placed, setPlaced] = useState<{ id: number; tiles: number[] }>({ id: 0, tiles: [] })
+  const order = placed.id === quiz.id ? placed.tiles : []
+  const expected = item.syllables[order.length]
+  const { color, shadow } = levelInfo(3)
 
-  useEffect(() => {
-    return () => {
-      if (nextTimer.current) clearTimeout(nextTimer.current)
-      if (shakeTimer.current) clearTimeout(shakeTimer.current)
+  const tapTile = (index: number) => {
+    if (quiz.phase !== 'question' || order.includes(index)) return
+    if (tiles[index] !== expected) {
+      quiz.miss(String(index))
+      return
     }
-  }, [])
-
-  const nextWord = useCallback(() => {
-    const learned = useProgress.getState().learnedWords
-    const word = pickNextEntry(WORDS, learned, keyOfWord, current.word)
-    setCurrent(word)
-    setTiles(tilesFor(word))
-    setOrder([])
-    setDone(false)
-    setMood('idle')
-  }, [current])
-
-  const tapTile = (tileIndex: number) => {
-    if (done || order.includes(tileIndex)) return
-    const expected = current.syllables[order.length]
-    if (tiles[tileIndex] === expected) {
-      const newOrder = [...order, tileIndex]
-      setOrder(newOrder)
-      if (newOrder.length < current.syllables.length) {
-        speak(`syllable-${expected}`, expected)
-      } else {
-        setDone(true)
-        setMood('excited')
-        markWord(current.word)
-        speak(`word-${current.word}`, current.word)
-        nextTimer.current = setTimeout(nextWord, 1900)
-      }
-    } else {
-      setShakeTile(tileIndex)
-      if (shakeTimer.current) clearTimeout(shakeTimer.current)
-      shakeTimer.current = setTimeout(() => setShakeTile(null), 400)
+    const newOrder = [...order, index]
+    setPlaced({ id: quiz.id, tiles: newOrder })
+    if (newOrder.length === item.syllables.length) {
+      quiz.solve()
+      return
     }
+    quiz.progress()
+    quiz.say({ key: `syllable-${expected}`, text: expected })
+  }
+
+  const stateOf = (index: number): TileState => {
+    if (order.includes(index)) return 'tried'
+    if (quiz.shaking === String(index)) return 'wrong'
+    // Przy dwóch takich samych sylabach („ma”, „ma”) mruga tylko pierwsza wolna.
+    const next = tiles.findIndex((t, i) => t === expected && !order.includes(i))
+    return quiz.hint && index === next ? 'hint' : 'idle'
   }
 
   return (
-    <div className="min-h-full flex flex-col px-4 py-6">
-      <LevelHeader title="Poziom 3 · Wyrazy" badgeColor="var(--color-leaf-dark)" mood={mood} onBack={onBack} />
-
-      <div className="m-auto w-full max-w-xl stage-card rounded-[2rem] px-5 py-8 sm:p-10 flex flex-col items-center gap-7">
-        <div className="flex flex-col items-center gap-3">
-          <div className="min-w-20 h-20 px-3 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-5xl shadow-inner">
-            <EmojiPicture emoji={current.emoji} />
-          </div>
-          <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Złóż wyraz z sylab</p>
+    <QuizScreen level={3} quiz={quiz} onBack={onBack}>
+      <div className="flex items-center gap-4">
+        <div className="min-w-24 h-24 md:min-w-36 md:h-36 px-3 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-6xl md:text-8xl shadow-inner">
+          <EmojiPicture emoji={item.emoji} />
         </div>
-
-        {/* Miejsca na układane sylaby */}
-        <div className="flex items-center justify-center gap-3 min-h-[4.2rem]">
-          {current.syllables.map((_, slotIdx) => {
-            const tileIdx = order[slotIdx]
-            const filled = tileIdx !== undefined
-            return (
-              <div
-                key={slotIdx}
-                className={`min-w-[84px] px-4 py-2 rounded-2xl border-3 text-center text-3xl sm:text-4xl font-bold transition-all ${
-                  filled
-                    ? 'bg-berry/10 border-berry-dark/50 text-berry-dark shadow-sm'
-                    : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
-                }`}
-              >
-                {filled ? tiles[tileIdx] : '•'}
-              </div>
-            )
-          })}
-        </div>
-
-        <div className="flex gap-4 flex-wrap justify-center">
-          {tiles.map((syllable, i) => {
-            const used = order.includes(i)
-            return (
-              <motion.button
-                key={i}
-                type="button"
-                onClick={() => tapTile(i)}
-                disabled={used || done}
-                whileTap={{ scale: 0.94 }}
-                animate={shakeTile === i ? { x: [0, -8, 8, -8, 0] } : { x: 0 }}
-                className="tile toy-btn rounded-3xl text-4xl sm:text-5xl font-bold text-white py-5 px-8 cursor-pointer disabled:cursor-default"
-                style={{
-                  backgroundColor: used ? 'var(--color-owl)' : 'var(--color-sky-dark)',
-                  ['--toy-shadow' as string]: used ? '#5c492f' : '#0369a1',
-                  opacity: used ? 0.35 : 1,
-                }}
-              >
-                {syllable}
-              </motion.button>
-            )
-          })}
-        </div>
-
-        <AnimatePresence>
-          {done && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.75 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="rounded-full bg-leaf/20 border-2 border-leaf-dark/40 px-7 py-2 text-3xl sm:text-4xl font-bold text-leaf-dark"
-            >
-              {current.word} {current.emoji}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
       </div>
-    </div>
+      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Ułóż wyraz z sylab</p>
+
+      {/* Miejsca na układane sylaby */}
+      <div className="flex items-center justify-center gap-2 sm:gap-3">
+        {item.syllables.map((syllable, slot) => {
+          const filled = slot < order.length
+          return (
+            <div
+              key={slot}
+              className={`min-w-16 sm:min-w-24 md:min-w-28 px-2 sm:px-4 py-2 md:py-3 rounded-2xl border-3 text-center text-3xl sm:text-4xl md:text-5xl font-bold ${
+                filled
+                  ? 'bg-leaf/15 border-leaf-dark text-green-800'
+                  : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
+              }`}
+            >
+              {filled ? syllable : '•'}
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex gap-3 sm:gap-4 flex-wrap justify-center">
+        {tiles.map((syllable, i) => (
+          <AnswerTile
+            key={`${quiz.id}-${i}`}
+            state={stateOf(i)}
+            color="var(--color-sky-dark)"
+            shadow="#0369a1"
+            onClick={() => tapTile(i)}
+            className="text-4xl sm:text-5xl md:text-6xl py-4 px-5 sm:py-5 sm:px-8 md:py-7"
+          >
+            {syllable}
+          </AnswerTile>
+        ))}
+      </div>
+
+      <Praise show={quiz.phase === 'solved'}>
+        Super! {item.word} {item.emoji}
+      </Praise>
+    </QuizScreen>
   )
 }

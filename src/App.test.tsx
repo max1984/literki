@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen, within } from '@testing-library/react'
 import { useProgress } from './store/progress'
 
-vi.mock('./audio/useSpeech', () => ({ useSpeech: () => ({ speak: vi.fn() }) }))
+vi.mock('./audio/useSpeech', async () => (await import('./test/speechMock')).speechMock())
 
 const { default: App } = await import('./App')
 
@@ -22,8 +22,8 @@ describe('nawigacja App', () => {
 
     for (const [section, menuLabel, levelTitle] of [
       ['Polski', 'Litery', 'Poziom 1 · Litery'],
-      ['Polski', 'Głoski i sylaby', 'Poziom 2 · Sylaby'],
-      ['Polski', 'Sylaby i wyrazy', 'Poziom 3 · Wyrazy'],
+      ['Polski', 'Głoski i sylaby', 'Poziom 2 · Głoski i sylaby'],
+      ['Polski', 'Sylaby i wyrazy', 'Poziom 3 · Sylaby i wyrazy'],
       ['Polski', 'Czytam sam!', 'Poziom 4 · Czytam sam!'],
       ['Polski', 'Dwuznaki', 'Poziom 5 · Dwuznaki'],
       ['Angielski', 'ABC', 'Angielski · ABC'],

@@ -5,7 +5,7 @@ import { emojiCount } from './emoji'
 import { ENGLISH_ALPHABET, ENGLISH_WORDS } from './english'
 import { CATEGORY_EMOJI } from './languages'
 import { READING_WORDS } from './reading'
-import { WORDS } from './words'
+import { LONG_WORDS, WORDS } from './words'
 import { HANGUL, HIRAGANA } from './scripts'
 
 // The build targets iOS/Safari 16.4 (Vite 8 default, also what Tailwind 4 needs), which
@@ -19,7 +19,7 @@ const NEWER_THAN_EMOJI_14: [number, number][] = [
   [0x1faef, 0x1faef], [0x1faf7, 0x1fafa],
 ]
 
-const allData = JSON.stringify({ ALPHABET, DIGRAPH_WORDS, ENGLISH_ALPHABET, ENGLISH_WORDS, CATEGORY_EMOJI, WORDS, READING_WORDS, HIRAGANA, HANGUL })
+const allData = JSON.stringify({ ALPHABET, DIGRAPH_WORDS, ENGLISH_ALPHABET, ENGLISH_WORDS, CATEGORY_EMOJI, WORDS, LONG_WORDS, READING_WORDS, HIRAGANA, HANGUL })
 
 describe('emoji in the data', () => {
   it('uses no emoji newer than Emoji 14.0, so every picture renders on iOS 16.4', () => {

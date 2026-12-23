@@ -1,0 +1,172 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useProgress } from '../store/progress'
+import { LETTERS_BY_DIFFICULTY } from '../data/alphabet'
+import { DIGRAPH_WORDS } from '../data/digraphs'
+import { ENGLISH_WORDS } from '../data/english'
+import { READING_WORDS } from '../data/reading'
+import { SYLLABLE_PARTS } from '../data/words'
+import { say, spoken } from '../test/speechMock'
+
+vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
+
+const { Level1Letters } = await import('./Level1Letters')
+const { Level2Syllables } = await import('./Level2Syllables')
+const { Level3Words } = await import('./Level3Words')
+const { Level4English } = await import('./Level4English')
+const { Level5Reading } = await import('./Level5Reading')
+const { Level7Digraphs } = await import('./Level7Digraphs')
+
+const tiles = () => screen.getAllByRole('button').filter((b) => b.classList.contains('tile')) as HTMLButtonElement[]
+const tile = (text: string) => tiles().find((b) => b.textContent === text)!
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+const back = () => {}
+
+// Math.random() -> 0: pierwsze pytanie to zawsze pierwszy nieopanowany element.
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  vi.useFakeTimers()
+  say.mockClear()
+  useProgress.setState({
+    learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
+    learnedReadingWords: [], learnedDigraphWords: [],
+  })
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('Litery', () => {
+  const first = LETTERS_BY_DIFFICULTY[0].char
+
+  it('sam mówi polecenie i „a jak auto”, a dobra litera daje gwiazdkę', () => {
+    render(<Level1Letters onBack={back} />)
+    wait(500)
+    expect(spoken()[0]).toBe('Posłuchaj i znajdź literę.')
+    expect(spoken()[1]).toMatch(new RegExp(`^${first} jak `))
+    fireEvent.click(tile(first))
+    expect(useProgress.getState().learnedLetters).toEqual([first])
+    expect(screen.getByText(/Super!/)).toBeTruthy()
+  })
+
+  it('zła litera gaśnie i nie da się jej tapnąć drugi raz; po dwóch dobra mruga', () => {
+    render(<Level1Letters onBack={back} />)
+    const wrong = tiles().filter((b) => b.textContent !== first)
+    fireEvent.click(wrong[0])
+    expect(wrong[0].dataset.state).toBe('wrong')
+    fireEvent.click(wrong[1])
+    wait(600)
+    expect(wrong.slice(0, 2).map((b) => b.disabled)).toEqual([true, true])
+    expect(tile(first).dataset.state).toBe('hint')
+    fireEvent.click(tile(first))
+    expect(useProgress.getState().learnedLetters).toEqual([])
+  })
+})
+
+describe('Głoski i sylaby', () => {
+  const { consonant, vowel, syllable } = SYLLABLE_PARTS[0]
+
+  it('trzeba wybrać obie litery usłyszanej sylaby, w dowolnej kolejności', () => {
+    render(<Level2Syllables onBack={back} />)
+    expect(tiles()).toHaveLength(6)
+    wait(500)
+    expect(spoken()).toEqual(['Posłuchaj i ułóż sylabę.', syllable])
+    fireEvent.click(tile(vowel))
+    expect(useProgress.getState().learnedSyllables).toEqual([])
+    fireEvent.click(tile(consonant))
+    expect(useProgress.getState().learnedSyllables).toEqual([syllable])
+    expect(spoken().at(-1)).toBe(syllable)
+  })
+
+  it('zła litera zabiera gwiazdkę, ale sylabę da się dokończyć', () => {
+    render(<Level2Syllables onBack={back} />)
+    fireEvent.click(tiles().slice(0, 3).find((b) => b.textContent !== consonant)!)
+    fireEvent.click(tile(consonant))
+    fireEvent.click(tile(vowel))
+    expect(screen.getByText(/Super!/)).toBeTruthy()
+    expect(useProgress.getState().learnedSyllables).toEqual([])
+  })
+})
+
+describe('Sylaby i wyrazy', () => {
+  beforeEach(() => useProgress.setState({ learnedWords: ['mama', 'tata'] }))
+
+  it('pokazuje sylaby wyrazu i jedną obcą, czyta sylabę po tapnięciu, a na końcu cały wyraz', () => {
+    render(<Level3Words onBack={back} />)
+    expect(tiles()).toHaveLength(3)
+    fireEvent.click(tile('so'))
+    expect(spoken()).toEqual(['so'])
+    fireEvent.click(tile('wa'))
+    expect(spoken()).toEqual(['so', 'sowa'])
+    expect(useProgress.getState().learnedWords).toContain('sowa')
+  })
+
+  it('sylaba w złej kolejności trzęsie się, ale zostaje do użycia', () => {
+    render(<Level3Words onBack={back} />)
+    fireEvent.click(tile('wa'))
+    expect(tile('wa').dataset.state).toBe('wrong')
+    wait(600)
+    expect(tile('wa').disabled).toBe(false)
+    fireEvent.click(tile('so'))
+    fireEvent.click(tile('wa'))
+    expect(screen.getByText(/Super!/)).toBeTruthy()
+    expect(useProgress.getState().learnedWords).not.toContain('sowa')
+  })
+})
+
+describe('Angielskie słówka', () => {
+  const current = ENGLISH_WORDS[0]
+
+  it('nie pokazuje słowa przed odpowiedzią, tylko je czyta po angielsku', () => {
+    render(<Level4English onBack={back} />)
+    expect(screen.queryByText(current.word)).toBeNull()
+    fireEvent.click(screen.getByText('🔊 Posłuchaj'))
+    expect(say).toHaveBeenLastCalledWith([{ key: `en-word-${current.word}`, text: current.word, lang: 'en-GB' }])
+    fireEvent.click(tile(current.emoji))
+    expect(useProgress.getState().learnedEnglishWords).toEqual([current.word])
+  })
+})
+
+describe('Czytam sam!', () => {
+  const current = READING_WORDS[0]
+
+  it('pokazuje wyraz małymi literami i czyta tylko polecenie', () => {
+    render(<Level5Reading onBack={back} />)
+    const shown = screen.getByLabelText(`Wyraz do przeczytania: ${current.word}`)
+    expect(shown.textContent).toBe(current.word)
+    expect(shown.className).not.toContain('uppercase')
+    wait(5000)
+    fireEvent.click(screen.getByLabelText('Sówka: powtórz'))
+    expect(spoken()).toEqual(['Przeczytaj wyraz i wybierz obrazek.', 'Przeczytaj wyraz i wybierz obrazek.'])
+  })
+
+  it('wyraz czyta dopiero po dwóch pomyłkach albo po trafieniu', () => {
+    render(<Level5Reading onBack={back} />)
+    wait(500)
+    const wrong = tiles().filter((b) => b.textContent !== current.emoji)
+    fireEvent.click(wrong[0])
+    wait(1000)
+    expect(spoken()).not.toContain(current.word)
+    fireEvent.click(wrong[1])
+    wait(1000)
+    expect(spoken().at(-1)).toBe(current.word)
+    fireEvent.click(tile(current.emoji))
+    expect(useProgress.getState().learnedReadingWords).toEqual([])
+  })
+})
+
+describe('Dwuznaki', () => {
+  const current = DIGRAPH_WORDS[0]
+
+  it('pokazuje wyraz z luką, którą wypełnia dopiero dobry dwuznak', () => {
+    render(<Level7Digraphs onBack={back} />)
+    expect(screen.getByLabelText('luka leb')).toBeTruthy()
+    fireEvent.click(tile('sz'))
+    expect(screen.queryByText(/Super!/)).toBeNull()
+    fireEvent.click(tile(current.digraph))
+    expect(screen.getByLabelText('chleb')).toBeTruthy()
+    expect(spoken().at(-1)).toBe('chleb')
+  })
+})
