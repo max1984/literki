@@ -30,11 +30,13 @@ const cached = (url) => caches.open(CACHE).then((cache) => cache.match(url, { ig
 
 // Strona: najpierw sieć, żeby nowa wersja była od razu. Świeżej strony nie
 // dopisujemy do starego cache, bo offline wskazywałaby na pliki, których tam nie ma.
+// `no-cache`, bo GitHub Pages pozwala przeglądarce trzymać HTML 10 minut, a stary HTML
+// po podmianie cache wskazywałby na skrypt, którego nie ma już nigdzie.
 async function page(request) {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), NETWORK_TIMEOUT)
   try {
-    const response = await fetch(request, { signal: abort.signal })
+    const response = await fetch(request, { signal: abort.signal, cache: 'no-cache' })
     if (response.ok) return response
     return (await cached(HOME)) ?? response
   } catch {

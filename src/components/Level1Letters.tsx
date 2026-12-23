@@ -16,6 +16,15 @@ interface LetterQuestion {
 
 const keyOf = (entry: LetterEntry) => entry.char
 const learned = () => useProgress.getState().learnedLetters
+/** Ile nowych liter jest naraz w grze. */
+const WINDOW = 8
+
+/** Litery w grze: opanowane i najbliższe nowe. Początkujący nie widzi „ź” ani „ą” nawet wśród błędnych odpowiedzi. */
+function lettersInPlay(): string[] {
+  const known = learned()
+  const upcoming = LETTERS_BY_DIFFICULTY.map(keyOf).filter((c) => !known.includes(c)).slice(0, WINDOW)
+  return [...known, ...upcoming]
+}
 
 function build(entry: LetterEntry, previous?: LetterQuestion): LetterQuestion {
   const example = pickExample(entry, Math.random, previous?.example.word)
@@ -23,7 +32,7 @@ function build(entry: LetterEntry, previous?: LetterQuestion): LetterQuestion {
   // obrazek sam w sobie podpowiada pierwszą literę słowa — trzeba ją
   // wykluczyć z dystraktorów, żeby obrazek nie naprowadzał na złą odpowiedź.
   const extraExcluded = example.highlightIndex !== 0 ? [example.word[0]] : []
-  return { example, options: shuffle([entry.char, ...pickDistractors(entry.char, 3, Math.random, extraExcluded)]) }
+  return { example, options: shuffle([entry.char, ...pickDistractors(entry.char, 3, Math.random, extraExcluded, lettersInPlay())]) }
 }
 
 const phrase = (entry: LetterEntry, { example }: LetterQuestion) => [
@@ -38,7 +47,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markLetter,
-    window: 8,
+    window: WINDOW,
     build,
     intro: 'Posłuchaj i znajdź literę.',
     prompt: phrase,

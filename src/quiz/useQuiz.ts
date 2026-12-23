@@ -175,10 +175,11 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
   }, [question.id, phase])
 
   useEffect(() => {
-    if (phase !== 'question' || misses.length === 0) return
+    // Po dobrym ruchu (`progress`) powtórka jest już niepotrzebna i przerwałaby czytaną sylabę.
+    if (phase !== 'question' || strikes === 0) return
     const timer = setTimeout(() => speakMiss(), MISS_DELAY)
     return () => clearTimeout(timer)
-  }, [question.id, phase, misses.length])
+  }, [question.id, phase, strikes])
 
   useEffect(() => {
     if (shaking === null) return

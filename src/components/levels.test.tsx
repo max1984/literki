@@ -54,6 +54,17 @@ describe('Litery', () => {
     expect(screen.getByText(/Super!/)).toBeTruthy()
   })
 
+  it('na początku także błędne odpowiedzi są z łatwych liter', () => {
+    vi.mocked(Math.random).mockRestore()
+    const easy = LETTERS_BY_DIFFICULTY.slice(0, 8).map((l) => l.char)
+    for (let i = 0; i < 30; i++) {
+      render(<Level1Letters onBack={back} />)
+      expect(tiles()).toHaveLength(4)
+      for (const b of tiles()) expect(easy).toContain(b.textContent)
+      cleanup()
+    }
+  })
+
   it('zła litera gaśnie i nie da się jej tapnąć drugi raz; po dwóch dobra mruga', () => {
     render(<Level1Letters onBack={back} />)
     const wrong = tiles().filter((b) => b.textContent !== first)

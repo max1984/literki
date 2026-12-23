@@ -97,6 +97,16 @@ describe('useQuiz', () => {
     expect(result.current.hint).toBe(false)
   })
 
+  it('dobry ruch zaraz po pomyłce odwołuje powtórkę pytania', () => {
+    const { result } = start()
+    wait(PROMPT_DELAY)
+    say.mockClear()
+    act(() => result.current.miss('x'))
+    act(() => result.current.progress())
+    wait(MISS_DELAY * 2)
+    expect(say).not.toHaveBeenCalled()
+  })
+
   it('czeka z następnym pytaniem, aż lektor skończy', () => {
     const { result } = start()
     act(() => result.current.solve())

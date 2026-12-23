@@ -1,7 +1,8 @@
 // Poprawki tekstu tylko dla syntezatora (na ekranie zostaje zwykła pisownia).
 // Polski głos czyta „lo” i „sa” jak skróty (el-o, es-a), a „a” w „A is for apple”
 // brzmi po angielsku jak przedimek, nie jak nazwa litery. Zamienniki porównane
-// z prawdziwymi słowami (lody, samolot) na głosach Zosia i Daniel.
+// z prawdziwymi słowami na głosach Zosia i Daniel: „ssa” jest bliskie „sa” z „samolot”,
+// „loo” lepsze od „lo”, ale nieco przeciągnięte (do posłuchania na iPadzie).
 const POLISH_SYLLABLES: Record<string, string> = { lo: 'loo', sa: 'ssa' }
 
 /** Tekst, który ma dostać syntezator. Małe litery, bo wielkie bywają literowane. */

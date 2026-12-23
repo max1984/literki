@@ -7,15 +7,17 @@ import { ALPHABET, homophoneGroupOf } from './alphabet'
  * dziecko nie miałoby szans zgadnąć która). `extraExcluded` pozwala dodatkowo
  * wykluczyć literę widoczną na obrazku pytania (np. przy "ryba" dla litery
  * "y" trzeba wykluczyć "r" — inaczej obrazek podpowiada złą odpowiedź).
+ * `from` zawęża wybór, np. do liter, które dziecko już spotyka.
  */
 export function pickDistractors(
   correctChar: string,
   count: number,
   rng: () => number = Math.random,
-  extraExcluded: string[] = []
+  extraExcluded: string[] = [],
+  from: string[] = ALPHABET.map((l) => l.char)
 ): string[] {
   const excluded = new Set([...homophoneGroupOf(correctChar), ...extraExcluded])
-  const available = ALPHABET.map((l) => l.char).filter((c) => !excluded.has(c))
+  const available = from.filter((c) => !excluded.has(c))
   const picked: string[] = []
   while (picked.length < count && available.length > 0) {
     const idx = Math.floor(rng() * available.length)

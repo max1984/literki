@@ -35,7 +35,7 @@ export function SentencesLevel({ onBack }: { onBack: () => void }) {
     <QuizScreen level="zdania" quiz={quiz} onBack={onBack}>
       <p className="text-xl sm:text-2xl font-bold text-center text-slate-600">Przeczytaj zdanie i wybierz obrazek</p>
 
-      <p className="w-full rounded-3xl bg-white border-4 px-4 py-4 sm:py-6 text-3xl sm:text-4xl md:text-5xl leading-snug font-bold text-center text-slate-800" style={{ borderColor: color }}>
+      <p className="w-full rounded-3xl bg-white border-4 px-4 py-4 sm:py-6 short:py-4 text-3xl sm:text-4xl md:text-5xl short:text-4xl leading-snug font-bold text-center text-slate-800" style={{ borderColor: color }}>
         {item.text}
       </p>
 
@@ -48,7 +48,7 @@ export function SentencesLevel({ onBack }: { onBack: () => void }) {
             shadow={shadow}
             label={`Obrazek ${s.emoji}`}
             onClick={() => (s === item ? quiz.solve() : quiz.miss(s.text))}
-            className="text-5xl sm:text-6xl md:text-7xl py-4 sm:py-5 whitespace-nowrap"
+            className="text-5xl sm:text-6xl md:text-7xl short:text-6xl py-4 sm:py-5 short:py-4 whitespace-nowrap"
           >
             {s.emoji}
           </AnswerTile>

@@ -108,7 +108,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
                 color={tones[slot][0]}
                 shadow={tones[slot][1]}
                 onClick={() => choose(slot, letter)}
-                className="text-5xl md:text-6xl py-3 md:py-5"
+                className="text-5xl md:text-6xl py-3 md:py-5 short:py-3.5"
               >
                 {letter}
               </AnswerTile>
