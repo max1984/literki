@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { StartScreen } from './components/StartScreen'
 import { LevelMenu, type Level } from './components/LevelMenu'
@@ -12,13 +12,33 @@ import { Level7Digraphs } from './components/Level7Digraphs'
 import { ForeignVocabulary } from './components/ForeignVocabulary'
 import { ForeignAlphabet } from './components/ForeignAlphabet'
 
-type Screen = 'start' | 'menu' | `level${Level}`
+type ScreenId = 'start' | 'menu' | `level${Level}`
+
+/** Woła `onMount` raz, gdy ekran pojawia się na stronie, czyli dopiero po zniknięciu poprzedniego. */
+function Screen({ onMount, children }: { onMount: () => void; children: ReactNode }) {
+  const run = useRef(onMount)
+  useLayoutEffect(() => run.current(), [])
+  return children
+}
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('start')
+  const [screen, setScreen] = useState<ScreenId>('start')
+  const scroller = useRef<HTMLDivElement>(null)
+  // Miejsce w menu, z którego dziecko weszło do poziomu: po „Wróć” ma je zobaczyć znowu.
+  const [menuTop, setMenuTop] = useState(0)
+
+  const openLevel = (level: Level) => {
+    setMenuTop(scroller.current?.scrollTop ?? 0)
+    setScreen(`level${level}`)
+  }
+
+  // Wszystkie ekrany przewijają się w jednym kontenerze, więc nowy dziedziczyłby przewinięcie poprzedniego.
+  const placeScreen = () => {
+    if (scroller.current) scroller.current.scrollTop = screen === 'menu' ? menuTop : 0
+  }
 
   return (
-    <div className="relative h-dvh w-screen overflow-y-auto bg-gradient-to-b from-[#e0f4ff] via-[#fefaf0] to-[#f1fae8]">
+    <div ref={scroller} className="relative h-dvh w-screen overflow-y-auto bg-gradient-to-b from-[#e0f4ff] via-[#fefaf0] to-[#f1fae8]">
       {/* Dekoracyjne tło nieba i chmurek — wyłącznie wizualne */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -top-12 -left-12 w-56 h-56 rounded-full bg-sun/20 blur-2xl" />
@@ -41,20 +61,22 @@ function App() {
           transition={{ duration: 0.25 }}
           className="relative z-10 min-h-full"
         >
-          {screen === 'start' && <StartScreen onStart={() => setScreen('menu')} />}
-          {screen === 'menu' && <LevelMenu onSelect={(level) => setScreen(`level${level}`)} />}
-          {screen === 'level1' && <Level1Letters onBack={() => setScreen('menu')} />}
-          {screen === 'level2' && <Level2Syllables onBack={() => setScreen('menu')} />}
-          {screen === 'level3' && <Level3Words onBack={() => setScreen('menu')} />}
-          {screen === 'level4' && <Level4English onBack={() => setScreen('menu')} />}
-          {screen === 'level5' && <Level5Reading onBack={() => setScreen('menu')} />}
-          {screen === 'level6' && <Level6EnglishABC onBack={() => setScreen('menu')} />}
-          {screen === 'level7' && <Level7Digraphs onBack={() => setScreen('menu')} />}
-          {screen === 'levelit' && <ForeignVocabulary code="it" onBack={() => setScreen('menu')} />}
-          {screen === 'levelja' && <ForeignVocabulary code="ja" onBack={() => setScreen('menu')} />}
-          {screen === 'levelko' && <ForeignVocabulary code="ko" onBack={() => setScreen('menu')} />}
-          {screen === 'levelja-abc' && <ForeignAlphabet code="ja" onBack={() => setScreen('menu')} />}
-          {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
+          <Screen onMount={placeScreen}>
+            {screen === 'start' && <StartScreen onStart={() => setScreen('menu')} />}
+            {screen === 'menu' && <LevelMenu onSelect={openLevel} />}
+            {screen === 'level1' && <Level1Letters onBack={() => setScreen('menu')} />}
+            {screen === 'level2' && <Level2Syllables onBack={() => setScreen('menu')} />}
+            {screen === 'level3' && <Level3Words onBack={() => setScreen('menu')} />}
+            {screen === 'level4' && <Level4English onBack={() => setScreen('menu')} />}
+            {screen === 'level5' && <Level5Reading onBack={() => setScreen('menu')} />}
+            {screen === 'level6' && <Level6EnglishABC onBack={() => setScreen('menu')} />}
+            {screen === 'level7' && <Level7Digraphs onBack={() => setScreen('menu')} />}
+            {screen === 'levelit' && <ForeignVocabulary code="it" onBack={() => setScreen('menu')} />}
+            {screen === 'levelja' && <ForeignVocabulary code="ja" onBack={() => setScreen('menu')} />}
+            {screen === 'levelko' && <ForeignVocabulary code="ko" onBack={() => setScreen('menu')} />}
+            {screen === 'levelja-abc' && <ForeignAlphabet code="ja" onBack={() => setScreen('menu')} />}
+            {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
+          </Screen>
         </motion.div>
       </AnimatePresence>
     </div>

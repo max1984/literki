@@ -39,6 +39,23 @@ describe('nawigacja App', () => {
     }
   }, 20000)
 
+  it('poziom otwiera się od góry, a menu wraca w to samo miejsce', async () => {
+    const { container } = render(<App />)
+    const scroller = container.firstElementChild as HTMLElement
+    fireEvent.click(screen.getByText('Zacznij! 🎉'))
+    await screen.findByText('Wybierz poziom')
+
+    // Koreański jest na samym dole menu: bez zerowania ekran poziomu startował przewinięty, z uciętą literą.
+    scroller.scrollTop = 900
+    fireEvent.click(within(screen.getByRole('region', { name: 'Koreański' })).getByText('Hangul'))
+    await screen.findByText('Koreański · Hangul')
+    expect(scroller.scrollTop).toBe(0)
+
+    fireEvent.click(screen.getByText('← Wróć'))
+    await screen.findByText('Wybierz poziom')
+    expect(scroller.scrollTop).toBe(900)
+  })
+
   it('menu pokazuje liczbę zdobytych gwiazdek z postępu', async () => {
     useProgress.setState({ learnedLetters: ['a', 'b'], learnedWords: ['sowa'] })
     render(<App />)

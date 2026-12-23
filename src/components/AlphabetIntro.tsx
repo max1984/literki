@@ -119,7 +119,7 @@ export function AlphabetIntro({
           </button>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-1.5 max-w-xl" role="group" aria-label="Alfabet">
+        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Alfabet">
           {entries.map((e, i) => {
             const active = i === index
             const seen = learned.includes(e.key)
@@ -130,7 +130,7 @@ export function AlphabetIntro({
                 onClick={() => show(i)}
                 aria-pressed={active}
                 aria-label={`Litera ${e.tile}`}
-                className="w-9 h-9 rounded-xl text-lg font-bold cursor-pointer border-2 transition-colors"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl text-lg font-bold cursor-pointer border-2 transition-colors"
                 style={{
                   backgroundColor: active ? color : seen ? softBg : 'white',
                   color: active ? 'white' : color,
