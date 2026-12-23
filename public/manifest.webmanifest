@@ -1,0 +1,25 @@
+{
+  "name": "Literki — nauka liter i czytania",
+  "short_name": "Literki",
+  "lang": "pl",
+  "id": "/literki/",
+  "start_url": "/literki/",
+  "scope": "/literki/",
+  "display": "standalone",
+  "background_color": "#e0f4ff",
+  "theme_color": "#e0f4ff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

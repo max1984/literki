@@ -9,3 +9,12 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Offline: sw.js powstaje przy buildzie (vite.config.ts). Poza buildem go nie ma.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      // Bez service workera apka działa jak dotąd, tylko nie offline.
+    })
+  })
+}
