@@ -69,3 +69,15 @@ button {
     0 16px 40px rgba(30, 58, 95, 0.09),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
+
+/* Wyraz do przeczytania: długie („dziewczynka”) dostają mniejszą czcionkę,
+   żeby zawsze mieściły się w jednej linii. --letters = liczba liter. */
+.reading-word {
+  font-size: min(3rem, calc((100vw - 8.5rem) / (var(--letters) * 0.85)));
+}
+
+@media (min-width: 40rem) {
+  .reading-word {
+    font-size: min(3.75rem, calc((min(100vw, 44rem) - 11rem) / (var(--letters) * 0.85)));
+  }
+}

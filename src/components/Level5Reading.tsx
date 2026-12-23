@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { WORDS, pickReadingDistractors, type WordEntry } from '../data/words'
-import { pickNextEntry } from '../data/quiz'
+import { pickNextReadingWord, pickReadingDistractors, type ReadingWord } from '../data/reading'
 import { useSpeech } from '../audio/useSpeech'
 import { useProgress } from '../store/progress'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 import { EmojiPicture } from './EmojiPicture'
 
-function keyOfWord(entry: WordEntry): string {
-  return entry.word
-}
-
-function initialWord(): WordEntry {
-  return pickNextEntry(WORDS, useProgress.getState().learnedReadingWords, keyOfWord)
+function initialWord(): ReadingWord {
+  return pickNextReadingWord(useProgress.getState().learnedReadingWords)
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -25,8 +20,8 @@ function shuffle<T>(items: T[]): T[] {
   return copy
 }
 
-function buildOptions(entry: WordEntry): WordEntry[] {
-  return shuffle([entry, ...pickReadingDistractors(entry.word, 3)])
+function buildOptions(entry: ReadingWord): ReadingWord[] {
+  return shuffle([entry, ...pickReadingDistractors(entry, 3)])
 }
 
 /**
@@ -38,8 +33,8 @@ function buildOptions(entry: WordEntry): WordEntry[] {
 export function Level5Reading({ onBack }: { onBack: () => void }) {
   const { speak } = useSpeech()
   const markReadingWord = useProgress((s) => s.markReadingWord)
-  const [current, setCurrent] = useState<WordEntry>(initialWord)
-  const [options, setOptions] = useState<WordEntry[]>(() => buildOptions(current))
+  const [current, setCurrent] = useState<ReadingWord>(initialWord)
+  const [options, setOptions] = useState<ReadingWord[]>(() => buildOptions(current))
   const [solved, setSolved] = useState(false)
   const [wrongTap, setWrongTap] = useState<string | null>(null)
   const [mood, setMood] = useState<MascotMood>('idle')
@@ -55,7 +50,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
 
   const nextQuestion = useCallback(() => {
     const learned = useProgress.getState().learnedReadingWords
-    const entry = pickNextEntry(WORDS, learned, keyOfWord, current.word)
+    const entry = pickNextReadingWord(learned, current.word)
     setCurrent(entry)
     setOptions(buildOptions(entry))
     setSolved(false)
@@ -88,7 +83,8 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
         </p>
 
         <div
-          className="rounded-3xl bg-white border-4 border-purple-300 px-8 py-4 text-5xl sm:text-6xl font-bold tracking-wider text-slate-800 uppercase"
+          className="reading-word max-w-full rounded-3xl bg-white border-4 border-purple-300 px-5 sm:px-8 py-4 font-bold tracking-wider text-slate-800 uppercase whitespace-nowrap"
+          style={{ ['--letters' as string]: current.word.length }}
           aria-label={`Wyraz do przeczytania: ${current.word}`}
         >
           {current.word}

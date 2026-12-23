@@ -4,6 +4,7 @@ import { DIGRAPH_WORDS } from './digraphs'
 import { emojiCount } from './emoji'
 import { ENGLISH_ALPHABET, ENGLISH_WORDS } from './english'
 import { CATEGORY_EMOJI } from './languages'
+import { READING_WORDS } from './reading'
 import { WORDS } from './words'
 import { HANGUL, HIRAGANA } from './scripts'
 
@@ -18,7 +19,7 @@ const NEWER_THAN_EMOJI_14: [number, number][] = [
   [0x1faef, 0x1faef], [0x1faf7, 0x1fafa],
 ]
 
-const allData = JSON.stringify({ ALPHABET, DIGRAPH_WORDS, ENGLISH_ALPHABET, ENGLISH_WORDS, CATEGORY_EMOJI, WORDS, HIRAGANA, HANGUL })
+const allData = JSON.stringify({ ALPHABET, DIGRAPH_WORDS, ENGLISH_ALPHABET, ENGLISH_WORDS, CATEGORY_EMOJI, WORDS, READING_WORDS, HIRAGANA, HANGUL })
 
 describe('emoji in the data', () => {
   it('uses no emoji newer than Emoji 14.0, so every picture renders on iOS 16.4', () => {

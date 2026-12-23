@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { useProgress } from '../store/progress'
-import { WORDS } from '../data/words'
+import { READING_WORDS } from '../data/reading'
 
 const speak = vi.fn()
 vi.mock('../audio/useSpeech', () => ({ useSpeech: () => ({ speak }) }))
@@ -10,7 +10,7 @@ const { Level5Reading } = await import('./Level5Reading')
 
 describe('Level5Reading', () => {
   // Math.random() -> 0: bieżący wyraz to pierwszy z listy.
-  const current = WORDS[0]
+  const current = READING_WORDS[0]
 
   beforeEach(() => {
     vi.spyOn(Math, 'random').mockReturnValue(0)

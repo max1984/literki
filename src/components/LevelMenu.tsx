@@ -1,5 +1,6 @@
 import { ALPHABET } from '../data/alphabet'
 import { WORDS, SYLLABLE_PARTS } from '../data/words'
+import { READING_WORDS } from '../data/reading'
 import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
 import { DIGRAPH_WORDS } from '../data/digraphs'
 import { FOREIGN_LANGUAGES } from '../data/languages'
@@ -94,7 +95,7 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     2: { learned: learnedSyllables, total: SYLLABLE_PARTS.length },
     3: { learned: learnedWords, total: WORDS.length },
     4: { learned: learnedEnglish, total: ENGLISH_WORDS.length },
-    5: { learned: learnedReading, total: WORDS.length },
+    5: { learned: learnedReading, total: READING_WORDS.length },
     6: { learned: learnedEnglishLetters, total: ENGLISH_ALPHABET.length },
     7: { learned: learnedDigraphs, total: DIGRAPH_WORDS.length },
     it: { learned: foreignCount('it'), total: Object.keys(FOREIGN_LANGUAGES[0].words).length },
