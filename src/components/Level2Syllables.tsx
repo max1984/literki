@@ -22,12 +22,28 @@ const LETTERS: Record<Slot, string[]> = {
 const keyOf = (part: SyllablePart) => part.syllable
 const learned = () => useProgress.getState().learnedSyllables
 
-/** Dobra litera i dwie, których nie da się z nią pomylić ze słuchu; z każdą da się złożyć prawdziwą sylabę. */
+/** Ile nowych sylab jest naraz w grze. */
+const WINDOW = 10
+
+/** Litery sylab, które są w grze: opanowanych i najbliższych nowych. */
+function lettersInPlay(slot: Slot): string[] {
+  const known = learned()
+  let upcoming = 0
+  const parts = SYLLABLE_PARTS.filter((p) => known.includes(p.syllable) || upcoming++ < WINDOW)
+  return [...new Set(parts.map((p) => p[slot]))]
+}
+
+/**
+ * Dobra litera i dwie, których nie da się z nią pomylić ze słuchu; z każdą da się złożyć
+ * prawdziwą sylabę. Najpierw z liter, które dziecko już spotyka.
+ */
 function optionsFor(slot: Slot, part: SyllablePart): string[] {
   const similar = similarSounds(part[slot])
   const fits = (l: string) =>
     !similar.includes(l) && !(slot === 'consonant' ? softens(l, part.vowel) : softens(part.consonant, l))
-  return shuffle([part[slot], ...sample(LETTERS[slot].filter(fits), 2)])
+  const familiar = sample(lettersInPlay(slot).filter(fits), 2)
+  const rest = LETTERS[slot].filter((l) => fits(l) && !familiar.includes(l))
+  return shuffle([part[slot], ...familiar, ...sample(rest, 2 - familiar.length)])
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -65,7 +81,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
     learned,
     mark: markSyllable,
     quizKey: 'syllables',
-    window: 10,
+    window: WINDOW,
     build: buildSyllable,
     demo: keyOf,
     intro: 'Posłuchaj i ułóż sylabę.',

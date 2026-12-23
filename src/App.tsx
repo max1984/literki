@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { OpenLevel } from './components/OpenLevel'
 import { StartScreen } from './components/StartScreen'
 import { LevelMenu } from './components/LevelMenu'
 import { useSpeech } from './audio/useSpeech'
@@ -43,7 +44,7 @@ function App() {
   }
 
   const openLevel = (level: Level) => {
-    setMenuTop(scroller.current?.scrollTop ?? 0)
+    if (screen === 'menu') setMenuTop(scroller.current?.scrollTop ?? 0)
     setLast(level)
     setScreen(`level${level}`)
   }
@@ -79,6 +80,7 @@ function App() {
           // Ekrany mają flex-1, więc wypełniają całą wysokość i mogą wyśrodkować kartę.
           className="relative z-10 min-h-full flex flex-col"
         >
+          <OpenLevel value={openLevel}>
           <Screen onMount={placeScreen}>
             {screen === 'start' && <StartScreen onStart={start} />}
             {screen === 'menu' && <LevelMenu last={last} onSelect={openLevel} onHelp={() => say(help)} />}
@@ -98,6 +100,7 @@ function App() {
             {screen === 'levelja-abc' && <ForeignAlphabet code="ja" onBack={() => setScreen('menu')} />}
             {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
           </Screen>
+          </OpenLevel>
         </motion.div>
       </AnimatePresence>
     </div>

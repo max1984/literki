@@ -5,6 +5,7 @@ import { ROUND_LENGTH, type Quiz } from '../quiz/useQuiz'
 import { useEarnedAccessories } from '../store/progress'
 import { LevelHeader } from './LevelHeader'
 import { Mascot, giftText } from './Mascot'
+import { useNextStep } from './OpenLevel'
 
 /** Gwiazdki rundy: ⭐ za pierwszym razem, zielone kółko za dobrą odpowiedź po pomyłce. */
 function RoundStars({ results, solved }: { results: boolean[]; solved: boolean }) {
@@ -29,7 +30,8 @@ function RoundStars({ results, solved }: { results: boolean[]; solved: boolean }
   )
 }
 
-function RoundSummary({ quiz, onBack }: { quiz: Quiz; onBack: () => void }) {
+function RoundSummary({ level, quiz, onBack }: { level: Level; quiz: Quiz; onBack: () => void }) {
+  const goOn = useNextStep(level)
   const accessories = useEarnedAccessories()
   const stars = quiz.results.filter(Boolean).length
   return (
@@ -47,12 +49,23 @@ function RoundSummary({ quiz, onBack }: { quiz: Quiz; onBack: () => void }) {
       <div className="flex flex-wrap justify-center gap-4">
         <button
           type="button"
-          onClick={quiz.restart}
+          // Zielony przycisk zawsze prowadzi dalej: dziecko, które nie czyta, zna tylko jego.
+          onClick={goOn ?? quiz.restart}
           style={{ ['--toy-shadow' as string]: '#15803d' }}
-          className="toy-btn rounded-full bg-leaf-dark text-white text-2xl font-bold px-9 py-4 cursor-pointer"
+          className="toy-btn rounded-full bg-leaf-dark text-white text-3xl font-bold px-12 py-5 cursor-pointer"
         >
-          ▶️ Jeszcze!
+          ▶ Dalej!
         </button>
+        {goOn && (
+          <button
+            type="button"
+            onClick={quiz.restart}
+            style={{ ['--toy-shadow' as string]: '#cbd5e1' }}
+            className="toy-btn rounded-full bg-white border-2 border-slate-200 text-slate-700 text-2xl font-bold px-9 py-4 cursor-pointer"
+          >
+            🔁 Jeszcze raz
+          </button>
+        )}
         <button
           type="button"
           onClick={onBack}
@@ -84,7 +97,7 @@ export function QuizScreen({
       <LevelHeader title={title} badgeColor={color} mood={quiz.mood} onBack={onBack} onMascot={quiz.repeat} />
       <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-4 py-5 sm:px-8 sm:py-6 short:py-3 flex flex-col items-center gap-4 sm:gap-6 short:gap-3.5">
         {quiz.phase === 'summary' ? (
-          <RoundSummary quiz={quiz} onBack={onBack} />
+          <RoundSummary level={level} quiz={quiz} onBack={onBack} />
         ) : (
           <>
             <RoundStars results={quiz.results} solved={quiz.phase === 'solved'} />

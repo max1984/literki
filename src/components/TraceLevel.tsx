@@ -5,7 +5,12 @@ import { levelInfo } from '../data/levels'
 import { earnedAccessories, useProgress } from '../store/progress'
 import { LevelHeader } from './LevelHeader'
 import { giftText } from './Mascot'
+import { useNextStep } from './OpenLevel'
+import { GO_ON } from '../quiz/useQuiz'
 import { TracePad } from './TracePad'
+
+/** Po tylu napisanych literach pojawia się zielony przycisk dalej: pisanie nie ma rund. */
+const ENOUGH = 5
 
 type Status = 'writing' | 'done' | 'scribble'
 
@@ -28,6 +33,8 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<Status>('writing')
   const [gifts, setGifts] = useState<string[]>([])
+  const [written, setWritten] = useState(0)
+  const goOn = useNextStep('pisanie')
   const { title, color, shadow } = levelInfo('pisanie')
   const item = ITEMS[index]
   const example = item.entry.examples[0]
@@ -64,12 +71,13 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
     if (result !== 'done') return
     const before = earnedAccessories(useProgress.getState())
     markTraced(item.key)
+    setWritten((n) => n + 1)
     setGifts(earnedAccessories(useProgress.getState()).filter((a) => !before.includes(a)).map(giftText))
   }
   const respond = useEffectEvent((onEnd: () => void) =>
     say(
       status === 'done'
-        ? [{ key: 'trace-done', text: ['Brawo!', ...gifts].join(' ') }, phraseOf(item)]
+        ? [{ key: 'trace-done', text: ['Brawo!', ...gifts].join(' ') }, phraseOf(item), ...(goOn && written === ENOUGH ? [GO_ON] : [])]
         : { key: 'trace-again', text: 'Spróbuj jeszcze raz. Powoli, po literze.' },
       onEnd
     )
@@ -104,7 +112,7 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
 
         <TracePad key={`${index}-${attempt}`} char={item.key} finished={status === 'done'} onResult={finish} onUnfinished={() => say({ key: 'trace-finish', text: 'Dokończ literę.' })} />
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-4">
           <button type="button" onClick={() => go(index - 1)} aria-label="Poprzednia litera" style={plain} className={round}>
             ←
           </button>
@@ -123,6 +131,16 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
           <button type="button" onClick={() => go(index + 1)} aria-label="Następna litera" style={plain} className={round}>
             →
           </button>
+          {goOn && written >= ENOUGH && (
+            <button
+              type="button"
+              onClick={goOn}
+              style={{ ['--toy-shadow' as string]: '#15803d' }}
+              className="toy-btn rounded-full bg-leaf-dark text-white h-14 md:h-16 px-7 text-2xl font-bold cursor-pointer whitespace-nowrap"
+            >
+              ▶ Dalej!
+            </button>
+          )}
         </div>
       </div>
     </div>

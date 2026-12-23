@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { LONG_WORDS, WORDS, SYLLABLES, SYLLABLE_PARTS, similarSounds } from './words'
-import { ALPHABET } from './alphabet'
+import { ALPHABET, LETTERS_BY_DIFFICULTY } from './alphabet'
 
 describe('WORDS', () => {
   it('sylaby każdego słowa łączą się z powrotem w to słowo', () => {
@@ -56,6 +56,12 @@ describe('SYLLABLES / SYLLABLE_PARTS', () => {
   it('SYLLABLES to zbiór unikalnych sylab rzeczywiście użytych w WORDS', () => {
     const fromWords = new Set(WORDS.flatMap((w) => w.syllables))
     expect(new Set(SYLLABLES)).toEqual(fromWords)
+  })
+
+  it('pierwsze sylaby są z liter, które dziecko poznaje najpierw', () => {
+    const first = new Set(LETTERS_BY_DIFFICULTY.slice(0, 8).map((l) => l.char))
+    const later = new Set([...SYLLABLES.slice(0, 10).join('')].filter((l) => !first.has(l)))
+    expect(later.size).toBeLessThanOrEqual(2)
   })
 
   it('każda SYLLABLE_PARTS się składa (consonant+vowel) z powrotem w syllable', () => {

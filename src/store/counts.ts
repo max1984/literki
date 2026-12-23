@@ -85,6 +85,9 @@ const PATH: [Level, number][] = [
   ['pisanie', 64], ['zdania', 104], [5, Infinity],
 ]
 
+/** Czy przez ten poziom prowadzi „Graj”. */
+export const onPath = (level: Level) => PATH.some(([l]) => l === level)
+
 /**
  * Poziom, który otwiera „Graj”: pierwszy niezaliczony krok drogi, a jeśli dziecko
  * właśnie w to grało, to dla urozmaicenia inny, na który jest już gotowe. Pisać można

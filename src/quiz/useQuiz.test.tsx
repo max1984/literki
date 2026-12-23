@@ -185,7 +185,7 @@ describe('useQuiz', () => {
     expect(result.current.phase).toBe('summary')
     expect(result.current.results).toHaveLength(ROUND_LENGTH)
     expect(result.current.newAccessories).toEqual(['glasses'])
-    expect(spoken().at(-1)).toBe('Brawo! Koniec rundy. Sówka dostała okulary!')
+    expect(spoken().slice(-2)).toEqual(['Brawo! Koniec rundy. Sówka dostała okulary!', 'Naciśnij zielony przycisk, gramy dalej!'])
 
     act(() => result.current.restart())
     expect(result.current.phase).toBe('question')

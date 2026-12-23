@@ -128,7 +128,8 @@ describe('Głoski i sylaby', () => {
 })
 
 describe('Sylaby i wyrazy', () => {
-  beforeEach(() => useProgress.setState({ learnedWords: ['mama', 'tata'] }))
+  // Wszystko, co jest na liście przed „sową”, już opanowane.
+  beforeEach(() => useProgress.setState({ learnedWords: WORDS.map((w) => w.word).slice(0, WORDS.findIndex((w) => w.word === 'sowa')) }))
 
   it('pokazuje sylaby wyrazu i jedną obcą, czyta sylabę po tapnięciu, a na końcu cały wyraz', () => {
     render(<Level3Words onBack={back} />)

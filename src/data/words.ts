@@ -1,3 +1,5 @@
+import { LETTERS_BY_DIFFICULTY } from './alphabet'
+
 export interface WordEntry {
   word: string
   /** Sylaby, w kolejności — muszą się złączyć z powrotem w `word`. */
@@ -9,9 +11,10 @@ export interface WordEntry {
 // (CV-CV) — bez grup spółgłoskowych, żeby dziecko po poziomie 2 (głoska →
 // sylaba) mogło je od razu składać. Lista jest też źródłem sylab do
 // poziomu 2 (wyprowadzone z tych słów, nie odwrotnie).
+// Kolejność w pliku jest dowolna: WORDS układa się samo według liter, które dziecko już zna.
 // Słowa w liczbie mnogiej mają podwójny obrazek (🐱🐱 przy „koty”), żeby dziecko
 // nie widziało jednej rzeczy przy wyrazie oznaczającym kilka.
-export const WORDS: WordEntry[] = [
+const WORD_LIST: WordEntry[] = [
   { word: 'mama', syllables: ['ma', 'ma'], emoji: '👩' },
   { word: 'tata', syllables: ['ta', 'ta'], emoji: '👨' },
   { word: 'sowa', syllables: ['so', 'wa'], emoji: '🦉' },
@@ -56,6 +59,16 @@ export const WORDS: WordEntry[] = [
   { word: 'lawa', syllables: ['la', 'wa'], emoji: '🌋' },
   { word: 'raki', syllables: ['ra', 'ki'], emoji: '🦞🦞' },
 ]
+
+const TAUGHT = LETTERS_BY_DIFFICULTY.map((l) => l.char)
+/** Miejsce najpóźniej poznawanej litery wyrazu. */
+const lastTaught = (word: string) => Math.max(...[...word].map((l) => TAUGHT.indexOf(l)))
+
+/**
+ * Wyrazy CV-CV w kolejności, w jakiej poziom „Litery” uczy ich liter: najpierw te z
+ * a, o, m, e, t, i, l, k. Z niej wynika też kolejność sylab i pierwszych wyrazów do czytania.
+ */
+export const WORDS: WordEntry[] = [...WORD_LIST].sort((a, b) => lastTaught(a.word) - lastTaught(b.word))
 
 // Dłuższe wyrazy poziomu 3: trzy i cztery sylaby CV, dalej bez grup spółgłoskowych.
 // Przychodzą po WORDS. Ich sylaby nie trafiają na poziom 2.

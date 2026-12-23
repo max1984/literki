@@ -20,6 +20,8 @@ export const PRAISE_MIN = 1600
 export const AFTER_PRAISE = 500
 const SHAKE_MS = 500
 
+/** Po rundzie: który przycisk prowadzi dalej. */
+export const GO_ON: SpeechPart = { key: 'go-on', text: 'Naciśnij zielony przycisk, gramy dalej!' }
 /** Łącznik po pomyłce: „kot. Szukamy: koza”. */
 export const LOOKING_FOR: SpeechPart = { key: 'looking-for', text: 'Szukamy:' }
 /** Łącznik na poziomach z czytaniem: „kot. Tu jest napisane: koza”. */
@@ -203,7 +205,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
   })
   const speakPraise = useEffectEvent((onEnd: () => void) => say(config.praise(question.item, question.data), onEnd))
   const speakSummary = useEffectEvent(() => {
-    say({ key: 'round-done', text: ['Brawo! Koniec rundy.', ...newAccessories.map(giftText)].join(' ') })
+    say([{ key: 'round-done', text: ['Brawo! Koniec rundy.', ...newAccessories.map(giftText)].join(' ') }, GO_ON])
   })
   const goNext = useEffectEvent(next)
 
