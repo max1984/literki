@@ -1,16 +1,19 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent } from 'react'
 import { FIELD, fillGlyph, layoutGlyph, rasterize, type Glyph } from '../tracing/glyph'
+import { demoAt, nextStroke, strokesOf, strokeUpTo, type Point, type Stroke } from '../tracing/strokes'
 import { addStroke, createTrace, evaluate, missingPixels, type Trace, type TraceResult } from '../tracing/trace'
-
-type Point = [number, number]
 
 /** Dotknięcie, które przesunie się o tyle, pisze. Oparta dłoń stoi w miejscu. */
 const PEN_MOVE = FIELD * 0.03
 /** Po tylu ms bez pisania niedokończona litera pokazuje, czego brakuje. */
 export const UNFINISHED_HINT = 3000
+/** Pokaz pisania rusza, gdy dziecko zdąży zobaczyć literę. */
+const DEMO_DELAY = 700
+const GUIDE = '#16a34a'
 
 /**
- * Pole z bladą literą, po której dziecko pisze palcem. Po każdym oderwaniu palca
+ * Pole z bladą literą, po której dziecko pisze palcem. Najpierw pokazuje, jak się ją pisze (dotknięcie
+ * przerywa pokaz), potem zielona kropka ze strzałką wskazuje początek następnej kreski. Po każdym oderwaniu palca
  * ocenia całość i zgłasza `done` albo `scribble` (najwyżej raz; nowa próba to nowy `key`).
  */
 export function TracePad({
@@ -36,6 +39,10 @@ export function TracePad({
   const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const hinting = useRef(false)
   const reported = useRef(false)
+  const touched = useRef(false)
+  const guide = useRef<Stroke[]>([])
+  /** Ile sekund trwa pokaz pisania; `null`, gdy go nie ma. */
+  const demo = useRef<number | null>(null)
 
   const draw = () => {
     const canvas = canvasRef.current
@@ -53,11 +60,10 @@ export function TracePad({
       const { width } = trace.mask
       for (const p of missingPixels(trace)) ctx.fillRect(p % width, Math.floor(p / width), 1.1, 1.1)
     }
-    ctx.strokeStyle = finished ? '#16a34a' : '#0284c7'
-    ctx.lineWidth = (traceRef.current?.radius ?? 8) * 2
+    const radius = trace?.radius ?? 8
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (const [first, ...rest] of strokes.current) {
+    const line = ([first, ...rest]: Stroke) => {
       ctx.beginPath()
       ctx.moveTo(...first)
       // Samo dotknięcie też ma zostawić ślad (kropka nad „i”).
@@ -65,11 +71,49 @@ export function TracePad({
       for (const p of rest) ctx.lineTo(...p)
       ctx.stroke()
     }
+    const dot = ([x, y]: Point, r: number) => {
+      ctx.fillStyle = GUIDE
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, 2 * Math.PI)
+      ctx.fill()
+      ctx.strokeStyle = '#fff'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+    }
+
+    const shown = demo.current === null ? null : demoAt(guide.current, demo.current)
+    if (shown) {
+      ctx.strokeStyle = '#86efac'
+      ctx.lineWidth = radius
+      shown.drawn.forEach(line)
+      dot(shown.tip, radius)
+    }
+    ctx.strokeStyle = finished ? GUIDE : '#0284c7'
+    ctx.lineWidth = radius * 2
+    strokes.current.forEach(line)
+    // Gdzie zacząć następną kreskę i w którą stronę.
+    const next = trace && !shown && !finished && pen.current === null && nextStroke(trace, guide.current)
+    if (next) {
+      ctx.strokeStyle = GUIDE
+      ctx.lineWidth = radius * 0.4
+      const lead = strokeUpTo(next, radius * 2.6)
+      if (lead.length > 1) {
+        line(lead)
+        const [x, y] = lead.at(-1)!
+        const [fx, fy] = strokeUpTo(next, radius * 1.8).at(-1)!
+        const angle = Math.atan2(y - fy, x - fx)
+        const wing = (turn: number): Point => [x - Math.cos(angle + turn) * radius * 0.8, y - Math.sin(angle + turn) * radius * 0.8]
+        line([wing(0.6), [x, y], wing(-0.6)])
+      }
+      dot(next[0], radius * 0.7)
+    }
   }
   const redraw = useEffectEvent(draw)
 
   useEffect(() => {
     let cancelled = false
+    let frame = 0
+    let delay: ReturnType<typeof setTimeout> | undefined
     const prepare = () => {
       const ctx = canvasRef.current?.getContext('2d')
       if (cancelled || !ctx) return
@@ -77,7 +121,23 @@ export function TracePad({
       const glyph = layoutGlyph(ctx, char)
       glyphRef.current = glyph
       traceRef.current = createTrace(rasterize(glyph), glyph.fontSize * 0.075, glyph.fontSize * 0.07)
+      guide.current = strokesOf(glyph)
       redraw()
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) delay = setTimeout(startDemo, DEMO_DELAY)
+    }
+    const startDemo = () => {
+      if (touched.current) return
+      const start = performance.now()
+      const step = () => {
+        // Dotknięcie kończy pokaz (`down`).
+        if (demo.current === null) return
+        const seconds = Math.max(0, performance.now() - start) / 1000
+        demo.current = demoAt(guide.current, seconds) ? seconds : null
+        redraw()
+        frame = requestAnimationFrame(step)
+      }
+      demo.current = 0
+      step()
     }
     // Maska musi powstać z Andiki, a nie z fontu zastępczego, więc najpierw font.
     const fonts = document.fonts
@@ -87,6 +147,9 @@ export function TracePad({
     window.addEventListener('resize', onResize)
     return () => {
       cancelled = true
+      clearTimeout(delay)
+      cancelAnimationFrame(frame)
+      demo.current = null
       window.removeEventListener('resize', onResize)
     }
   }, [char])
@@ -113,6 +176,7 @@ export function TracePad({
       onResult(result)
       return
     }
+    draw()
     hintTimer.current = setTimeout(() => {
       hinting.current = true
       draw()
@@ -122,6 +186,11 @@ export function TracePad({
 
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
     if (finished || reported.current || !traceRef.current) return
+    touched.current = true
+    if (demo.current !== null) {
+      demo.current = null
+      draw()
+    }
     e.currentTarget.setPointerCapture?.(e.pointerId)
     touches.current.set(e.pointerId, { start: at(e), resting: pen.current !== null })
   }
@@ -155,7 +224,6 @@ export function TracePad({
       // Samo stuknięcie: kropka albo kreska nad literą.
       for (const other of touches.current.values()) other.resting = true
       begin(touch.start)
-      draw()
       judge()
     }
   }

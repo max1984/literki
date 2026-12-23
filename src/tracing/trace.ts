@@ -36,7 +36,7 @@ export const MAX_STRAY = 0.35
  * pola, więc sama MIN_COVERAGE przepuszczała „a” zamiast „ą”. Dlatego poza zasięgiem
  * palca (REACH × promień śladu) może zostać najwyżej tyle całej litery.
  */
-const REACH = 1.6
+export const REACH = 1.6
 export const MAX_MISSED = 0.04
 /** Mniejsze skupiska pikseli to brzegi po rasteryzacji, a nie części litery. */
 const MIN_PART = 12
