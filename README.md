@@ -30,8 +30,11 @@ Pushing to `main` runs tests, builds and deploys to GitHub Pages (`.github/workf
 
 ```
 src/
-  data/        # alfabet, słowa/sylaby PL, słówka angielskie, logika dystraktorów quizu (+ testy)
-  audio/       # useSpeech — hybryda: nagrania (jeśli są) + Web Speech API fallback (pl-PL/en-GB)
-  store/       # postęp dziecka (Zustand + localStorage, bezpieczny fallback)
-  components/  # ekrany (Start, LevelMenu, Level1-4) + maskotka
+  data/        # litery, sylaby, wyrazy, dwuznaki, zdania, słówka, lista poziomów (levels.ts) + testy
+  quiz/        # useQuiz: rundy, gwiazdki, powrót pomyłek, podpowiedzi, lektor
+  tracing/     # pisanie palcem: maska litery i ocena śladu
+  audio/       # useSpeech: nagrania (jeśli są) albo Web Speech API; poprawki wymowy
+  store/       # postęp dziecka (Zustand + localStorage)
+  components/  # ekrany i sówka
+  sw.js        # service worker (listę plików dopisuje vite.config.ts)
 ```

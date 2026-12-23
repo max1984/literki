@@ -213,11 +213,17 @@ const PICTURES = new Map(
   READING_WORDS.map(({ word, emoji }) => [word, new Set(Array.from(segmenter.segment(emoji), (s) => s.segment))])
 )
 
+/** Numery grup LOOKALIKES, w których jest wyraz: porównania idą przez całą listę przy każdym pytaniu. */
+const GROUPS = new Map(
+  READING_WORDS.map(({ word }) => [word, LOOKALIKES.flatMap((group, i) => (group.includes(word) ? [i] : []))])
+)
+
 /** Czy obrazki obu wyrazów mogą się pomylić w jednym pytaniu. */
 export function areLookalikes(a: ReadingWord, b: ReadingWord): boolean {
   const ofB = PICTURES.get(b.word)
   if ([...(PICTURES.get(a.word) ?? [])].some((p) => ofB?.has(p))) return true
-  return LOOKALIKES.some((group) => group.includes(a.word) && group.includes(b.word))
+  const groupsOfB = GROUPS.get(b.word)
+  return (GROUPS.get(a.word) ?? []).some((group) => groupsOfB?.includes(group))
 }
 
 /**
