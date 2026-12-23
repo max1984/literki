@@ -47,7 +47,7 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
       </div>
 
       <p className="rounded-full bg-white/85 px-5 py-1.5 text-lg sm:text-xl font-bold text-slate-700 max-w-md leading-snug">
-        Ucz się liter i czytania z sówką!
+        Ucz się liter, czytania i liczenia z sówką!
       </p>
       <button
         type="button"

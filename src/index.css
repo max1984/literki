@@ -221,3 +221,38 @@ button {
     transform: rotate(124deg);
   }
 }
+
+/* Obrazek do liczenia: stała wysokość, żeby kafelki pod nim nie skakały między pytaniami. */
+.math-picture {
+  --picture-height: 11rem;
+  --cell-max: 3.5rem;
+  --group-gap: 0.5rem;
+  container-type: inline-size;
+  width: 100%;
+  height: var(--picture-height);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+.math-picture > * {
+  grid-area: 1 / 1;
+}
+@media (min-width: 40rem) {
+  .math-picture {
+    --picture-height: 15rem;
+    --cell-max: 5rem;
+    --group-gap: 1rem;
+  }
+}
+@media (min-width: 40rem) and (max-height: 760px) {
+  .math-picture {
+    --picture-height: 13rem;
+    --cell-max: 4.5rem;
+  }
+}
+@media (min-width: 40rem) and (min-height: 56rem) and (orientation: portrait) {
+  .math-picture {
+    --picture-height: 18rem;
+    --cell-max: 6rem;
+  }
+}

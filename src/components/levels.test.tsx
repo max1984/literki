@@ -19,6 +19,7 @@ const { Level5Reading } = await import('./Level5Reading')
 const { SentencesLevel } = await import('./SentencesLevel')
 const { PolishAlphabet } = await import('./PolishAlphabet')
 const { Level7Digraphs } = await import('./Level7Digraphs')
+const { MathLevel } = await import('./MathLevel')
 const { DEMO_REST, SKIP_DELAY } = await import('./Demo')
 const { MISS_DELAY, PROMPT_DELAY } = await import('../quiz/useQuiz')
 
@@ -45,7 +46,7 @@ beforeEach(() => {
   say.mockClear()
   useProgress.setState({
     learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
-    learnedReadingWords: [], learnedDigraphWords: [], learnedAlphabet: [], learnedSentences: [],
+    learnedReadingWords: [], learnedDigraphWords: [], learnedAlphabet: [], learnedSentences: [], learnedMath: {},
     firstHits: EVERYTHING_ONCE,
   })
 })
@@ -340,5 +341,70 @@ describe('pomyłka mówi, co wyszło', () => {
       for (const letter of options.vowel) expect(part.consonant + letter).not.toMatch(/[cnsz]i/)
       expect([options.consonant.length, options.vowel.length], part.syllable).toEqual([3, 3])
     }
+  })
+})
+
+describe('Matematyka', () => {
+  const learnedMath = () => useProgress.getState().learnedMath
+  const picture = () => screen.queryByLabelText(/^Obrazek:/)
+  /** Trafione już inne działanie: bez pokazu, ale z obrazkiem. */
+  const noDemo = (op: string, key: string) => useProgress.setState({ firstHits: { [op]: [key] } })
+
+  it('pokazuje obrazek i działanie, a po pomyłce mówi, czy to za dużo, i nie zdradza wyniku', () => {
+    noDemo('dodawanie', '1+2')
+    render(<MathLevel op="dodawanie" onBack={back} />)
+    wait(PROMPT_DELAY)
+    expect(spoken()).toEqual(['Dodajemy! Ile to jest razem?', 'jeden dodać jeden'])
+    expect(picture()).toBeTruthy()
+    expect(tiles()).toHaveLength(4)
+    const wrong = tiles().filter((b) => b.textContent !== '2')
+    fireEvent.click(wrong[0])
+    wait(MISS_DELAY)
+    expect(spoken().slice(-2)).toEqual([expect.stringMatching(/ to za (dużo|mało)\.$/), 'jeden dodać jeden'])
+    fireEvent.click(wrong[1])
+    wait(MISS_DELAY)
+    expect(spoken().at(-1)).toBe('jeden dodać jeden to dwa')
+    expect(tile('2').dataset.state).toBe('hint')
+    fireEvent.click(tile('2'))
+    expect(learnedMath()).toEqual({})
+  })
+
+  it('za drugim razem obrazek jest schowany; odsłonięcie nie zabiera gwiazdki', () => {
+    noDemo('dodawanie', '1+1')
+    render(<MathLevel op="dodawanie" onBack={back} />)
+    expect(picture()).toBeNull()
+    fireEvent.click(screen.getByText(/Pokaż obrazek/))
+    expect(picture()).toBeTruthy()
+    fireEvent.click(tile('2'))
+    expect(learnedMath()).toEqual({ dodawanie: ['1+1'] })
+  })
+
+  it('schowany obrazek wraca sam po pomyłce', () => {
+    noDemo('mnozenie', '2·2')
+    render(<MathLevel op="mnozenie" onBack={back} />)
+    fireEvent.click(tiles().find((b) => b.textContent !== '4')!)
+    expect(picture()).toBeTruthy()
+  })
+
+  it('przy liczeniu obrazek jest zawsze, a po dwóch pomyłkach lektor liczy na głos', () => {
+    useProgress.setState({ learnedMath: { liczenie: ['1', '2'] }, firstHits: { liczenie: ['3'] } })
+    render(<MathLevel op="liczenie" onBack={back} />)
+    expect(picture()).toBeTruthy()
+    for (const b of tiles().filter((b) => b.textContent !== '3').slice(0, 2)) fireEvent.click(b)
+    wait(MISS_DELAY)
+    expect(spoken().slice(-2)).toEqual(['jeden, dwa, trzy', 'trzy'])
+  })
+
+  it('działanie poznaje się na pokazie: najpierw co się dzieje, potem całe działanie', () => {
+    useProgress.setState({ firstHits: {} })
+    render(<MathLevel op="dzielenie" onBack={back} />)
+    wait(PROMPT_DELAY)
+    expect(spoken()).toEqual(['Mamy cztery. Dzielimy po równo na dwa.'])
+    act(() => finishSpeech())
+    wait(PROMPT_DELAY)
+    expect(spoken().at(-1)).toBe('cztery podzielić przez dwa to dwa')
+    act(() => finishSpeech())
+    wait(DEMO_REST)
+    expect(tiles()).toHaveLength(4)
   })
 })

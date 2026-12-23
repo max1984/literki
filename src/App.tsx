@@ -13,6 +13,7 @@ import { Level4English } from './components/Level4English'
 import { Level5Reading } from './components/Level5Reading'
 import { Level6EnglishABC } from './components/Level6EnglishABC'
 import { Level7Digraphs } from './components/Level7Digraphs'
+import { MathLevel } from './components/MathLevel'
 import { PolishAlphabet } from './components/PolishAlphabet'
 import { SentencesLevel } from './components/SentencesLevel'
 import { TraceLevel } from './components/TraceLevel'
@@ -84,6 +85,11 @@ function App() {
             {screen === 'level5' && <Level5Reading onBack={() => setScreen('menu')} />}
             {screen === 'level6' && <Level6EnglishABC onBack={() => setScreen('menu')} />}
             {screen === 'level7' && <Level7Digraphs onBack={() => setScreen('menu')} />}
+            {screen === 'levelliczenie' && <MathLevel op="liczenie" onBack={() => setScreen('menu')} />}
+            {screen === 'leveldodawanie' && <MathLevel op="dodawanie" onBack={() => setScreen('menu')} />}
+            {screen === 'levelodejmowanie' && <MathLevel op="odejmowanie" onBack={() => setScreen('menu')} />}
+            {screen === 'levelmnozenie' && <MathLevel op="mnozenie" onBack={() => setScreen('menu')} />}
+            {screen === 'leveldzielenie' && <MathLevel op="dzielenie" onBack={() => setScreen('menu')} />}
             {screen === 'levelit' && <ForeignVocabulary code="it" onBack={() => setScreen('menu')} />}
             {screen === 'levelja' && <ForeignVocabulary code="ja" onBack={() => setScreen('menu')} />}
             {screen === 'levelko' && <ForeignVocabulary code="ko" onBack={() => setScreen('menu')} />}

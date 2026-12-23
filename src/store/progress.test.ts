@@ -70,6 +70,12 @@ describe('useEarnedAccessories', () => {
     expect(milestones()).toEqual(['cape', 'balloon', 'boots', 'medal', 'teddy', 'rainbow'])
   })
 
+  it('counts sums towards the shared gifts', () => {
+    useProgress.setState({ learnedMath: { dodawanie: range(60, 'd'), mnozenie: range(40, 'm') } })
+    expect(earnedAccessories(useProgress.getState())).toEqual(['cape'])
+    useProgress.setState({ learnedMath: {} })
+  })
+
   it('does not count letters that were only looked at', () => {
     useProgress.setState({ learnedAlphabet: range(60, 'a'), learnedForeignLetters: { ja: range(60, 'j') } })
     expect(earnedAccessories(useProgress.getState())).toEqual([])

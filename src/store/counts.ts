@@ -3,6 +3,7 @@ import { DIGRAPH_WORDS } from '../data/digraphs'
 import { ENGLISH_ALPHABET, ENGLISH_WORDS } from '../data/english'
 import { FOREIGN_LANGUAGES, vocabFor } from '../data/languages'
 import type { Level } from '../data/levels'
+import { MATH_FACTS, type MathOp } from '../data/math'
 import { READING_WORDS } from '../data/reading'
 import { HANGUL, HIRAGANA } from '../data/scripts'
 import { SENTENCES } from '../data/sentences'
@@ -13,6 +14,8 @@ export type LevelCounts = Record<Level, { learned: number; total: number }>
 
 const foreignWords = (code: string) =>
   vocabFor(FOREIGN_LANGUAGES.find((l) => l.code === code)!).map((w) => w.word)
+
+const mathKeys = (op: MathOp) => new Set(MATH_FACTS[op].map((f) => f.key))
 
 /** Wszystko, czego można się nauczyć na każdym poziomie. */
 const KEYS: Record<Level, Set<string>> = {
@@ -29,6 +32,11 @@ const KEYS: Record<Level, Set<string>> = {
   abc: new Set(ALPHABET.map((l) => l.char)),
   zdania: new Set(SENTENCES.map((s) => s.text)),
   pisanie: new Set(ALPHABET.flatMap((l) => [l.char, l.upper])),
+  liczenie: mathKeys('liczenie'),
+  dodawanie: mathKeys('dodawanie'),
+  odejmowanie: mathKeys('odejmowanie'),
+  mnozenie: mathKeys('mnozenie'),
+  dzielenie: mathKeys('dzielenie'),
   'ja-abc': new Set(HIRAGANA.map((l) => l.char)),
   'ko-abc': new Set(HANGUL.map((l) => l.char)),
 }
@@ -52,6 +60,11 @@ export function levelCounts(s: ProgressState): LevelCounts {
     abc: s.learnedAlphabet,
     zdania: s.learnedSentences,
     pisanie: s.tracedLetters,
+    liczenie: s.learnedMath.liczenie,
+    dodawanie: s.learnedMath.dodawanie,
+    odejmowanie: s.learnedMath.odejmowanie,
+    mnozenie: s.learnedMath.mnozenie,
+    dzielenie: s.learnedMath.dzielenie,
     'ja-abc': s.learnedForeignLetters.ja,
     'ko-abc': s.learnedForeignLetters.ko,
   }
@@ -70,6 +83,7 @@ export function starCount(s: ProgressState): number {
     s.learnedEnglishLetters, s.learnedDigraphWords, s.learnedAlphabet, s.learnedSentences, s.tracedLetters,
     ...Object.values(s.learnedForeignWords),
     ...Object.values(s.learnedForeignLetters),
+    ...Object.values(s.learnedMath),
     ...Object.values(s.firstHits),
   ]
   return lists.reduce((sum, list) => sum + list.length, 0)

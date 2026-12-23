@@ -22,6 +22,8 @@ export interface ProgressState {
   learnedAlphabet: string[]
   /** „Zdania”: zdania przeczytane za pierwszym razem. */
   learnedSentences: string[]
+  /** Matematyka: działania z każdego poziomu osobno (klucz: „dodawanie”…, wartości: „2+3”). */
+  learnedMath: Record<string, string[]>
   /** „Pisanie”: litery napisane palcem, małe i wielkie osobno. */
   tracedLetters: string[]
   /**
@@ -40,6 +42,7 @@ export interface ProgressState {
   markForeignLetter: (lang: string, char: string) => void
   markAlphabet: (char: string) => void
   markSentence: (text: string) => void
+  markMath: (op: string, key: string) => void
   markTraced: (letter: string) => void
   markFirstHit: (quiz: string, key: string) => void
 }
@@ -81,6 +84,7 @@ export const useProgress = create<ProgressState>()(
       learnedForeignLetters: {},
       learnedAlphabet: [],
       learnedSentences: [],
+      learnedMath: {},
       tracedLetters: [],
       firstHits: {},
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
@@ -97,6 +101,8 @@ export const useProgress = create<ProgressState>()(
         })),
       markAlphabet: (char) => set((s) => ({ learnedAlphabet: addUnique(s.learnedAlphabet, char) })),
       markSentence: (text) => set((s) => ({ learnedSentences: addUnique(s.learnedSentences, text) })),
+      markMath: (op, key) =>
+        set((s) => ({ learnedMath: { ...s.learnedMath, [op]: addUnique(s.learnedMath[op] ?? [], key) } })),
       markTraced: (letter) => set((s) => ({ tracedLetters: addUnique(s.tracedLetters, letter) })),
       markFirstHit: (quiz, key) =>
         set((s) => ({ firstHits: { ...s.firstHits, [quiz]: addUnique(s.firstHits[quiz] ?? [], key) } })),
@@ -122,6 +128,7 @@ type AccessoryProgress = Pick<
   | 'learnedDigraphWords'
   | 'learnedForeignWords'
   | 'learnedSentences'
+  | 'learnedMath'
   | 'tracedLetters'
 >
 
@@ -135,6 +142,7 @@ function learnedCount(s: AccessoryProgress): number {
   return [
     s.learnedLetters, s.learnedSyllables, s.learnedWords, s.learnedEnglishWords, s.learnedReadingWords,
     s.learnedDigraphWords, s.learnedSentences, s.tracedLetters, ...Object.values(s.learnedForeignWords),
+    ...Object.values(s.learnedMath),
   ].reduce((sum, list) => sum + list.length, 0)
 }
 

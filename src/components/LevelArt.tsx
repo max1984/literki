@@ -72,6 +72,21 @@ const Wagon = ({ x, color, children }: { x: number; color: string; children: str
   </g>
 )
 
+const Apple = ({ x, y, size = 1, faded = false }: { x: number; y: number; size?: number; faded?: boolean }) => (
+  <g transform={`translate(${x} ${y}) scale(${size})`} opacity={faded ? 0.5 : 1}>
+    <path d="M0 -8C-6 -14 -17 -10 -17 2C-17 13 -8 19 0 15C8 19 17 13 17 2C17 -10 6 -14 0 -8Z" fill={RED} stroke="#fff8ea" strokeWidth="2.5" />
+    <path d="M0 -8Q0 -14 3 -18" fill="none" stroke="#78350f" strokeWidth="3" strokeLinecap="round" />
+    <path d="M3 -13Q9 -20 14 -16Q10 -10 3 -13Z" fill="#4ade80" />
+  </g>
+)
+
+const Plate = ({ x, children }: { x: number; children: ReactNode }) => (
+  <g>
+    <circle cx={x} cy="50" r="34" fill="#fff8ea" stroke="#fbcfe8" strokeWidth="4" />
+    {children}
+  </g>
+)
+
 const WORDS = <Headphones />
 
 // Rysunek mówi dziecku, które jeszcze nie czyta, co się robi na poziomie.
@@ -170,6 +185,55 @@ const ART: Record<Level, ReactNode> = {
       <path d="M116 38Q115 28 121 20" fill="none" stroke="#78350f" strokeWidth="4" strokeLinecap="round" />
       <path d="M121 28Q130 16 140 22Q134 32 121 28Z" fill="#4ade80" stroke={GREEN} strokeWidth="1.5" />
       <path d="M101 50Q102 44 107 43" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
+    </>
+  ),
+  liczenie: (
+    <>
+      <Block x={36} y={62} turn={-4} color={RED}>1</Block>
+      <Block x={80} y={46} turn={2} color={GREEN}>2</Block>
+      <Block x={124} y={30} turn={-2} color={PURPLE}>3</Block>
+      <path d="M16 90H146" stroke="#fff8ea" strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
+  dodawanie: (
+    <>
+      <Apple x={30} y={52} size={1.25} />
+      <path d="M66 52H90M78 40V64" stroke="#fff8ea" strokeWidth="8" strokeLinecap="round" />
+      <Apple x={122} y={30} size={1.05} />
+      <Apple x={122} y={72} size={1.05} />
+    </>
+  ),
+  odejmowanie: (
+    <>
+      <Apple x={28} y={52} size={1.2} />
+      <Apple x={74} y={52} size={1.2} />
+      <Apple x={126} y={52} size={1.2} faded />
+      <path d="M106 30L146 74M146 30L106 74" stroke="#fff8ea" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  mnozenie: (
+    <>
+      {[30, 80, 130].map((x) => (
+        <g key={x}>
+          <rect x={x - 21} y="8" width="42" height="84" rx="12" fill="#ffffff33" stroke="#fff8ea" strokeWidth="3" />
+          <Apple x={x} y={31} size={0.9} />
+          <Apple x={x} y={70} size={0.9} />
+        </g>
+      ))}
+    </>
+  ),
+  dzielenie: (
+    <>
+      <Plate x={42}>
+        <Apple x={42} y={34} size={0.72} />
+        <Apple x={27} y={59} size={0.72} />
+        <Apple x={57} y={59} size={0.72} />
+      </Plate>
+      <Plate x={118}>
+        <Apple x={118} y={34} size={0.72} />
+        <Apple x={103} y={59} size={0.72} />
+        <Apple x={133} y={59} size={0.72} />
+      </Plate>
     </>
   ),
   4: WORDS,

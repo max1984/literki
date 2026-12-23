@@ -1,7 +1,8 @@
 import { FOREIGN_LANGUAGES } from './languages'
+import type { MathOp } from './math'
 
 /** Identyfikator ekranu ćwiczenia (liczby: poziomy polskie i angielskie, kody: kolejne języki). */
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie'
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie' | MathOp
 
 export interface LevelCard {
   id: Level
@@ -17,8 +18,8 @@ export interface Section {
   levels: LevelCard[]
 }
 
-// Poziomy pogrupowane według języka, w kolejności nauki. Numer poziomu liczy się
-// w obrębie języka; `id` to tylko stały identyfikator ekranu i zapisanego postępu.
+// Poziomy pogrupowane według języka (i matematyka), w kolejności nauki. Numer poziomu liczy się
+// w obrębie działu; `id` to tylko stały identyfikator ekranu i zapisanego postępu.
 export const SECTIONS: Section[] = [
   {
     name: 'Polski',
@@ -32,6 +33,17 @@ export const SECTIONS: Section[] = [
       { id: 5, label: 'Czytam sam!', subtitle: 'Przeczytaj wyraz i wybierz obrazek', color: '#7e22ce', shadow: '#581c87' },
       { id: 7, label: 'Dwuznaki', subtitle: 'ch, sz, cz, rz, dz', color: '#be185d', shadow: '#831843' },
       { id: 'zdania', label: 'Zdania', subtitle: 'Przeczytaj zdanie i wybierz obrazek', color: '#4338ca', shadow: '#312e81' },
+    ],
+  },
+  {
+    name: 'Matematyka',
+    flag: '🔢',
+    levels: [
+      { id: 'liczenie', label: 'Liczenie', subtitle: 'Policz i wybierz liczbę, do 20', color: '#0369a1', shadow: '#0c4a6e' },
+      { id: 'dodawanie', label: 'Dodawanie', subtitle: '2 + 3: dokładamy, do 20', color: '#15803d', shadow: '#14532d' },
+      { id: 'odejmowanie', label: 'Odejmowanie', subtitle: '5 − 2: zabieramy, do 20', color: '#c2410c', shadow: '#7c2d12' },
+      { id: 'mnozenie', label: 'Mnożenie', subtitle: '3 · 2: trzy razy po dwa, do 30', color: '#7e22ce', shadow: '#581c87' },
+      { id: 'dzielenie', label: 'Dzielenie', subtitle: '6 : 2: dzielimy po równo, do 30', color: '#be185d', shadow: '#831843' },
     ],
   },
   {
