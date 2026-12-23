@@ -108,7 +108,7 @@ export function QuizScreen({
   return (
     <div className="flex-1 flex flex-col px-4 py-4 sm:py-6 short:py-2">
       <LevelHeader title={title} badgeColor={color} mood={quiz.mood} onBack={onBack} onMascot={quiz.repeat} />
-      <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-4 py-5 sm:px-8 sm:py-6 short:py-3 flex flex-col items-center gap-4 sm:gap-6 short:gap-3.5">
+      <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-4 py-5 sm:px-8 sm:py-6 short:py-3 flex flex-col items-center gap-4 sm:gap-6 short:gap-3.5 tall:gap-7">
         {quiz.phase === 'summary' ? (
           <RoundSummary level={level} quiz={quiz} onBack={onBack} />
         ) : (

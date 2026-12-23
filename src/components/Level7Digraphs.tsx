@@ -77,14 +77,14 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
     <QuizScreen level={7} quiz={quiz} onBack={onBack}>
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-5">
-          <div className="text-7xl md:text-8xl" aria-hidden="true"><EmojiPicture emoji={item.emoji} /></div>
+          <div className="text-7xl md:text-8xl tall:text-[8.5rem] tall:leading-none" aria-hidden="true"><EmojiPicture emoji={item.emoji} /></div>
           <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
         </div>
         <p
           // One line always: a break at the gap split „b▢ / oskwinia” on a 320 px iPhone. Long
           // words shrink with the viewport instead, capped at the old 3.75rem.
-          className="font-bold tracking-wide text-slate-800 whitespace-nowrap"
-          style={{ fontSize: `min(3.75rem, ${Math.round(1150 / (item.word.length + 1)) / 10}vw)` }}
+          className="font-bold tracking-wide text-slate-800 whitespace-nowrap [--word:3.75rem] tall:[--word:5.5rem]"
+          style={{ fontSize: `min(var(--word), ${Math.round(1150 / (item.word.length + 1)) / 10}vw)` }}
           role="group"
           aria-label={solved ? item.word : [before, 'luka', after].filter(Boolean).join(' ')}
         >
@@ -96,7 +96,7 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
           )}
           {after}
         </p>
-        <p className="text-xl sm:text-2xl font-bold text-center text-slate-600">Których liter brakuje?</p>
+        <p className="text-xl sm:text-2xl tall:text-3xl font-bold text-center text-slate-600">Których liter brakuje?</p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-3 md:gap-4 w-full">
@@ -107,7 +107,7 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
             color={color}
             shadow={shadow}
             onClick={() => (d === item.digraph ? quiz.solve() : quiz.miss(d))}
-            className="text-4xl md:text-5xl py-4 md:py-6 min-w-[5.5rem] md:min-w-[7rem]"
+            className="text-4xl md:text-5xl tall:text-7xl py-4 md:py-6 tall:py-7 min-w-[5.5rem] md:min-w-[7rem] tall:min-w-[12.5rem]"
           >
             {d}
           </AnswerTile>

@@ -39,7 +39,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
 
   return (
     <QuizScreen level={5} quiz={quiz} onBack={onBack}>
-      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Przeczytaj i wybierz obrazek</p>
+      <p className="text-2xl sm:text-3xl tall:text-4xl font-bold text-center text-slate-800">Przeczytaj i wybierz obrazek</p>
 
       <div
         className="reading-word max-w-full rounded-3xl bg-white border-4 border-purple-300 px-5 sm:px-8 py-4 font-bold tracking-wider text-slate-800 whitespace-nowrap"
@@ -50,7 +50,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
         {item.word}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-5 w-full">
+      <div className="grid grid-cols-2 sm:grid-cols-4 tall:grid-cols-2 gap-4 md:gap-5 w-full">
         {options.map((entry) => (
           <AnswerTile
             key={`${quiz.id}-${entry.word}`}
@@ -59,7 +59,7 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
             shadow={shadow}
             label={`Obrazek ${entry.emoji}`}
             onClick={() => (entry.word === item.word ? quiz.solve() : quiz.miss(entry.word))}
-            className="text-6xl md:text-7xl py-5 sm:py-7 md:py-9"
+            className="text-6xl md:text-7xl tall:text-8xl py-5 sm:py-7 md:py-9 tall:py-8"
           >
             <EmojiPicture emoji={entry.emoji} />
           </AnswerTile>

@@ -50,12 +50,12 @@ export function VocabularyLevel({ level, words, voice, audioPrefix, learned, mar
 
   return (
     <QuizScreen level={level} quiz={quiz} onBack={onBack}>
-      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Posłuchaj i wybierz obrazek</p>
+      <p className="text-2xl sm:text-3xl tall:text-4xl font-bold text-center text-slate-800">Posłuchaj i wybierz obrazek</p>
 
       <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
       {quiz.lacksVoice(voice) && <MissingVoiceNote />}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-5 w-full">
+      <div className="grid grid-cols-2 sm:grid-cols-4 tall:grid-cols-2 gap-4 md:gap-5 w-full">
         {options.map((entry) => (
           <AnswerTile
             key={`${quiz.id}-${entry.word}`}
@@ -64,7 +64,7 @@ export function VocabularyLevel({ level, words, voice, audioPrefix, learned, mar
             shadow="#0369a1"
             label={`Obrazek ${entry.emoji}`}
             onClick={() => (entry.word === item.word ? quiz.solve() : quiz.miss(entry.word))}
-            className="text-6xl md:text-7xl py-5 sm:py-7 md:py-9"
+            className="text-6xl md:text-7xl tall:text-9xl py-5 sm:py-7 md:py-9 tall:py-10"
           >
             <EmojiPicture emoji={entry.emoji} />
           </AnswerTile>

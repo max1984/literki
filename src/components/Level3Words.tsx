@@ -65,12 +65,12 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
   return (
     <QuizScreen level={3} quiz={quiz} onBack={onBack}>
       <div className="flex items-center gap-4">
-        <div className="min-w-24 h-24 md:min-w-36 md:h-36 short:h-28 px-3 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-6xl md:text-8xl shadow-inner">
+        <div className="min-w-24 h-24 md:min-w-36 md:h-36 short:h-28 tall:min-w-40 tall:h-40 px-3 rounded-3xl bg-leaf/20 border-2 border-leaf-dark/35 flex items-center justify-center text-6xl md:text-8xl tall:text-9xl shadow-inner">
           <EmojiPicture emoji={item.emoji} />
         </div>
         <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
       </div>
-      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Ułóż wyraz z sylab</p>
+      <p className="text-2xl sm:text-3xl tall:text-4xl font-bold text-center text-slate-800">Ułóż wyraz z sylab</p>
 
       {/* Miejsca na układane sylaby */}
       <div className="flex items-center justify-center gap-2 sm:gap-3">
@@ -79,7 +79,7 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
           return (
             <div
               key={slot}
-              className={`min-w-16 sm:min-w-24 md:min-w-28 px-2 sm:px-4 py-2 md:py-3 rounded-2xl border-3 text-center text-3xl sm:text-4xl md:text-5xl font-bold ${
+              className={`min-w-16 sm:min-w-24 md:min-w-28 tall:min-w-32 px-2 sm:px-4 py-2 md:py-3 rounded-2xl border-3 text-center text-3xl sm:text-4xl md:text-5xl tall:text-6xl font-bold ${
                 filled
                   ? 'bg-leaf/15 border-leaf-dark text-green-800'
                   : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
@@ -99,7 +99,7 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
             color="var(--color-sky-dark)"
             shadow="#0369a1"
             onClick={() => tapTile(i)}
-            className="text-4xl sm:text-5xl md:text-6xl short:text-5xl py-4 px-5 sm:py-5 sm:px-8 md:py-7 short:py-5 short:px-6"
+            className="text-4xl sm:text-5xl md:text-6xl short:text-5xl tall:text-7xl py-4 px-5 sm:py-5 sm:px-8 md:py-7 short:py-5 short:px-6 tall:py-6 tall:px-9"
           >
             {syllable}
           </AnswerTile>

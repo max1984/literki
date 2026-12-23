@@ -95,11 +95,11 @@ export function AlphabetIntro({
             transition={{ duration: 0.2 }}
             className="flex flex-col items-center gap-3"
           >
-            <div className="text-8xl sm:text-9xl md:text-[10rem] font-bold leading-none" style={{ color }} aria-hidden="true">
+            <div className="text-8xl sm:text-9xl md:text-[10rem] tall:text-[14rem] font-bold leading-none" style={{ color }} aria-hidden="true">
               {entry.glyph}
             </div>
-            <div className="text-7xl md:text-8xl" aria-hidden="true">{entry.emoji}</div>
-            <p className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">{entry.phrase}</p>
+            <div className="text-7xl md:text-8xl tall:text-[9rem] tall:leading-none" aria-hidden="true">{entry.emoji}</div>
+            <p className="text-3xl sm:text-4xl tall:text-5xl font-bold text-slate-800 text-center">{entry.phrase}</p>
             {entry.hint && <p className="text-base sm:text-lg text-slate-500 text-center">{entry.hint}</p>}
           </motion.div>
         </AnimatePresence>
@@ -147,7 +147,7 @@ export function AlphabetIntro({
                 onClick={() => show(i)}
                 aria-pressed={active}
                 aria-label={`Litera ${e.tile}`}
-                className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl text-lg md:text-xl font-bold cursor-pointer border-2 transition-colors"
+                className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 tall:w-13 tall:h-13 rounded-xl text-lg md:text-xl tall:text-2xl font-bold cursor-pointer border-2 transition-colors"
                 style={{
                   backgroundColor: active ? color : seen ? softBg : 'white',
                   color: active ? 'white' : color,

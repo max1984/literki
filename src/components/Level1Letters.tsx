@@ -70,9 +70,9 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
         <Demo key={quiz.demoKey} first={phrase(item, data)} say={quiz.say} onDone={quiz.finishDemo}>
           {() => (
             <>
-              <span className="text-8xl md:text-[10rem] font-bold leading-none" style={{ color }}>{item.upper}{item.char}</span>
-              <span className="text-7xl md:text-9xl" aria-hidden="true"><EmojiPicture emoji={data.example.emoji} /></span>
-              <span className="text-3xl md:text-4xl font-bold text-slate-800">{letterPhrase(data.example, item.char)}</span>
+              <span className="text-8xl md:text-[10rem] tall:text-[14rem] font-bold leading-none" style={{ color }}>{item.upper}{item.char}</span>
+              <span className="text-7xl md:text-9xl tall:text-[11rem] tall:leading-none" aria-hidden="true"><EmojiPicture emoji={data.example.emoji} /></span>
+              <span className="text-3xl md:text-4xl tall:text-5xl font-bold text-slate-800">{letterPhrase(data.example, item.char)}</span>
             </>
           )}
         </Demo>
@@ -83,14 +83,14 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
   return (
     <QuizScreen level={1} quiz={quiz} onBack={onBack}>
       <div className="flex items-center gap-4">
-        <div className="min-w-24 h-24 md:min-w-36 md:h-36 px-3 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center text-6xl md:text-8xl shadow-inner">
+        <div className="min-w-24 h-24 md:min-w-36 md:h-36 tall:min-w-44 tall:h-44 px-3 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center text-6xl md:text-8xl tall:text-9xl shadow-inner">
           <EmojiPicture emoji={data.example.emoji} />
         </div>
         <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
       </div>
-      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Która to litera?</p>
+      <p className="text-2xl sm:text-3xl tall:text-4xl font-bold text-center text-slate-800">Która to litera?</p>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-5 w-full">
+      <div className="grid grid-cols-2 sm:grid-cols-4 tall:grid-cols-2 gap-4 md:gap-5 w-full">
         {data.options.map((char) => (
           <AnswerTile
             key={`${quiz.id}-${char}`}
@@ -98,7 +98,7 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
             color={color}
             shadow={shadow}
             onClick={() => (char === item.char ? quiz.solve() : quiz.miss(char))}
-            className="text-6xl md:text-7xl py-5 sm:py-7 md:py-9"
+            className="text-6xl md:text-7xl tall:text-8xl py-5 sm:py-7 md:py-9 tall:py-8"
           >
             {char}
           </AnswerTile>

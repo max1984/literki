@@ -59,7 +59,7 @@ export function Demo({
       type="button"
       onClick={() => setSkipped(true)}
       aria-label="Pokaz. Tapnij, żeby przejść do pytania"
-      className="w-full min-h-[22rem] short:min-h-[18rem] flex flex-col items-center justify-center gap-6 cursor-pointer"
+      className="w-full min-h-[22rem] short:min-h-[18rem] tall:min-h-[42rem] tall:gap-10 flex flex-col items-center justify-center gap-6 cursor-pointer"
     >
       {children(joined)}
     </button>

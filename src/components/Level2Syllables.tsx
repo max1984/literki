@@ -135,7 +135,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
                   initial={{ x: i === 0 ? -40 : 40 }}
                   animate={{ x: joined ? 0 : i === 0 ? -40 : 40 }}
                   transition={{ duration: 0.45, ease: 'easeIn' }}
-                  className={`w-28 h-36 md:w-40 md:h-48 flex items-center text-8xl md:text-9xl font-bold text-white ${
+                  className={`w-28 h-36 md:w-40 md:h-48 tall:w-56 tall:h-64 flex items-center text-8xl md:text-9xl tall:text-[12rem] font-bold text-white ${
                     !joined ? 'justify-center rounded-3xl' : i === 0 ? 'justify-end pr-0.5 rounded-l-3xl' : 'justify-start pl-0.5 rounded-r-3xl'
                   }`}
                   style={{ backgroundColor: joined ? 'var(--color-leaf-dark)' : tones[slot][0] }}
@@ -152,7 +152,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
 
   return (
     <QuizScreen level={2} quiz={quiz} onBack={onBack}>
-      <p className="text-2xl sm:text-3xl font-bold text-center text-slate-800">Ułóż sylabę, którą słyszysz</p>
+      <p className="text-2xl sm:text-3xl tall:text-4xl font-bold text-center text-slate-800">Ułóż sylabę, którą słyszysz</p>
 
       <div className="flex items-center justify-center gap-4">
       <ListenButton color={levelInfo(2).color} shadow={levelInfo(2).shadow} onClick={quiz.repeat} />
@@ -160,7 +160,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
         {(['consonant', 'vowel'] as const).map((slot) => (
           <div
             key={slot}
-            className={`w-16 h-20 md:w-24 md:h-28 rounded-3xl border-3 flex items-center justify-center text-5xl md:text-7xl font-bold ${
+            className={`w-16 h-20 md:w-24 md:h-28 tall:w-32 tall:h-36 rounded-3xl border-3 flex items-center justify-center text-5xl md:text-7xl tall:text-8xl font-bold ${
               slots.includes(slot)
                 ? 'bg-leaf/15 border-leaf-dark text-green-800'
                 : 'bg-slate-50 border-dashed border-slate-300 text-slate-300'
@@ -173,7 +173,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
       </div>
 
       {(['consonant', 'vowel'] as const).map((slot) => (
-        <div key={slot} className="grid grid-cols-3 gap-4 md:gap-5 w-full max-w-lg">
+        <div key={slot} className="grid grid-cols-3 gap-4 md:gap-5 w-full max-w-lg tall:max-w-none">
           {data[slot].map((letter) => {
             const done = slots.includes(slot)
             const state = tileState({ ...quiz, hint: quiz.hint && slot === missing }, `${slot}-${letter}`, `${slot}-${item[slot]}`)
@@ -184,7 +184,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
                 color={tones[slot][0]}
                 shadow={tones[slot][1]}
                 onClick={() => choose(slot, letter)}
-                className="text-5xl md:text-6xl py-3 md:py-5 short:py-3.5"
+                className="text-5xl md:text-6xl tall:text-8xl py-3 md:py-5 short:py-3.5 tall:py-7"
               >
                 {letter}
               </AnswerTile>

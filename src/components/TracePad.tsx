@@ -237,7 +237,7 @@ export function TracePad({
       onPointerCancel={up}
       role="img"
       aria-label={`Pole do pisania litery ${char}`}
-      className="w-[min(100%,54dvh)] aspect-square rounded-3xl bg-white border-4 border-orange-300 touch-none select-none"
+      className="w-[min(100%,54dvh)] tall:w-[min(100%,62dvh)] aspect-square rounded-3xl bg-white border-4 border-orange-300 touch-none select-none"
     />
   )
 }
