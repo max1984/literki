@@ -50,7 +50,8 @@ export function AnswerTile({
     <motion.button
       type="button"
       onClick={onClick}
-      disabled={state === 'tried'}
+      // Także podczas trzęsienia: szybkie podwójne tapnięcie to jedna pomyłka, nie dwie.
+      disabled={state === 'tried' || state === 'wrong'}
       aria-label={label}
       data-state={state}
       whileTap={{ scale: 0.94 }}

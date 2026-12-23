@@ -32,9 +32,11 @@ interface Question<T, Q> {
 interface State<T, Q> {
   question: Question<T, Q>
   phase: Phase
-  /** Pomyłki od ostatniego dobrego ruchu (podpowiedź) i czy w tym pytaniu była jakakolwiek. */
+  /** Złe odpowiedzi w tym pytaniu; bez żadnej (`clean`) jest gwiazdka. */
   misses: string[]
   clean: boolean
+  /** Pomyłki od ostatniego dobrego ruchu: od nich zależy podpowiedź. */
+  strikes: number
   shaking: string | null
   /** Wyniki rundy: true = za pierwszym razem. */
   results: boolean[]
@@ -81,6 +83,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
       phase: 'question',
       misses: [],
       clean: true,
+      strikes: 0,
       shaking: null,
       results: [],
       retry: [],
@@ -88,7 +91,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
       accessoriesBefore: earnedAccessories(useProgress.getState()),
     }
   })
-  const { question, phase, misses, clean, shaking, results } = state
+  const { question, phase, misses, strikes, clean, shaking, results } = state
 
   const next = () => {
     if (phase === 'solved' && results.length >= ROUND_LENGTH) {
@@ -106,6 +109,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
       phase: 'question',
       misses: [],
       clean: true,
+      strikes: 0,
       shaking: null,
       retry: state.retry.filter((r) => r !== due),
       recent: [...state.recent, keyOf(item)].slice(-RECENT),
@@ -130,11 +134,11 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
 
   const miss = (answer: string) => {
     if (phase !== 'question') return
-    setState({ ...state, clean: false, shaking: answer, misses: [...misses, answer] })
+    setState({ ...state, clean: false, shaking: answer, misses: [...misses, answer], strikes: strikes + 1 })
   }
 
   /** Dobry ruch w pytaniu z kilku części: podpowiedź liczy się od nowa. */
-  const progress = () => setState((s) => (s.misses.length > 0 ? { ...s, misses: [] } : s))
+  const progress = () => setState((s) => ({ ...s, strikes: 0 }))
 
   /** „Posłuchaj” i tapnięcie w sówkę. Bez czytanego pytania („Czytam sam!”) powtarza polecenie. */
   const repeat = () => {
@@ -154,7 +158,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
   })
   const speakMiss = useEffectEvent(() => {
     const parts = config.afterMiss
-      ? config.afterMiss(question.item, question.data, misses.length)
+      ? config.afterMiss(question.item, question.data, strikes)
       : config.prompt(question.item, question.data)
     if (parts.length > 0) say(parts)
   })
@@ -208,7 +212,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
     results,
     shaking,
     misses,
-    hint: phase === 'question' && misses.length >= MISSES_TO_HINT,
+    hint: phase === 'question' && strikes >= MISSES_TO_HINT,
     newAccessories,
     lacksVoice,
     say,

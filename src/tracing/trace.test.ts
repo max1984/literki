@@ -39,7 +39,19 @@ describe('pisanie po śladzie', () => {
       addStroke(t, px, py, x, y)
       ;[px, py] = [x, y]
     }
-    addStroke(t, 47, 18, 53, 22)
+    // Kropka stuknięta niecelnie, przy brzegu.
+    addStroke(t, 54, 17, 54, 17)
+    expect(evaluate(t)).toBe('done')
+  })
+
+  it('mały znak złączony z literą (kreska „ł”) też trzeba napisać', () => {
+    const data = new Uint8Array(100 * 100)
+    for (let y = 10; y <= 90; y++) for (let x = 45; x <= 55; x++) data[y * 100 + x] = 1
+    for (let y = 40; y <= 48; y++) for (let x = 56; x <= 68; x++) data[y * 100 + x] = 1
+    const t = createTrace({ width: 100, height: 100, data }, 7, 5)
+    addStroke(t, 50, 10, 50, 90)
+    expect(evaluate(t)).toBe('unfinished')
+    addStroke(t, 50, 44, 66, 44)
     expect(evaluate(t)).toBe('done')
   })
 

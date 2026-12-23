@@ -15,13 +15,13 @@ const ITEMS = (['char', 'upper'] as const).flatMap((form) =>
 )
 
 const phraseOf = ({ entry }: (typeof ITEMS)[number]): SpeechPart => ({
-  key: `letter-${entry.char}`,
+  key: `letter-${entry.char}-${entry.examples[0].word}`,
   text: letterPhrase(entry.examples[0], entry.ttsName ?? entry.char),
 })
 
 /** „Pisanie”: dziecko prowadzi palcem po dużej literze. Gwiazdka za każdą napisaną. */
 export function TraceLevel({ onBack }: { onBack: () => void }) {
-  const { say } = useSpeech()
+  const { say, stop } = useSpeech()
   const traced = useProgress((s) => s.tracedLetters)
   const markTraced = useProgress((s) => s.markTraced)
   const [index, setIndex] = useState(() => Math.max(0, ITEMS.findIndex((i) => !traced.includes(i.key))))
@@ -32,14 +32,22 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
   const item = ITEMS[index]
   const example = item.entry.examples[0]
 
+  // stop(): bez tego koniec przerwanej pochwały wyczyściłby pole, na którym dziecko już pisze.
   const go = (next: number) => {
+    stop()
     setIndex((next + ITEMS.length) % ITEMS.length)
     setAttempt((a) => a + 1)
     setStatus('writing')
   }
   const clear = () => {
+    stop()
     setAttempt((a) => a + 1)
     setStatus('writing')
+  }
+
+  // W trakcie pochwały lub zachęty tapnięcie nie może przerwać lektora: na jego koniec czeka przejście dalej.
+  const repeat = () => {
+    if (status === 'writing') say(phraseOf(item))
   }
 
   const greet = useEffectEvent(() => {
@@ -86,7 +94,7 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
         badgeColor={color}
         mood={status === 'done' ? 'excited' : 'idle'}
         onBack={onBack}
-        onMascot={() => say(phraseOf(item))}
+        onMascot={repeat}
       />
       <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-4 py-4 sm:px-8 sm:py-5 flex flex-col items-center gap-4">
         <p className="flex items-center gap-3 text-2xl sm:text-3xl font-bold text-slate-800">
@@ -105,7 +113,7 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
           </button>
           <button
             type="button"
-            onClick={() => say(phraseOf(item))}
+            onClick={repeat}
             aria-label="Posłuchaj"
             style={{ backgroundColor: color, ['--toy-shadow' as string]: shadow }}
             className="toy-btn rounded-full w-14 h-14 md:w-16 md:h-16 text-2xl cursor-pointer"

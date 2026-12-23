@@ -5,6 +5,7 @@ import { AlphabetIntro, type IntroEntry } from './AlphabetIntro'
 
 const ENTRIES: IntroEntry[] = ALPHABET.map(({ char, upper, examples: [example], ttsName }) => ({
   key: char,
+  audioKey: `letter-${char}-${example.word}`,
   glyph: `${upper}${char}`,
   tile: char,
   emoji: example.emoji,

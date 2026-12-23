@@ -7,12 +7,12 @@ import { LevelHeader } from './LevelHeader'
 import { Mascot, giftText } from './Mascot'
 
 /** Gwiazdki rundy: ⭐ za pierwszym razem, zielone kółko za dobrą odpowiedź po pomyłce. */
-function RoundStars({ results }: { results: boolean[] }) {
+function RoundStars({ results, solved }: { results: boolean[]; solved: boolean }) {
   return (
     <div
       className="flex items-center justify-center gap-1 sm:gap-2"
       role="img"
-      aria-label={`Pytanie ${Math.min(results.length + 1, ROUND_LENGTH)} z ${ROUND_LENGTH}`}
+      aria-label={`Pytanie ${results.length + (solved ? 0 : 1)} z ${ROUND_LENGTH}`}
     >
       {Array.from({ length: ROUND_LENGTH }, (_, i) => (
         <span key={i} className="flex w-6 h-6 sm:w-8 sm:h-8 items-center justify-center text-lg sm:text-2xl">
@@ -87,7 +87,7 @@ export function QuizScreen({
           <RoundSummary quiz={quiz} onBack={onBack} />
         ) : (
           <>
-            <RoundStars results={quiz.results} />
+            <RoundStars results={quiz.results} solved={quiz.phase === 'solved'} />
             {children}
           </>
         )}

@@ -71,6 +71,15 @@ describe('Litery', () => {
 describe('Głoski i sylaby', () => {
   const { consonant, vowel, syllable } = SYLLABLE_PARTS[0]
 
+  it('zgaszona zła samogłoska nie wraca po trafieniu spółgłoski', () => {
+    render(<Level2Syllables onBack={back} />)
+    const wrong = tiles().slice(3).find((b) => b.textContent !== vowel)!
+    fireEvent.click(wrong)
+    wait(600)
+    fireEvent.click(tile(consonant))
+    expect(wrong.disabled).toBe(true)
+  })
+
   it('trzeba wybrać obie litery usłyszanej sylaby, w dowolnej kolejności', () => {
     render(<Level2Syllables onBack={back} />)
     expect(tiles()).toHaveLength(6)
@@ -188,7 +197,27 @@ describe('Zdania', () => {
   })
 })
 
+describe('szybkie tapanie', () => {
+  it('podwójne tapnięcie w zły obrazek to jedna pomyłka: bez podpowiedzi i czytania wyrazu', () => {
+    render(<Level5Reading onBack={back} />)
+    wait(500)
+    const wrong = tiles().find((b) => b.textContent !== READING_WORDS[0].emoji)!
+    fireEvent.click(wrong)
+    fireEvent.click(wrong)
+    wait(1500)
+    expect(tile(READING_WORDS[0].emoji).dataset.state).toBe('idle')
+    expect(spoken()).not.toContain(READING_WORDS[0].word)
+  })
+})
+
 describe('Alfabet', () => {
+  it('gdy dziecko od razu przejdzie dalej, wybrana litera jest czytana raz', () => {
+    render(<PolishAlphabet onBack={back} />)
+    fireEvent.click(screen.getByLabelText('Następna litera'))
+    wait(1000)
+    expect(spoken()).toEqual(['ą jak w słowie wąż'])
+  })
+
   it('sam czyta pierwszą literę, a przy „w” mówi jej nazwę, choć pokazuje sam znak', () => {
     render(<PolishAlphabet onBack={back} />)
     wait(500)

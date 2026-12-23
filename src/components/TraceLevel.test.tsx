@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useProgress } from '../store/progress'
-import { finishSpeech, say, spoken } from '../test/speechMock'
+import { finishSpeech, say, spoken, stop } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
 // jsdom nie rysuje: samo pole zastępują dwa przyciski, a ocenę pisania sprawdza trace.test.ts.
@@ -49,6 +49,26 @@ describe('Pisanie', () => {
     wait(500)
     expect(screen.getByText('napisz a')).toBeTruthy()
     expect(useProgress.getState().tracedLetters).toEqual([])
+  })
+
+  it('tapnięcie w głośnik podczas pochwały jej nie przerywa, więc następna litera i tak przychodzi', () => {
+    render(<TraceLevel onBack={() => {}} />)
+    fireEvent.click(screen.getByText('napisz a'))
+    const calls = say.mock.calls.length
+    fireEvent.click(screen.getByLabelText('Posłuchaj'))
+    fireEvent.click(screen.getByLabelText('Sówka: powtórz'))
+    expect(say).toHaveBeenCalledTimes(calls)
+    act(() => finishSpeech())
+    wait(500)
+    expect(screen.getByText('napisz o')).toBeTruthy()
+  })
+
+  it('zmazanie w trakcie zachęty ucisza lektora, żeby nie wyczyścił pola drugi raz', () => {
+    render(<TraceLevel onBack={() => {}} />)
+    fireEvent.click(screen.getByText('bazgroł'))
+    stop.mockClear()
+    fireEvent.click(screen.getByLabelText('Zmaż'))
+    expect(stop).toHaveBeenCalled()
   })
 
   it('dziesiąta litera daje sówce ołówek', () => {

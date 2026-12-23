@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSpeech } from '../audio/useSpeech'
 import { type MascotMood } from './Mascot'
@@ -15,6 +15,8 @@ export interface IntroEntry {
   emoji: string
   /** Zdanie pokazywane pod obrazkiem i czytane przez lektora. */
   phrase: string
+  /** Klucz nagrania, gdy to samo zdanie ma już nagranie gdzie indziej. */
+  audioKey?: string
   /** Tekst dla lektora, gdy ma brzmieć inaczej niż napis (np. „wu jak woda”). */
   speech?: string
   /** Dodatkowa linijka po polsku (zapis łacinką, znaczenie słowa). */
@@ -56,13 +58,18 @@ export function AlphabetIntro({
   const entry = entries[index]
   const isLast = index === entries.length - 1
 
+  const touched = useRef(false)
   const read = (e: IntroEntry) => {
+    touched.current = true
     onMark(e.key)
-    say({ key: `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice })
+    say({ key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice })
   }
 
   // Lektor sam czyta pierwszy znak: małe dziecko nie wie, że ma tapnąć przycisk.
-  const readFirst = useEffectEvent(() => read(entry))
+  // Chyba że zdążyło już coś wybrać.
+  const readFirst = useEffectEvent(() => {
+    if (!touched.current) read(entry)
+  })
   useEffect(() => {
     const timer = setTimeout(() => readFirst(), 400)
     return () => clearTimeout(timer)
