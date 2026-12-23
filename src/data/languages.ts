@@ -21,6 +21,11 @@ export interface VocabEntry {
 // z angielską listą. Japoński zapisany kaną (hiragana/katakana), żeby lektor
 // przeczytał dokładnie to słowo, a nie inną lekturę znaku kanji. W koreańskim
 // nie ma „pear”: 배 znaczy też „łódź”, więc obrazek nie byłby jednoznaczny.
+// Z tego samego powodu nie dodawać (dziecko tylko słyszy słowo):
+// - japoński: cloud (くも = pająk), nose (はな = kwiat), foot i leg razem (あし),
+//   octopus i kite razem (たこ), rain i sweets razem (あめ), tooth (samo は lektor może przeczytać „wa”);
+// - koreański: ship (배 = łódź), crab (게 brzmi jak 개, pies), eye razem ze śniegiem (눈);
+// - włoski: baby (bambino to też chłopiec).
 export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
   {
     code: 'it',
@@ -38,11 +43,14 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       bee: 'ape', penguin: 'pinguino', shoe: 'scarpa', bed: 'letto', chair: 'sedia',
       umbrella: 'ombrello', bike: 'bicicletta', carrot: 'carota', strawberry: 'fragola',
       tiger: 'tigre', zebra: 'zebra', giraffe: 'giraffa', fox: 'volpe', wolf: 'lupo',
-      panda: 'panda', koala: 'koala', owl: 'gufo', chicken: 'pollo', sheep: 'pecora',
+      panda: 'panda', koala: 'koala', owl: 'gufo', chicken: 'gallina', sheep: 'pecora',
       goat: 'capra', turtle: 'tartaruga', butterfly: 'farfalla', spider: 'ragno', rainbow: 'arcobaleno',
       watermelon: 'anguria', lemon: 'limone', peach: 'pesca', pineapple: 'ananas', tomato: 'pomodoro',
       potato: 'patata', corn: 'mais', mushroom: 'fungo', chocolate: 'cioccolato', cookie: 'biscotto',
       hat: 'cappello', bus: 'autobus', shark: 'squalo', whale: 'balena', dolphin: 'delfino',
+      kangaroo: 'canguro', hippo: 'ippopotamo', crocodile: 'coccodrillo', camel: 'cammello', snail: 'lumaca',
+      ant: 'formica', dinosaur: 'dinosauro', grapes: 'uva', cherries: 'ciliegie', 'ice cream': 'gelato',
+      rocket: 'razzo', helicopter: 'elicottero', robot: 'robot', balloon: 'palloncino', guitar: 'chitarra',
     },
   },
   {
@@ -66,6 +74,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       watermelon: 'すいか', lemon: 'レモン', peach: 'もも', pineapple: 'パイナップル', tomato: 'トマト',
       potato: 'じゃがいも', corn: 'とうもろこし', mushroom: 'きのこ', chocolate: 'チョコレート', cookie: 'クッキー',
       hat: 'ぼうし', bus: 'バス', shark: 'さめ', whale: 'くじら', dolphin: 'いるか',
+      kangaroo: 'カンガルー', hippo: 'カバ', crocodile: 'ワニ', camel: 'ラクダ', snail: 'かたつむり',
+      ant: 'あり', dinosaur: 'きょうりゅう', grapes: 'ぶどう', cherries: 'さくらんぼ', 'ice cream': 'アイスクリーム',
+      rocket: 'ロケット', helicopter: 'ヘリコプター', robot: 'ロボット', balloon: 'ふうせん', guitar: 'ギター',
     },
   },
   {
@@ -89,6 +100,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       watermelon: '수박', lemon: '레몬', peach: '복숭아', pineapple: '파인애플', tomato: '토마토',
       potato: '감자', corn: '옥수수', mushroom: '버섯', chocolate: '초콜릿', cookie: '쿠키',
       hat: '모자', bus: '버스', shark: '상어', whale: '고래', dolphin: '돌고래',
+      kangaroo: '캥거루', hippo: '하마', crocodile: '악어', camel: '낙타', snail: '달팽이',
+      ant: '개미', dinosaur: '공룡', grapes: '포도', cherries: '체리', 'ice cream': '아이스크림',
+      rocket: '로켓', helicopter: '헬리콥터', robot: '로봇', balloon: '풍선', guitar: '기타',
     },
   },
 ]
