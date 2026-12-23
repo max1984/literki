@@ -3,11 +3,13 @@ import { motion } from 'framer-motion'
 import { levelInfo, type Level } from '../data/levels'
 import { ROUND_LENGTH, type Quiz } from '../quiz/useQuiz'
 import { useEarnedAccessories } from '../store/progress'
+import { Confetti } from './Confetti'
 import { LevelHeader } from './LevelHeader'
 import { Mascot, giftText } from './Mascot'
 import { useNextStep } from './OpenLevel'
+import { Star } from './Star'
 
-/** Gwiazdki rundy: ⭐ za pierwszym razem, zielone kółko za dobrą odpowiedź po pomyłce. */
+/** Gwiazdki rundy: gwiazdka za pierwszym razem, zielone kółko za dobrą odpowiedź po pomyłce. */
 function RoundStars({ results, solved }: { results: boolean[]; solved: boolean }) {
   return (
     <div
@@ -18,7 +20,9 @@ function RoundStars({ results, solved }: { results: boolean[]; solved: boolean }
       {Array.from({ length: ROUND_LENGTH }, (_, i) => (
         <span key={i} className="flex w-6 h-6 sm:w-8 sm:h-8 items-center justify-center text-lg sm:text-2xl">
           {results[i] === true ? (
-            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>⭐</motion.span>
+            <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: [0, 1.35, 1], rotate: 0 }} transition={{ duration: 0.45 }}>
+              <Star className="w-6 h-6 sm:w-8 sm:h-8" />
+            </motion.span>
           ) : (
             <span
               className={`rounded-full w-3 h-3 sm:w-4 sm:h-4 ${results[i] === false ? 'bg-leaf-dark' : 'bg-slate-300'}`}
@@ -36,11 +40,20 @@ function RoundSummary({ level, quiz, onBack }: { level: Level; quiz: Quiz; onBac
   const stars = quiz.results.filter(Boolean).length
   return (
     <>
-      <Mascot mood="excited" size={150} accessories={accessories} />
+      <Confetti />
+      <Mascot mood="excited" size={180} accessories={accessories} />
       <p className="text-4xl sm:text-5xl font-bold text-berry-dark">Brawo!</p>
-      <p className="text-2xl font-bold text-slate-700" aria-label={`Gwiazdki w tej rundzie: ${stars}`}>
-        {stars > 0 ? '⭐'.repeat(stars) : 'Koniec rundy!'}
-      </p>
+      {stars > 0 ? (
+        <div className="flex flex-wrap justify-center gap-1" role="img" aria-label={`Gwiazdki w tej rundzie: ${stars}`}>
+          {Array.from({ length: stars }, (_, i) => (
+            <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: [0, 1.4, 1] }} transition={{ delay: 0.3 + i * 0.12, duration: 0.35 }}>
+              <Star className="w-9 h-9 sm:w-11 sm:h-11" />
+            </motion.span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-2xl font-bold text-slate-700">Koniec rundy!</p>
+      )}
       {quiz.newAccessories.map((a) => (
         <p key={a} className="rounded-full bg-sun/25 border-2 border-sun px-6 py-2 text-xl font-bold text-amber-900">
           {giftText(a)} 🎁
@@ -51,7 +64,7 @@ function RoundSummary({ level, quiz, onBack }: { level: Level; quiz: Quiz; onBac
           type="button"
           // Zielony przycisk zawsze prowadzi dalej: dziecko, które nie czyta, zna tylko jego.
           onClick={goOn ?? quiz.restart}
-          style={{ ['--toy-shadow' as string]: '#15803d' }}
+          style={{ ['--toy-shadow' as string]: '#14532d' }}
           className="toy-btn rounded-full bg-leaf-dark text-white text-3xl font-bold px-12 py-5 cursor-pointer"
         >
           ▶ Dalej!

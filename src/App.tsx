@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { OpenLevel } from './components/OpenLevel'
+import { Scenery } from './components/Scenery'
 import { StartScreen } from './components/StartScreen'
 import { LevelMenu } from './components/LevelMenu'
 import { useSpeech } from './audio/useSpeech'
@@ -29,7 +30,7 @@ function Screen({ onMount, children }: { onMount: () => void; children: ReactNod
 
 function App() {
   const [screen, setScreen] = useState<ScreenId>('start')
-  const scroller = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLElement>(null)
   // Hook na poziomie App, bo powitanie ma brzmieć dalej, gdy ekran startowy już zniknie.
   const { say } = useSpeech()
   // Miejsce w menu, z którego dziecko weszło do poziomu: po „Wróć” ma je zobaczyć znowu.
@@ -56,19 +57,8 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div ref={scroller} className="relative h-dvh w-screen overflow-y-auto bg-gradient-to-b from-[#e0f4ff] via-[#fefaf0] to-[#f1fae8]">
-      {/* Dekoracyjne tło nieba i chmurek — wyłącznie wizualne */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-12 -left-12 w-56 h-56 rounded-full bg-sun/20 blur-2xl" />
-        <div className="absolute top-16 right-8 w-44 h-44 rounded-full bg-sky/15 blur-2xl" />
-        <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-leaf/15 to-transparent" />
-        <svg className="absolute top-8 left-[8%] w-28 text-white/75" viewBox="0 0 120 60" fill="currentColor">
-          <path d="M25 48h68a16 16 0 0 0 2-32 22 22 0 0 0-42-6 18 18 0 0 0-28 14 13 13 0 0 0 0 24Z" />
-        </svg>
-        <svg className="hidden sm:block absolute top-20 right-[10%] w-32 text-white/70" viewBox="0 0 120 60" fill="currentColor">
-          <path d="M25 48h68a16 16 0 0 0 2-32 22 22 0 0 0-42-6 18 18 0 0 0-28 14 13 13 0 0 0 0 24Z" />
-        </svg>
-      </div>
+    <main ref={scroller} className="relative h-dvh w-screen overflow-y-auto bg-gradient-to-b from-[#bfe5fd] via-[#eef8fd] to-[#fdf8e7]">
+      <Scenery calm={screen !== 'start' && screen !== 'menu'} />
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -103,7 +93,7 @@ function App() {
           </OpenLevel>
         </motion.div>
       </AnimatePresence>
-    </div>
+    </main>
     </MotionConfig>
   )
 }

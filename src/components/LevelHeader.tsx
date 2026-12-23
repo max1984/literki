@@ -27,12 +27,12 @@ export function LevelHeader({
       >
         ← Wróć
       </button>
-      <span
-        className="hidden sm:inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold text-white shadow-sm"
+      <h1
+        className="max-sm:sr-only inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold text-white shadow-sm"
         style={{ backgroundColor: badgeColor }}
       >
         {title}
-      </span>
+      </h1>
       {onMascot ? (
         <button type="button" onClick={onMascot} aria-label="Sówka: powtórz" className="cursor-pointer">
           <Mascot mood={mood} size={74} accessories={accessories} />

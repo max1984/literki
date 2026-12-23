@@ -135,7 +135,7 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               onClick={goOn}
-              style={{ ['--toy-shadow' as string]: '#15803d' }}
+              style={{ ['--toy-shadow' as string]: '#14532d' }}
               className="toy-btn rounded-full bg-leaf-dark text-white h-14 md:h-16 px-7 text-2xl font-bold cursor-pointer whitespace-nowrap"
             >
               ▶ Dalej!

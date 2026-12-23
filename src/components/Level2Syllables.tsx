@@ -113,7 +113,7 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
   // Podpowiedź pokazuje jedną literę naraz, zaczynając od pierwszej brakującej.
   const missing: Slot | undefined = (['consonant', 'vowel'] as const).find((s) => !slots.includes(s))
   const tones: Record<Slot, [string, string]> = {
-    consonant: ['var(--color-sky-dark)', '#0369a1'],
+    consonant: ['var(--color-sky-dark)', '#075985'],
     vowel: ['#b45309', '#7c2d12'],
   }
 

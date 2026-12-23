@@ -18,6 +18,13 @@ describe('Mascot', () => {
     expect(shown(container).sort()).toEqual(['crown', 'glasses'])
   })
 
+  it('waves only when asked to', () => {
+    const { container, rerender } = render(<Mascot />)
+    expect(container.querySelector('.owl-wave')).toBeNull()
+    rerender(<Mascot wave />)
+    expect(container.querySelector('.owl-wave')).not.toBeNull()
+  })
+
   it('uses the requested size', () => {
     const { container } = render(<Mascot size={74} />)
     expect(container.querySelector('svg')?.getAttribute('width')).toBe('74')

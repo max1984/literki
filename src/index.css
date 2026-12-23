@@ -6,11 +6,11 @@
 @theme {
   --font-sans: "Andika", system-ui, sans-serif;
   --color-sky: #38bdf8;
-  --color-sky-dark: #0284c7;
+  --color-sky-dark: #0277b5;
   --color-sun: #fbbf24;
-  --color-sun-dark: #d97706;
+  --color-sun-dark: #a16207;
   --color-leaf: #4ade80;
-  --color-leaf-dark: #16a34a;
+  --color-leaf-dark: #15803d;
   --color-berry: #fb7185;
   --color-berry-dark: #e11d48;
   --color-owl: #8b6f47;
@@ -82,5 +82,130 @@ button {
 @media (min-width: 40rem) {
   .reading-word {
     font-size: min(5.5rem, calc((min(100vw, 48rem) - 13rem) / (var(--letters) * 0.8)));
+  }
+}
+
+/* Sówka. Punkty obrotu są we współrzędnych rysunku (viewBox 200×200). */
+.owl-breathe,
+.owl-blink,
+.owl-look,
+.owl-wave,
+.owl-flap-left,
+.owl-flap-right {
+  transform-box: view-box;
+}
+.owl-breathe {
+  transform-origin: 100px 186px;
+  animation: owl-breathe 3.2s ease-in-out infinite;
+}
+.owl-look {
+  animation: owl-look 7s ease-in-out infinite;
+}
+/* Powieka czeka nad okiem i zjeżdża na chwilę. */
+.owl-blink {
+  transform: translateY(0);
+  animation: owl-blink 4.2s linear infinite;
+}
+.owl-wave {
+  transform-origin: 50px 104px;
+  animation: owl-wave 2.8s ease-in-out infinite;
+}
+.owl-flap-left {
+  transform-origin: 50px 104px;
+  animation: owl-flap-left 0.32s ease-in-out 5 alternate;
+}
+.owl-flap-right {
+  transform-origin: 150px 104px;
+  animation: owl-flap-right 0.32s ease-in-out 5 alternate;
+}
+@keyframes owl-breathe {
+  50% { transform: scale(1.012, 0.985); }
+}
+@keyframes owl-look {
+  0%, 55%, 100% { transform: translateX(0); }
+  62%, 72% { transform: translateX(-3px); }
+  80%, 90% { transform: translateX(3px); }
+}
+@keyframes owl-blink {
+  0%, 93%, 100% { transform: translateY(0); }
+  95.5%, 97% { transform: translateY(37px); }
+}
+@keyframes owl-wave {
+  0%, 100% { transform: rotate(118deg); }
+  12%, 36% { transform: rotate(142deg); }
+  24%, 48% { transform: rotate(108deg); }
+  62% { transform: rotate(124deg); }
+}
+@keyframes owl-flap-left {
+  from { transform: rotate(8deg); }
+  to { transform: rotate(82deg); }
+}
+@keyframes owl-flap-right {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(-82deg); }
+}
+
+/* Tło i powitanie. */
+.sun-rays {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  animation: spin-slow 60s linear infinite;
+}
+.cloud-slow {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.cloud-fast {
+  animation: drift 17s ease-in-out infinite alternate-reverse;
+}
+.scenery-calm * {
+  animation-play-state: paused;
+}
+.title-block {
+  transform: rotate(var(--turn));
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.16),
+    0 6px 12px rgba(15, 23, 42, 0.16);
+  animation: hop 3.4s ease-in-out infinite;
+}
+.confetti {
+  position: absolute;
+  top: -6%;
+  opacity: 0;
+  animation: confetti-fall 3s ease-in 1 both;
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes drift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(34px); }
+}
+@keyframes hop {
+  0%, 24%, 100% { transform: rotate(var(--turn)); }
+  10% { transform: translateY(-14%) rotate(calc(var(--turn) * -1)); }
+}
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 108vh) rotate(var(--spin)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun-rays,
+  .cloud-slow,
+  .cloud-fast,
+  .title-block,
+  .confetti,
+  .owl-breathe,
+  .owl-blink,
+  .owl-look,
+  .owl-flap-left,
+  .owl-flap-right {
+    animation: none;
+  }
+  .owl-wave {
+    animation: none;
+    transform: rotate(124deg);
   }
 }

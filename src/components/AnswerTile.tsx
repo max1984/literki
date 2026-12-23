@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 
 export type TileState = 'idle' | 'right' | 'wrong' | 'tried' | 'hint'
 
-const RIGHT = ['var(--color-leaf-dark)', '#15803d']
+const RIGHT = ['var(--color-leaf-dark)', '#14532d']
 const WRONG = ['var(--color-berry-dark)', '#be123c']
 
 /** Stan kafelka `answer` w pytaniu z jedną dobrą odpowiedzią `correct`. */
