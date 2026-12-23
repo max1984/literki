@@ -40,6 +40,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       tiger: 'tigre', zebra: 'zebra', giraffe: 'giraffa', fox: 'volpe', wolf: 'lupo',
       panda: 'panda', koala: 'koala', owl: 'gufo', chicken: 'pollo', sheep: 'pecora',
       goat: 'capra', turtle: 'tartaruga', butterfly: 'farfalla', spider: 'ragno', rainbow: 'arcobaleno',
+      watermelon: 'anguria', lemon: 'limone', peach: 'pesca', pineapple: 'ananas', tomato: 'pomodoro',
+      potato: 'patata', corn: 'mais', mushroom: 'fungo', chocolate: 'cioccolato', cookie: 'biscotto',
+      hat: 'cappello', bus: 'autobus', shark: 'squalo', whale: 'balena', dolphin: 'delfino',
     },
   },
   {
@@ -60,6 +63,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       tiger: 'とら', zebra: 'シマウマ', giraffe: 'キリン', fox: 'きつね', wolf: 'おおかみ',
       panda: 'パンダ', koala: 'コアラ', owl: 'ふくろう', chicken: 'にわとり', sheep: 'ひつじ',
       goat: 'やぎ', turtle: 'かめ', butterfly: 'ちょうちょ', spider: 'くも', rainbow: 'にじ',
+      watermelon: 'すいか', lemon: 'レモン', peach: 'もも', pineapple: 'パイナップル', tomato: 'トマト',
+      potato: 'じゃがいも', corn: 'とうもろこし', mushroom: 'きのこ', chocolate: 'チョコレート', cookie: 'クッキー',
+      hat: 'ぼうし', bus: 'バス', shark: 'さめ', whale: 'くじら', dolphin: 'いるか',
     },
   },
   {
@@ -80,6 +86,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       tiger: '호랑이', zebra: '얼룩말', giraffe: '기린', fox: '여우', wolf: '늑대',
       panda: '판다', koala: '코알라', owl: '올빼미', chicken: '닭', sheep: '양',
       goat: '염소', turtle: '거북이', butterfly: '나비', spider: '거미', rainbow: '무지개',
+      watermelon: '수박', lemon: '레몬', peach: '복숭아', pineapple: '파인애플', tomato: '토마토',
+      potato: '감자', corn: '옥수수', mushroom: '버섯', chocolate: '초콜릿', cookie: '쿠키',
+      hat: '모자', bus: '버스', shark: '상어', whale: '고래', dolphin: '돌고래',
     },
   },
 ]
