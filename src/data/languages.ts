@@ -37,6 +37,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       heart: 'cuore', pizza: 'pizza', elephant: 'elefante', monkey: 'scimmia', snake: 'serpente',
       bee: 'ape', penguin: 'pinguino', shoe: 'scarpa', bed: 'letto', chair: 'sedia',
       umbrella: 'ombrello', bike: 'bicicletta', carrot: 'carota', strawberry: 'fragola',
+      tiger: 'tigre', zebra: 'zebra', giraffe: 'giraffa', fox: 'volpe', wolf: 'lupo',
+      panda: 'panda', koala: 'koala', owl: 'gufo', chicken: 'pollo', sheep: 'pecora',
+      goat: 'capra', turtle: 'tartaruga', butterfly: 'farfalla', spider: 'ragno', rainbow: 'arcobaleno',
     },
   },
   {
@@ -54,6 +57,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       heart: 'ハート', pizza: 'ピザ', elephant: 'ぞう', monkey: 'さる', snake: 'へび',
       bee: 'はち', penguin: 'ペンギン', shoe: 'くつ', bed: 'ベッド', chair: 'いす',
       umbrella: 'かさ', bike: 'じてんしゃ', carrot: 'にんじん', strawberry: 'いちご',
+      tiger: 'とら', zebra: 'シマウマ', giraffe: 'キリン', fox: 'きつね', wolf: 'おおかみ',
+      panda: 'パンダ', koala: 'コアラ', owl: 'ふくろう', chicken: 'にわとり', sheep: 'ひつじ',
+      goat: 'やぎ', turtle: 'かめ', butterfly: 'ちょうちょ', spider: 'くも', rainbow: 'にじ',
     },
   },
   {
@@ -71,6 +77,9 @@ export const FOREIGN_LANGUAGES: ForeignLanguage[] = [
       heart: '하트', pizza: '피자', elephant: '코끼리', monkey: '원숭이', snake: '뱀',
       bee: '벌', penguin: '펭귄', shoe: '신발', bed: '침대', chair: '의자',
       umbrella: '우산', bike: '자전거', carrot: '당근', strawberry: '딸기',
+      tiger: '호랑이', zebra: '얼룩말', giraffe: '기린', fox: '여우', wolf: '늑대',
+      panda: '판다', koala: '코알라', owl: '올빼미', chicken: '닭', sheep: '양',
+      goat: '염소', turtle: '거북이', butterfly: '나비', spider: '거미', rainbow: '무지개',
     },
   },
 ]
