@@ -3,6 +3,7 @@ import { LONG_WORDS, WORDS, SYLLABLE_PARTS } from '../data/words'
 import { READING_WORDS } from '../data/reading'
 import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
 import { DIGRAPH_WORDS } from '../data/digraphs'
+import { SENTENCES } from '../data/sentences'
 import { FOREIGN_LANGUAGES } from '../data/languages'
 import { HANGUL, HIRAGANA } from '../data/scripts'
 import { SECTIONS, type Level } from '../data/levels'
@@ -17,6 +18,9 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
   const learnedReading = useProgress((s) => s.learnedReadingWords.length)
   const learnedEnglishLetters = useProgress((s) => s.learnedEnglishLetters.length)
   const learnedDigraphs = useProgress((s) => s.learnedDigraphWords.length)
+  const learnedAlphabet = useProgress((s) => s.learnedAlphabet.length)
+  const learnedSentences = useProgress((s) => s.learnedSentences.length)
+  const traced = useProgress((s) => s.tracedLetters.length)
   const learnedForeign = useProgress((s) => s.learnedForeignWords)
   const learnedForeignLetters = useProgress((s) => s.learnedForeignLetters)
   const accessories = useEarnedAccessories()
@@ -33,6 +37,9 @@ export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
     it: { learned: foreignCount('it'), total: Object.keys(FOREIGN_LANGUAGES[0].words).length },
     ja: { learned: foreignCount('ja'), total: Object.keys(FOREIGN_LANGUAGES[1].words).length },
     ko: { learned: foreignCount('ko'), total: Object.keys(FOREIGN_LANGUAGES[2].words).length },
+    abc: { learned: learnedAlphabet, total: ALPHABET.length },
+    zdania: { learned: learnedSentences, total: SENTENCES.length },
+    pisanie: { learned: traced, total: ALPHABET.length * 2 },
     'ja-abc': { learned: learnedForeignLetters?.ja?.length ?? 0, total: HIRAGANA.length },
     'ko-abc': { learned: learnedForeignLetters?.ko?.length ?? 0, total: HANGUL.length },
   }

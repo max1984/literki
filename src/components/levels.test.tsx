@@ -5,6 +5,7 @@ import { LETTERS_BY_DIFFICULTY } from '../data/alphabet'
 import { DIGRAPH_WORDS } from '../data/digraphs'
 import { ENGLISH_WORDS } from '../data/english'
 import { READING_WORDS } from '../data/reading'
+import { SENTENCES } from '../data/sentences'
 import { SYLLABLE_PARTS } from '../data/words'
 import { say, spoken } from '../test/speechMock'
 
@@ -15,6 +16,8 @@ const { Level2Syllables } = await import('./Level2Syllables')
 const { Level3Words } = await import('./Level3Words')
 const { Level4English } = await import('./Level4English')
 const { Level5Reading } = await import('./Level5Reading')
+const { SentencesLevel } = await import('./SentencesLevel')
+const { PolishAlphabet } = await import('./PolishAlphabet')
 const { Level7Digraphs } = await import('./Level7Digraphs')
 
 const tiles = () => screen.getAllByRole('button').filter((b) => b.classList.contains('tile')) as HTMLButtonElement[]
@@ -29,7 +32,7 @@ beforeEach(() => {
   say.mockClear()
   useProgress.setState({
     learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
-    learnedReadingWords: [], learnedDigraphWords: [],
+    learnedReadingWords: [], learnedDigraphWords: [], learnedAlphabet: [], learnedSentences: [],
   })
 })
 afterEach(() => {
@@ -168,5 +171,30 @@ describe('Dwuznaki', () => {
     fireEvent.click(tile(current.digraph))
     expect(screen.getByLabelText('chleb')).toBeTruthy()
     expect(spoken().at(-1)).toBe('chleb')
+  })
+})
+
+describe('Zdania', () => {
+  it('nie czyta zdania przed odpowiedzią, a dobry obrazek je zalicza', () => {
+    const current = SENTENCES[0]
+    render(<SentencesLevel onBack={back} />)
+    wait(3000)
+    expect(spoken()).toEqual(['Przeczytaj zdanie i wybierz obrazek.'])
+    expect(screen.getByText(current.text)).toBeTruthy()
+    expect(tiles()).toHaveLength(4)
+    fireEvent.click(tile(current.emoji))
+    expect(useProgress.getState().learnedSentences).toEqual([current.text])
+    expect(spoken().at(-1)).toBe(current.text)
+  })
+})
+
+describe('Alfabet', () => {
+  it('sam czyta pierwszą literę, a przy „w” mówi jej nazwę, choć pokazuje sam znak', () => {
+    render(<PolishAlphabet onBack={back} />)
+    wait(500)
+    expect(spoken()).toEqual(['a jak auto'])
+    fireEvent.click(screen.getByLabelText('Litera w'))
+    expect(spoken().at(-1)).toBe('wu jak woda')
+    expect(useProgress.getState().learnedAlphabet).toEqual(['a', 'w'])
   })
 })

@@ -18,6 +18,12 @@ interface ProgressState {
   learnedForeignWords: Record<string, string[]>
   /** Obejrzane znaki alfabetów obcych (klucz: 'ja' hiragana, 'ko' hangul). */
   learnedForeignLetters: Record<string, string[]>
+  /** „Alfabet”: obejrzane polskie litery. */
+  learnedAlphabet: string[]
+  /** „Zdania”: zdania przeczytane za pierwszym razem. */
+  learnedSentences: string[]
+  /** „Pisanie”: litery napisane palcem, małe i wielkie osobno. */
+  tracedLetters: string[]
   markLetter: (char: string) => void
   markSyllable: (syllable: string) => void
   markWord: (word: string) => void
@@ -27,6 +33,9 @@ interface ProgressState {
   markDigraphWord: (word: string) => void
   markForeignWord: (lang: string, word: string) => void
   markForeignLetter: (lang: string, char: string) => void
+  markAlphabet: (char: string) => void
+  markSentence: (text: string) => void
+  markTraced: (letter: string) => void
 }
 
 function addUnique(list: string[], value: string): string[] {
@@ -64,6 +73,9 @@ export const useProgress = create<ProgressState>()(
       learnedDigraphWords: [],
       learnedForeignWords: {},
       learnedForeignLetters: {},
+      learnedAlphabet: [],
+      learnedSentences: [],
+      tracedLetters: [],
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
       markWord: (word) => set((s) => ({ learnedWords: addUnique(s.learnedWords, word) })),
@@ -76,6 +88,9 @@ export const useProgress = create<ProgressState>()(
         set((s) => ({
           learnedForeignWords: { ...s.learnedForeignWords, [lang]: addUnique(s.learnedForeignWords[lang] ?? [], word) },
         })),
+      markAlphabet: (char) => set((s) => ({ learnedAlphabet: addUnique(s.learnedAlphabet, char) })),
+      markSentence: (text) => set((s) => ({ learnedSentences: addUnique(s.learnedSentences, text) })),
+      markTraced: (letter) => set((s) => ({ tracedLetters: addUnique(s.tracedLetters, letter) })),
       markForeignLetter: (lang, char) =>
         set((s) => ({
           learnedForeignLetters: { ...s.learnedForeignLetters, [lang]: addUnique(s.learnedForeignLetters[lang] ?? [], char) },
@@ -90,7 +105,13 @@ export const useProgress = create<ProgressState>()(
 
 type AccessoryProgress = Pick<
   ProgressState,
-  'learnedLetters' | 'learnedSyllables' | 'learnedWords' | 'learnedEnglishWords'
+  | 'learnedLetters'
+  | 'learnedSyllables'
+  | 'learnedWords'
+  | 'learnedEnglishWords'
+  | 'learnedReadingWords'
+  | 'learnedSentences'
+  | 'tracedLetters'
 >
 
 /** Dodatki sówki odblokowane przez dotychczasowe postępy dziecka. */
@@ -100,6 +121,8 @@ export function earnedAccessories(s: AccessoryProgress): MascotAccessory[] {
   if (s.learnedSyllables.length >= 10) list.push('scarf')
   if (s.learnedWords.length >= 8) list.push('hat')
   if (s.learnedEnglishWords.length >= 10) list.push('crown')
+  if (s.tracedLetters.length >= 10) list.push('pencil')
+  if (s.learnedReadingWords.length + s.learnedSentences.length >= 25) list.push('book')
   return list
 }
 

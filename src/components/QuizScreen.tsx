@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { levelInfo, type Level } from '../data/levels'
-import { ACCESSORY_NAMES, ROUND_LENGTH, type Quiz } from '../quiz/useQuiz'
+import { ROUND_LENGTH, type Quiz } from '../quiz/useQuiz'
 import { useEarnedAccessories } from '../store/progress'
 import { LevelHeader } from './LevelHeader'
-import { Mascot } from './Mascot'
+import { Mascot, giftText } from './Mascot'
 
 /** Gwiazdki rundy: ⭐ za pierwszym razem, zielone kółko za dobrą odpowiedź po pomyłce. */
 function RoundStars({ results }: { results: boolean[] }) {
@@ -41,7 +41,7 @@ function RoundSummary({ quiz, onBack }: { quiz: Quiz; onBack: () => void }) {
       </p>
       {quiz.newAccessories.map((a) => (
         <p key={a} className="rounded-full bg-sun/25 border-2 border-sun px-6 py-2 text-xl font-bold text-amber-900">
-          Sówka dostała {ACCESSORY_NAMES[a]}! 🎁
+          {giftText(a)} 🎁
         </p>
       ))}
       <div className="flex flex-wrap justify-center gap-4">

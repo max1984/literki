@@ -1,7 +1,19 @@
 import { motion } from 'framer-motion'
 
 export type MascotMood = 'idle' | 'happy' | 'excited'
-export type MascotAccessory = 'glasses' | 'scarf' | 'hat' | 'crown'
+export type MascotAccessory = 'glasses' | 'scarf' | 'hat' | 'crown' | 'pencil' | 'book'
+
+const ACCESSORY_NAMES: Record<MascotAccessory, string> = {
+  glasses: 'okulary',
+  scarf: 'szalik',
+  hat: 'czapkę',
+  crown: 'koronę',
+  pencil: 'ołówek',
+  book: 'książkę',
+}
+
+// oxlint-disable-next-line react/only-export-components
+export const giftText = (accessory: MascotAccessory) => `Sówka dostała ${ACCESSORY_NAMES[accessory]}!`
 
 const BOUNCE = {
   idle: { y: [0, -6, 0] },
@@ -105,6 +117,19 @@ export function Mascot({
           <path d="M44 37 Q70 18 96 37 Z" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
           <rect x="40" y="34" width="60" height="8" rx="4" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
           <circle cx="70" cy="18" r="6" fill="#fb7185" />
+        </g>
+      )}
+      {has('pencil') && (
+        <g data-accessory="pencil" transform="rotate(20 120 88)">
+          <rect x="115" y="62" width="10" height="38" fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
+          <rect x="115" y="56" width="10" height="7" rx="2" fill="#fb7185" stroke="#e11d48" strokeWidth="1.5" />
+          <path d="M115 100 L120 111 L125 100 Z" fill="#f7ebd8" stroke="#d97706" strokeWidth="1.5" strokeLinejoin="round" />
+        </g>
+      )}
+      {has('book') && (
+        <g data-accessory="book">
+          <path d="M4 84 L20 89 L36 84 V108 L20 113 L4 108 Z" fill="#a78bfa" stroke="#6d28d9" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M20 89 V113 M8 92 L16 94.5 M8 98 L16 100.5 M24 94.5 L32 92 M24 100.5 L32 98" stroke="#6d28d9" strokeWidth="1.5" strokeLinecap="round" fill="none" />
         </g>
       )}
       {has('crown') && (

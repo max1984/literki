@@ -8,9 +8,12 @@ const { default: App } = await import('./App')
 
 describe('nawigacja App', () => {
   beforeEach(() => {
+    // jsdom nie ma canvasu; pole do pisania ma się wtedy po prostu nie rysować.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     useProgress.setState({
       learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
       learnedReadingWords: [], learnedEnglishLetters: [], learnedDigraphWords: [], learnedForeignWords: {},
+      learnedAlphabet: [], learnedSentences: [], tracedLetters: [],
     })
   })
   afterEach(() => cleanup())
@@ -21,11 +24,14 @@ describe('nawigacja App', () => {
     await screen.findByText('Wybierz poziom')
 
     for (const [section, menuLabel, levelTitle] of [
-      ['Polski', 'Litery', 'Poziom 1 · Litery'],
-      ['Polski', 'Głoski i sylaby', 'Poziom 2 · Głoski i sylaby'],
-      ['Polski', 'Sylaby i wyrazy', 'Poziom 3 · Sylaby i wyrazy'],
-      ['Polski', 'Czytam sam!', 'Poziom 4 · Czytam sam!'],
-      ['Polski', 'Dwuznaki', 'Poziom 5 · Dwuznaki'],
+      ['Polski', 'Alfabet', 'Poziom 1 · Alfabet'],
+      ['Polski', 'Litery', 'Poziom 2 · Litery'],
+      ['Polski', 'Pisanie', 'Poziom 3 · Pisanie'],
+      ['Polski', 'Głoski i sylaby', 'Poziom 4 · Głoski i sylaby'],
+      ['Polski', 'Sylaby i wyrazy', 'Poziom 5 · Sylaby i wyrazy'],
+      ['Polski', 'Czytam sam!', 'Poziom 6 · Czytam sam!'],
+      ['Polski', 'Dwuznaki', 'Poziom 7 · Dwuznaki'],
+      ['Polski', 'Zdania', 'Poziom 8 · Zdania'],
       ['Angielski', 'ABC', 'Angielski · ABC'],
       ['Angielski', 'Słówka', 'Angielski · Słówka'],
       ['Włoski', 'Słówka', 'Włoski · Słówka'],

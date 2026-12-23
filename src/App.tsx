@@ -11,6 +11,9 @@ import { Level4English } from './components/Level4English'
 import { Level5Reading } from './components/Level5Reading'
 import { Level6EnglishABC } from './components/Level6EnglishABC'
 import { Level7Digraphs } from './components/Level7Digraphs'
+import { PolishAlphabet } from './components/PolishAlphabet'
+import { SentencesLevel } from './components/SentencesLevel'
+import { TraceLevel } from './components/TraceLevel'
 import { ForeignVocabulary } from './components/ForeignVocabulary'
 import { ForeignAlphabet } from './components/ForeignAlphabet'
 
@@ -75,6 +78,9 @@ function App() {
           <Screen onMount={placeScreen}>
             {screen === 'start' && <StartScreen onStart={start} />}
             {screen === 'menu' && <LevelMenu onSelect={openLevel} />}
+            {screen === 'levelabc' && <PolishAlphabet onBack={() => setScreen('menu')} />}
+            {screen === 'levelpisanie' && <TraceLevel onBack={() => setScreen('menu')} />}
+            {screen === 'levelzdania' && <SentencesLevel onBack={() => setScreen('menu')} />}
             {screen === 'level1' && <Level1Letters onBack={() => setScreen('menu')} />}
             {screen === 'level2' && <Level2Syllables onBack={() => setScreen('menu')} />}
             {screen === 'level3' && <Level3Words onBack={() => setScreen('menu')} />}

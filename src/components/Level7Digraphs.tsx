@@ -3,6 +3,7 @@ import { levelInfo } from '../data/levels'
 import { useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, tileState } from './AnswerTile'
+import { EmojiPicture } from './EmojiPicture'
 import { ListenButton } from './ListenButton'
 import { Praise, QuizScreen } from './QuizScreen'
 
@@ -37,7 +38,7 @@ export function Level7Digraphs({ onBack }: { onBack: () => void }) {
     <QuizScreen level={7} quiz={quiz} onBack={onBack}>
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-5">
-          <div className="text-7xl md:text-8xl" aria-hidden="true">{item.emoji}</div>
+          <div className="text-7xl md:text-8xl" aria-hidden="true"><EmojiPicture emoji={item.emoji} /></div>
           <ListenButton color={color} shadow={shadow} onClick={quiz.repeat} />
         </div>
         <p

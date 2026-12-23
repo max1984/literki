@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useSpeech, type SpeechPart } from '../audio/useSpeech'
-import type { MascotAccessory, MascotMood } from '../components/Mascot'
+import { giftText, type MascotAccessory, type MascotMood } from '../components/Mascot'
 import { pickNextEntry } from '../data/quiz'
 import { earnedAccessories, useProgress } from '../store/progress'
 
@@ -19,13 +19,6 @@ export const MISS_DELAY = 700
 export const PRAISE_MIN = 1600
 export const AFTER_PRAISE = 500
 const SHAKE_MS = 500
-
-export const ACCESSORY_NAMES: Record<MascotAccessory, string> = {
-  glasses: 'okulary',
-  scarf: 'szalik',
-  hat: 'czapkę',
-  crown: 'koronę',
-}
 
 export type Phase = 'question' | 'solved' | 'summary'
 
@@ -167,8 +160,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
   })
   const speakPraise = useEffectEvent((onEnd: () => void) => say(config.praise(question.item, question.data), onEnd))
   const speakSummary = useEffectEvent(() => {
-    const gift = newAccessories.map((a) => ` Sówka dostała ${ACCESSORY_NAMES[a]}!`).join('')
-    say({ key: 'round-done', text: `Brawo! Koniec rundy.${gift}` })
+    say({ key: 'round-done', text: ['Brawo! Koniec rundy.', ...newAccessories.map(giftText)].join(' ') })
   })
   const goNext = useEffectEvent(next)
 

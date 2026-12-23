@@ -26,6 +26,15 @@ describe('DIGRAPH_WORDS', () => {
     expect(new Set(DIGRAPH_WORDS.map((w) => w.emoji)).size).toBe(DIGRAPH_WORDS.length)
   })
 
+  it('„rz” nie stoi tam, gdzie słychać „sz” (po k, p, t i na końcu) ani po „d”', () => {
+    for (const w of DIGRAPH_WORDS) expect(w.word, w.word).not.toMatch(/[kptd]rz|rz$/)
+  })
+
+  it('w pierwszej piętnastce są wszystkie dwuznaki po równo', () => {
+    const first = DIGRAPH_WORDS.slice(0, 15)
+    for (const d of DIGRAPHS) expect(first.filter((w) => w.digraph === d), d).toHaveLength(3)
+  })
+
   it('splitAtDigraph rozcina wyraz wokół dwuznaku', () => {
     expect(splitAtDigraph({ word: 'chleb', digraph: 'ch', emoji: '' })).toEqual({ before: '', after: 'leb' })
     expect(splitAtDigraph({ word: 'kapelusz', digraph: 'sz', emoji: '' })).toEqual({ before: 'kapelu', after: '' })

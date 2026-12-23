@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { useProgress, useEarnedAccessories } from './progress'
+import { earnedAccessories, useProgress, useEarnedAccessories } from './progress'
 
 const reset = () =>
   useProgress.setState({
     learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
-    learnedReadingWords: [], learnedEnglishLetters: [],
+    learnedReadingWords: [], learnedEnglishLetters: [], learnedSentences: [], tracedLetters: [],
   })
 
 const range = (n: number, prefix: string) => Array.from({ length: n }, (_, i) => `${prefix}${i}`)
@@ -50,5 +50,12 @@ describe('useEarnedAccessories', () => {
 
     useProgress.setState({ learnedLetters: range(10, 'l'), learnedWords: range(8, 'w') })
     expect(renderHook(() => useEarnedAccessories()).result.current).toEqual(['glasses', 'scarf', 'hat', 'crown'])
+  })
+
+  it('gives a pencil for writing and a book for reading words and sentences together', () => {
+    useProgress.setState({ tracedLetters: range(10, 't'), learnedReadingWords: range(20, 'r'), learnedSentences: range(4, 's') })
+    expect(earnedAccessories(useProgress.getState())).toEqual(['pencil'])
+    useProgress.setState({ learnedSentences: range(5, 's') })
+    expect(earnedAccessories(useProgress.getState())).toEqual(['pencil', 'book'])
   })
 })

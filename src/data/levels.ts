@@ -1,7 +1,7 @@
 import { FOREIGN_LANGUAGES } from './languages'
 
 /** Identyfikator ekranu ćwiczenia (liczby: poziomy polskie i angielskie, kody: kolejne języki). */
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc'
+export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie'
 
 export interface LevelCard {
   id: Level
@@ -25,11 +25,14 @@ export const SECTIONS: Section[] = [
     name: 'Polski',
     flag: '🇵🇱',
     levels: [
-      { id: 1, label: 'Litery', subtitle: 'Poznaj alfabet', emoji: '🔤', color: 'var(--color-sky-dark)', shadow: '#0369a1' },
+      { id: 'abc', label: 'Alfabet', subtitle: 'Litery po kolei: a jak auto', emoji: '🔤', color: '#0e7490', shadow: '#164e63' },
+      { id: 1, label: 'Litery', subtitle: 'Posłuchaj i znajdź literę', emoji: '👂', color: 'var(--color-sky-dark)', shadow: '#0369a1' },
+      { id: 'pisanie', label: 'Pisanie', subtitle: 'Napisz literę palcem', emoji: '✍️', color: '#c2410c', shadow: '#7c2d12' },
       { id: 2, label: 'Głoski i sylaby', subtitle: 'Łącz litery w sylaby', emoji: '🧩', color: 'var(--color-sun-dark)', shadow: '#b45309' },
       { id: 3, label: 'Sylaby i wyrazy', subtitle: 'Układaj całe słowa', emoji: '📖', color: 'var(--color-leaf-dark)', shadow: '#15803d' },
       { id: 5, label: 'Czytam sam!', subtitle: 'Przeczytaj wyraz i wybierz obrazek', emoji: '👀', color: '#7e22ce', shadow: '#581c87' },
       { id: 7, label: 'Dwuznaki', subtitle: 'ch, sz, cz, rz, dz', emoji: '🔡', color: '#be185d', shadow: '#831843' },
+      { id: 'zdania', label: 'Zdania', subtitle: 'Przeczytaj zdanie i wybierz obrazek', emoji: '💬', color: '#4338ca', shadow: '#312e81' },
     ],
   },
   {
