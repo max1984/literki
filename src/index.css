@@ -91,7 +91,8 @@ button {
 .owl-look,
 .owl-wave,
 .owl-flap-left,
-.owl-flap-right {
+.owl-flap-right,
+.owl-balloon {
   transform-box: view-box;
 }
 .owl-breathe {
@@ -117,6 +118,14 @@ button {
 .owl-flap-right {
   transform-origin: 150px 104px;
   animation: owl-flap-right 0.32s ease-in-out 5 alternate;
+}
+.owl-balloon {
+  transform-origin: 170px 150px;
+  animation: owl-balloon 3.6s ease-in-out infinite;
+}
+@keyframes owl-balloon {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
 }
 @keyframes owl-breathe {
   50% { transform: scale(1.012, 0.985); }
@@ -201,7 +210,8 @@ button {
   .owl-blink,
   .owl-look,
   .owl-flap-left,
-  .owl-flap-right {
+  .owl-flap-right,
+  .owl-balloon {
     animation: none;
   }
   .owl-wave {

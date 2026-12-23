@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 
 export type MascotMood = 'idle' | 'happy' | 'excited'
 export type MascotAccessory = 'glasses' | 'scarf' | 'hat' | 'crown' | 'pencil' | 'book'
+  | 'cape' | 'balloon' | 'boots' | 'medal' | 'teddy' | 'rainbow'
 
 const ACCESSORY_NAMES: Record<MascotAccessory, string> = {
   glasses: 'okulary',
@@ -11,6 +12,12 @@ const ACCESSORY_NAMES: Record<MascotAccessory, string> = {
   crown: 'koronę',
   pencil: 'ołówek',
   book: 'książkę',
+  cape: 'pelerynę',
+  balloon: 'balonik',
+  boots: 'kalosze',
+  medal: 'medal',
+  teddy: 'pluszowego misia',
+  rainbow: 'tęczę',
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -23,6 +30,8 @@ const BOUNCE = {
 }
 
 const TOES = [-9, 0, 9]
+
+const RAINBOW = ['#fb7185', '#fb923c', '#fcd34d', '#4ade80', '#38bdf8', '#a78bfa']
 
 /**
  * Sówka-przewodnik: ilustracja SVG z dodatkami za postępy. Oddycha i mruga sama, przy radości podskakuje
@@ -89,7 +98,23 @@ export function Mascot({
         </clipPath>
       </defs>
 
+      {has('rainbow') && (
+        <g data-accessory="rainbow" fill="none" strokeWidth="7.5" opacity="0.9">
+          {RAINBOW.map((color, i) => {
+            const r = 124 - i * 7
+            return <path key={color} d={`M${100 - r} 190V126A${r} ${r} 0 0 1 ${100 + r} 126V190`} stroke={color} />
+          })}
+        </g>
+      )}
+
       <ellipse cx="100" cy="190" rx="50" ry="7" fill="#0f172a" opacity="0.13" />
+
+      {has('cape') && (
+        <g data-accessory="cape" strokeLinejoin="round">
+          <path d="M58 104C30 122 14 156 6 184Q20 192 34 184Q50 194 66 186Q83 194 100 186Q117 194 134 186Q150 194 166 184Q180 192 194 184C186 156 170 122 142 104Z" fill="#7c3aed" stroke="#5b21b6" strokeWidth="2" />
+          <path d="M44 124C34 142 28 160 24 180M156 124C166 142 172 160 176 180" fill="none" stroke="#a78bfa" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )}
 
       {/* łapki */}
       {[78, 122].map((x) => (
@@ -99,6 +124,27 @@ export function Mascot({
           ))}
         </g>
       ))}
+
+      {has('boots') && (
+        <g data-accessory="boots" stroke="#a16207" strokeWidth="2" strokeLinejoin="round">
+          {['', 'matrix(-1 0 0 1 200 0)'].map((side) => (
+            <g key={side} transform={side}>
+              <path d="M66 166H92V188Q92 193 87 193H62Q54 193 55 186Q57 180 66 179Z" fill="#facc15" />
+              <path d="M66 172H92" stroke="#fef08a" strokeWidth="5" />
+              <path d="M56 190H91" stroke="#ca8a04" strokeWidth="3.5" strokeLinecap="round" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {has('balloon') && (
+        <g data-accessory="balloon" className="owl-balloon">
+          <path d="M202 34Q194 70 186 96T170 150" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" />
+          <path d="M198 41L202 32L207 41Z" fill="#e11d48" />
+          <path d="M202 34C186 24 178 8 180 -8C182 -24 192 -32 203 -32C215 -32 225 -23 226 -8C227 9 218 25 202 34Z" fill="#fb7185" stroke="#e11d48" strokeWidth="2" />
+          <path d="M189 -8Q190 -20 199 -23" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" opacity="0.75" />
+        </g>
+      )}
 
       <g className="owl-breathe">
         {/* uszy z pędzelkami */}
@@ -167,6 +213,14 @@ export function Mascot({
         <path d="M100 91C108 91 112 97 110 102C108 108 104 112 100 115C96 112 92 108 90 102C88 97 92 91 100 91Z" fill={fill('beak')} stroke="#c96a0c" strokeWidth="1.5" />
         <path d="M96 96Q98 94 101 94" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.75" />
 
+        {has('medal') && (
+          <g data-accessory="medal" strokeLinejoin="round">
+            <path d="M84 118L95 146H105L116 118Z" fill="#38bdf8" stroke="#0369a1" strokeWidth="2" />
+            <path d="M96 118L99 144H101L104 118Z" fill="#fff" />
+            <circle cx="100" cy="156" r="14" fill="#fbbf24" stroke="#b45309" strokeWidth="2.5" />
+            <path d="M100 146.5L102.9 152.4L109.4 153.3L104.7 157.9L105.8 164.4L100 161.3L94.2 164.4L95.3 157.9L90.6 153.3L97.1 152.4Z" fill="#fff7d6" />
+          </g>
+        )}
         {has('scarf') && (
           <g data-accessory="scarf" stroke="#be123c" strokeWidth="2" strokeLinejoin="round">
             <path d="M66 130L56 168L78 172L84 134Z" fill="#fb7185" />
@@ -226,6 +280,25 @@ export function Mascot({
           <path d="M2 153Q20 148 36 159V190Q20 180 2 184Z" fill="#fffaf0" />
           <path d="M70 153Q52 148 36 159V190Q52 180 70 184Z" fill="#fffaf0" />
           <path d="M9 162Q20 160 29 165M9 171Q20 169 29 174M63 162Q52 160 43 165M63 171Q52 169 43 174" fill="none" stroke="#c4b5fd" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+
+      {has('teddy') && (
+        <g data-accessory="teddy" stroke="#9a5b2a" strokeWidth="2">
+          <ellipse cx="162" cy="193" rx="8" ry="6" fill="#d9975f" />
+          <ellipse cx="186" cy="193" rx="8" ry="6" fill="#d9975f" />
+          <ellipse cx="174" cy="183" rx="15" ry="14" fill="#d9975f" />
+          <ellipse cx="174" cy="185" rx="8.5" ry="8.5" fill="#fbe3c2" stroke="none" />
+          <circle cx="160" cy="149" r="6.5" fill="#d9975f" />
+          <circle cx="188" cy="149" r="6.5" fill="#d9975f" />
+          <circle cx="174" cy="159" r="16" fill="#d9975f" />
+          <ellipse cx="174" cy="165" rx="8" ry="6" fill="#fbe3c2" stroke="none" />
+          <g fill="#3b2413" stroke="none">
+            <circle cx="167.5" cy="157" r="2.2" />
+            <circle cx="180.5" cy="157" r="2.2" />
+            <ellipse cx="174" cy="162.5" rx="2.8" ry="2" />
+          </g>
+          <path d="M165 174L174 177L183 174V183L174 179L165 183Z" fill="#38bdf8" stroke="#0369a1" strokeWidth="1.5" strokeLinejoin="round" />
         </g>
       )}
     </motion.svg>

@@ -119,9 +119,24 @@ type AccessoryProgress = Pick<
   | 'learnedWords'
   | 'learnedEnglishWords'
   | 'learnedReadingWords'
+  | 'learnedDigraphWords'
+  | 'learnedForeignWords'
   | 'learnedSentences'
   | 'tracedLetters'
 >
+
+/** Nagrody za wszystko razem, gdy skończą się te z pojedynczych poziomów. */
+const MILESTONES: [number, MascotAccessory][] = [
+  [100, 'cape'], [150, 'balloon'], [200, 'boots'], [300, 'medal'], [450, 'teddy'], [650, 'rainbow'],
+]
+
+/** Ile rzeczy dziecko umie. Bez alfabetów „po kolei”: tam litery się tylko ogląda. */
+function learnedCount(s: AccessoryProgress): number {
+  return [
+    s.learnedLetters, s.learnedSyllables, s.learnedWords, s.learnedEnglishWords, s.learnedReadingWords,
+    s.learnedDigraphWords, s.learnedSentences, s.tracedLetters, ...Object.values(s.learnedForeignWords),
+  ].reduce((sum, list) => sum + list.length, 0)
+}
 
 /** Dodatki sówki odblokowane przez dotychczasowe postępy dziecka. */
 export function earnedAccessories(s: AccessoryProgress): MascotAccessory[] {
@@ -132,6 +147,8 @@ export function earnedAccessories(s: AccessoryProgress): MascotAccessory[] {
   if (s.learnedEnglishWords.length >= 10) list.push('crown')
   if (s.tracedLetters.length >= 10) list.push('pencil')
   if (s.learnedReadingWords.length + s.learnedSentences.length >= 25) list.push('book')
+  const learned = learnedCount(s)
+  for (const [goal, accessory] of MILESTONES) if (learned >= goal) list.push(accessory)
   return list
 }
 

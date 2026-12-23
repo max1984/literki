@@ -16,6 +16,13 @@ export function LevelHeader({
   onMascot?: () => void
 }) {
   const accessories = useEarnedAccessories()
+  // Korona na czapce i balonik wystają ponad sówkę, a w poziomie nagłówek jest tuż przy krawędzi ekranu.
+  const tall = accessories.includes('balloon') || (accessories.includes('crown') && accessories.includes('hat'))
+  const mascot = (
+    <span className={`block ${tall ? 'pt-3' : ''}`}>
+      <Mascot mood={mood} size={tall ? 62 : 74} accessories={accessories} />
+    </span>
+  )
 
   return (
     <div className="flex items-center justify-between w-full max-w-3xl mx-auto gap-3">
@@ -35,10 +42,10 @@ export function LevelHeader({
       </h1>
       {onMascot ? (
         <button type="button" onClick={onMascot} aria-label="Sówka: powtórz" className="cursor-pointer">
-          <Mascot mood={mood} size={74} accessories={accessories} />
+          {mascot}
         </button>
       ) : (
-        <Mascot mood={mood} size={74} accessories={accessories} />
+        mascot
       )}
     </div>
   )

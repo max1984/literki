@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import { levelCounts } from './counts'
 import { earnedAccessories, useProgress, useEarnedAccessories } from './progress'
 
 const reset = () =>
@@ -57,5 +58,26 @@ describe('useEarnedAccessories', () => {
     expect(earnedAccessories(useProgress.getState())).toEqual(['pencil'])
     useProgress.setState({ learnedSentences: range(5, 's') })
     expect(earnedAccessories(useProgress.getState())).toEqual(['pencil', 'book'])
+  })
+
+  it('goes on rewarding everything learned together, long after the single levels run out of gifts', () => {
+    const milestones = () => earnedAccessories(useProgress.getState()).slice(1)
+    useProgress.setState({ learnedReadingWords: range(60, 'r'), learnedForeignWords: { it: range(39, 'i') } })
+    expect(milestones()).toEqual([])
+    useProgress.setState({ learnedDigraphWords: ['szafa'] })
+    expect(milestones()).toEqual(['cape'])
+    useProgress.setState({ learnedReadingWords: range(610, 'r') })
+    expect(milestones()).toEqual(['cape', 'balloon', 'boots', 'medal', 'teddy', 'rainbow'])
+  })
+
+  it('does not count letters that were only looked at', () => {
+    useProgress.setState({ learnedAlphabet: range(60, 'a'), learnedForeignLetters: { ja: range(60, 'j') } })
+    expect(earnedAccessories(useProgress.getState())).toEqual([])
+  })
+
+  it('keeps the last gift within reach', () => {
+    const counts = levelCounts(useProgress.getState())
+    const learnable = ([1, 2, 3, 4, 5, 7, 'zdania', 'pisanie', 'it', 'ja', 'ko'] as const).reduce((n, l) => n + counts[l].total, 0)
+    expect(learnable).toBeGreaterThan(650)
   })
 })
