@@ -15,7 +15,9 @@ export interface LetterEntry {
   /** Kilka przykładów; quiz losuje jeden przy każdym pytaniu, żeby dziecko
    * kojarzyło literę z głoską, a nie z jednym obrazkiem. Litera w przykładzie
    * musi brzmieć jak ona sama: bez dwuznaków (cz, sz, rz, ch, dz) i bez
-   * zmiękczeń przez "i" (ni = ń, si = ś, ci = ć, zi = ź) — pilnują tego testy. */
+   * zmiękczeń przez "i" (ni = ń, si = ś, ci = ć, zi = ź) — pilnują tego testy.
+   * „ą” i „ę” tylko przed w, s, z, ż, ś: przed innymi głoskami słychać „om”,
+   * „en” (ząb = zomp, ręka = renka). */
   examples: LetterExample[]
   /** Jak TTS ma WYMÓWIĆ nazwę litery (tylko audio — na ekranie zawsze widać
    * `char`). Litery, które nigdy nie zaczynają polskiego słowa (ą/ę/ń/y),
@@ -31,13 +33,13 @@ export interface LetterEntry {
 // jednostkami głoskowymi, nie osobnymi literami alfabetu).
 export const ALPHABET: LetterEntry[] = [
   { char: 'a', upper: 'A', examples: [{ word: 'auto', highlightIndex: 0, emoji: '🚗' }, { word: 'arbuz', highlightIndex: 0, emoji: '🍉' }, { word: 'ananas', highlightIndex: 0, emoji: '🍍' }, { word: 'aparat', highlightIndex: 0, emoji: '📷' }] },
-  { char: 'ą', upper: 'Ą', examples: [{ word: 'wąż', highlightIndex: 1, emoji: '🐍' }, { word: 'ząb', highlightIndex: 1, emoji: '🦷' }, { word: 'pająk', highlightIndex: 3, emoji: '🕷️' }, { word: 'dąb', highlightIndex: 1, emoji: '🌳' }] },
+  { char: 'ą', upper: 'Ą', examples: [{ word: 'wąż', highlightIndex: 1, emoji: '🐍' }, { word: 'książka', highlightIndex: 3, emoji: '📖' }, { word: 'gąsienica', highlightIndex: 1, emoji: '🐛' }, { word: 'wstążka', highlightIndex: 3, emoji: '🎀' }] },
   { char: 'b', upper: 'B', examples: [{ word: 'balon', highlightIndex: 0, emoji: '🎈' }, { word: 'banan', highlightIndex: 0, emoji: '🍌' }, { word: 'biedronka', highlightIndex: 0, emoji: '🐞' }, { word: 'bałwan', highlightIndex: 0, emoji: '⛄' }] },
   { char: 'c', upper: 'C', examples: [{ word: 'cytryna', highlightIndex: 0, emoji: '🍋' }, { word: 'cebula', highlightIndex: 0, emoji: '🧅' }, { word: 'cukierek', highlightIndex: 0, emoji: '🍬' }, { word: 'cyrk', highlightIndex: 0, emoji: '🎪' }] },
   { char: 'ć', upper: 'Ć', examples: [{ word: 'kość', highlightIndex: 3, emoji: '🦴' }, { word: 'liść', highlightIndex: 3, emoji: '🍃' }, { word: 'pięć', highlightIndex: 3, emoji: '5️⃣' }, { word: 'nić', highlightIndex: 2, emoji: '🧵' }] },
   { char: 'd', upper: 'D', examples: [{ word: 'domek', highlightIndex: 0, emoji: '🏠' }, { word: 'dinozaur', highlightIndex: 0, emoji: '🦕' }, { word: 'delfin', highlightIndex: 0, emoji: '🐬' }, { word: 'dynia', highlightIndex: 0, emoji: '🎃' }] },
-  { char: 'e', upper: 'E', examples: [{ word: 'emu', highlightIndex: 0, emoji: '🦤' }, { word: 'elf', highlightIndex: 0, emoji: '🧝' }, { word: 'ekran', highlightIndex: 0, emoji: '🖥️' }, { word: 'ekierka', highlightIndex: 0, emoji: '📐' }] },
-  { char: 'ę', upper: 'Ę', examples: [{ word: 'ręka', highlightIndex: 1, emoji: '🖐️' }, { word: 'pędzel', highlightIndex: 1, emoji: '🖌️' }, { word: 'księżyc', highlightIndex: 3, emoji: '🌙' }, { word: 'mięso', highlightIndex: 2, emoji: '🥩' }] },
+  { char: 'e', upper: 'E', examples: [{ word: 'elf', highlightIndex: 0, emoji: '🧝' }, { word: 'ekran', highlightIndex: 0, emoji: '🖥️' }, { word: 'ekierka', highlightIndex: 0, emoji: '📐' }, { word: 'medal', highlightIndex: 1, emoji: '🏅' }] },
+  { char: 'ę', upper: 'Ę', examples: [{ word: 'mięso', highlightIndex: 2, emoji: '🥩' }, { word: 'księżyc', highlightIndex: 3, emoji: '🌙' }, { word: 'język', highlightIndex: 1, emoji: '👅' }, { word: 'pięść', highlightIndex: 2, emoji: '👊' }] },
   { char: 'f', upper: 'F', examples: [{ word: 'flaga', highlightIndex: 0, emoji: '🚩' }, { word: 'foka', highlightIndex: 0, emoji: '🦭' }, { word: 'farby', highlightIndex: 0, emoji: '🎨' }, { word: 'fortepian', highlightIndex: 0, emoji: '🎹' }] },
   { char: 'g', upper: 'G', examples: [{ word: 'gwiazda', highlightIndex: 0, emoji: '⭐' }, { word: 'gitara', highlightIndex: 0, emoji: '🎸' }, { word: 'grzyb', highlightIndex: 0, emoji: '🍄' }, { word: 'gruszka', highlightIndex: 0, emoji: '🍐' }] },
   { char: 'h', upper: 'H', examples: [{ word: 'helikopter', highlightIndex: 0, emoji: '🚁' }, { word: 'hamburger', highlightIndex: 0, emoji: '🍔' }, { word: 'hipopotam', highlightIndex: 0, emoji: '🦛' }, { word: 'herbata', highlightIndex: 0, emoji: '🍵' }] },
@@ -58,9 +60,9 @@ export const ALPHABET: LetterEntry[] = [
   { char: 't', upper: 'T', examples: [{ word: 'tygrys', highlightIndex: 0, emoji: '🐯' }, { word: 'telefon', highlightIndex: 0, emoji: '📱' }, { word: 'truskawka', highlightIndex: 0, emoji: '🍓' }, { word: 'traktor', highlightIndex: 0, emoji: '🚜' }] },
   { char: 'u', upper: 'U', examples: [{ word: 'ucho', highlightIndex: 0, emoji: '👂' }, { word: 'ufo', highlightIndex: 0, emoji: '🛸' }, { word: 'usta', highlightIndex: 0, emoji: '👄' }, { word: 'uśmiech', highlightIndex: 0, emoji: '😀' }] },
   { char: 'w', upper: 'W', examples: [{ word: 'woda', highlightIndex: 0, emoji: '💧' }, { word: 'wieloryb', highlightIndex: 0, emoji: '🐋' }, { word: 'wiewiórka', highlightIndex: 0, emoji: '🐿️' }, { word: 'wilk', highlightIndex: 0, emoji: '🐺' }], ttsName: 'wu' },
-  { char: 'y', upper: 'Y', examples: [{ word: 'ryba', highlightIndex: 1, emoji: '🐟' }, { word: 'mysz', highlightIndex: 1, emoji: '🐭' }, { word: 'buty', highlightIndex: 3, emoji: '👢👢' }, { word: 'dym', highlightIndex: 1, emoji: '💨' }], ttsName: 'igrek' },
-  { char: 'z', upper: 'Z', examples: [{ word: 'zebra', highlightIndex: 0, emoji: '🦓' }, { word: 'zamek', highlightIndex: 0, emoji: '🏰' }, { word: 'zegar', highlightIndex: 0, emoji: '🕰️' }, { word: 'zając', highlightIndex: 0, emoji: '🐰' }], ttsName: 'zet' },
-  { char: 'ź', upper: 'Ź', examples: [{ word: 'źrebak', highlightIndex: 0, emoji: '🐴' }, { word: 'źdźbło', highlightIndex: 0, emoji: '🌾' }, { word: 'źródło', highlightIndex: 0, emoji: '⛲' }, { word: 'buźka', highlightIndex: 2, emoji: '😘' }] },
+  { char: 'y', upper: 'Y', examples: [{ word: 'ryba', highlightIndex: 1, emoji: '🐟' }, { word: 'mysz', highlightIndex: 1, emoji: '🐭' }, { word: 'buty', highlightIndex: 3, emoji: '👢👢' }, { word: 'motyl', highlightIndex: 3, emoji: '🦋' }], ttsName: 'igrek' },
+  { char: 'z', upper: 'Z', examples: [{ word: 'zebra', highlightIndex: 0, emoji: '🦓' }, { word: 'zamek', highlightIndex: 0, emoji: '🏰' }, { word: 'zegar', highlightIndex: 0, emoji: '🕰️' }, { word: 'zupa', highlightIndex: 0, emoji: '🍲' }], ttsName: 'zet' },
+  { char: 'ź', upper: 'Ź', examples: [{ word: 'źrebak', highlightIndex: 0, emoji: '🐴' }, { word: 'buźka', highlightIndex: 2, emoji: '😘' }, { word: 'rzeźba', highlightIndex: 3, emoji: '🗿' }] },
   { char: 'ż', upper: 'Ż', examples: [{ word: 'żaba', highlightIndex: 0, emoji: '🐸' }, { word: 'żyrafa', highlightIndex: 0, emoji: '🦒' }, { word: 'żółw', highlightIndex: 0, emoji: '🐢' }, { word: 'żołnierz', highlightIndex: 0, emoji: '💂' }] },
 ]
 

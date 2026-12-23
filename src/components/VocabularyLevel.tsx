@@ -1,7 +1,7 @@
 import { pickVocabDistractors, type VocabEntry } from '../data/languages'
 import { levelInfo, type Level } from '../data/levels'
 import { shuffle } from '../data/quiz'
-import { useQuiz } from '../quiz/useQuiz'
+import { LOOKING_FOR, useQuiz } from '../quiz/useQuiz'
 import { AnswerTile, tileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
 import { ListenButton } from './ListenButton'
@@ -33,10 +33,16 @@ export function VocabularyLevel({ level, words, voice, audioPrefix, learned, mar
     keyOf,
     learned,
     mark: markLearned,
+    quizKey: audioPrefix,
     window: 12,
     build: (entry) => shuffle([entry, ...pickVocabDistractors(words, entry.word, 3)]),
     intro: 'Posłuchaj i wybierz obrazek.',
     prompt: spoken,
+    afterMiss: (entry, options, answer) => [
+      ...options.filter((o) => o.word === answer).flatMap(spoken),
+      LOOKING_FOR,
+      ...spoken(entry),
+    ],
     praise: spoken,
   })
   const { item, data: options } = quiz

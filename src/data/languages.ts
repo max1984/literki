@@ -96,6 +96,12 @@ export const CATEGORY_EMOJI: Record<string, string[]> = {
   '⚽': ['🏀', '🎾'],
   '🚗': ['🚕', '🚒', '🚑'],
   '🍬': ['🍭', '🍫', '🍪'],
+  // Na obrazku deszczu jest chmura, na fali woda, a miś też jest niedźwiedziem.
+  '🌧️': ['☁️', '💧'],
+  '💧': ['🌊'],
+  '🐻': ['🧸'],
+  '⛵': ['🚢'],
+  '🚲': ['🏍️'],
 }
 
 /** Obrazki, których nie można pokazać obok `emoji` (jego kategoria albo jej przykłady). */

@@ -1,59 +1,54 @@
-import { ALPHABET } from '../data/alphabet'
-import { LONG_WORDS, WORDS, SYLLABLE_PARTS } from '../data/words'
-import { READING_WORDS } from '../data/reading'
-import { ENGLISH_WORDS, ENGLISH_ALPHABET } from '../data/english'
-import { DIGRAPH_WORDS } from '../data/digraphs'
-import { SENTENCES } from '../data/sentences'
-import { FOREIGN_LANGUAGES } from '../data/languages'
-import { HANGUL, HIRAGANA } from '../data/scripts'
-import { SECTIONS, type Level } from '../data/levels'
+import { motion } from 'framer-motion'
+import { SECTIONS, levelInfo, type Level } from '../data/levels'
+import { levelCounts, nextLevel, starCount } from '../store/counts'
 import { useProgress, useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
 
-export function LevelMenu({ onSelect }: { onSelect: (level: Level) => void }) {
-  const learnedLetters = useProgress((s) => s.learnedLetters.length)
-  const learnedSyllables = useProgress((s) => s.learnedSyllables.length)
-  const learnedWords = useProgress((s) => s.learnedWords.length)
-  const learnedEnglish = useProgress((s) => s.learnedEnglishWords.length)
-  const learnedReading = useProgress((s) => s.learnedReadingWords.length)
-  const learnedEnglishLetters = useProgress((s) => s.learnedEnglishLetters.length)
-  const learnedDigraphs = useProgress((s) => s.learnedDigraphWords.length)
-  const learnedAlphabet = useProgress((s) => s.learnedAlphabet.length)
-  const learnedSentences = useProgress((s) => s.learnedSentences.length)
-  const traced = useProgress((s) => s.tracedLetters.length)
-  const learnedForeign = useProgress((s) => s.learnedForeignWords)
-  const learnedForeignLetters = useProgress((s) => s.learnedForeignLetters)
+export function LevelMenu({
+  last,
+  onSelect,
+  onHelp,
+}: {
+  /** Poziom, z którego dziecko właśnie wróciło. */
+  last?: Level
+  onSelect: (level: Level) => void
+  /** Tapnięcie w sówkę: mówi, co zrobić. */
+  onHelp: () => void
+}) {
+  const progress = useProgress()
   const accessories = useEarnedAccessories()
-
-  const foreignCount = (code: string) => learnedForeign[code]?.length ?? 0
-  const counts: Record<Level, { learned: number; total: number }> = {
-    1: { learned: learnedLetters, total: ALPHABET.length },
-    2: { learned: learnedSyllables, total: SYLLABLE_PARTS.length },
-    3: { learned: learnedWords, total: WORDS.length + LONG_WORDS.length },
-    4: { learned: learnedEnglish, total: ENGLISH_WORDS.length },
-    5: { learned: learnedReading, total: READING_WORDS.length },
-    6: { learned: learnedEnglishLetters, total: ENGLISH_ALPHABET.length },
-    7: { learned: learnedDigraphs, total: DIGRAPH_WORDS.length },
-    it: { learned: foreignCount('it'), total: Object.keys(FOREIGN_LANGUAGES[0].words).length },
-    ja: { learned: foreignCount('ja'), total: Object.keys(FOREIGN_LANGUAGES[1].words).length },
-    ko: { learned: foreignCount('ko'), total: Object.keys(FOREIGN_LANGUAGES[2].words).length },
-    abc: { learned: learnedAlphabet, total: ALPHABET.length },
-    zdania: { learned: learnedSentences, total: SENTENCES.length },
-    pisanie: { learned: traced, total: ALPHABET.length * 2 },
-    'ja-abc': { learned: learnedForeignLetters?.ja?.length ?? 0, total: HIRAGANA.length },
-    'ko-abc': { learned: learnedForeignLetters?.ko?.length ?? 0, total: HANGUL.length },
-  }
-  const totalLearned = Object.values(counts).reduce((sum, c) => sum + c.learned, 0)
+  const counts = levelCounts(progress)
+  const next = levelInfo(nextLevel(counts, last))
 
   return (
     <div className="flex-1 flex flex-col items-center px-4 py-8">
       <div className="m-auto w-full max-w-4xl flex flex-col items-center gap-6">
         <div className="flex flex-col items-center gap-3">
-          <Mascot mood="idle" size={114} accessories={accessories} />
+          <button type="button" onClick={onHelp} aria-label="Sówka: co robić?" className="cursor-pointer">
+            <Mascot mood="idle" size={114} accessories={accessories} />
+          </button>
           <div className="inline-flex items-center gap-2 rounded-full bg-white/90 border-2 border-sun/60 px-4 py-1 text-sm font-bold text-amber-900 shadow-sm">
             <span>⭐</span>
-            <span>Zdobyte gwiazdki: {totalLearned}</span>
+            <span>Zdobyte gwiazdki: {starCount(progress)}</span>
           </div>
+          {/* Dziecko, które jeszcze nie czyta, nie wybierze poziomu z listy: jeden duży przycisk prowadzi je dalej. */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect(next.id)}
+            aria-label={`Graj: ${next.label}`}
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 1.4, repeat: Infinity }}
+            style={{ ['--toy-shadow' as string]: '#15803d' }}
+            className="toy-btn my-3 rounded-full bg-leaf-dark text-white pl-9 pr-11 py-5 flex items-center gap-5 cursor-pointer"
+          >
+            <svg viewBox="0 0 24 24" className="w-14 h-14 md:w-16 md:h-16" fill="currentColor" aria-hidden="true">
+              <path d="M6 4.6v14.8a1.6 1.6 0 0 0 2.4 1.4l12.4-7.4a1.6 1.6 0 0 0 0-2.8L8.4 3.2A1.6 1.6 0 0 0 6 4.6Z" />
+            </svg>
+            <span className="text-left">
+              <span className="block text-4xl md:text-5xl font-bold leading-tight">Graj!</span>
+              <span className="block text-lg md:text-xl font-bold text-white/90">{next.label}</span>
+            </span>
+          </motion.button>
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-800 text-center">Wybierz poziom</h2>
         </div>
 

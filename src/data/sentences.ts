@@ -49,7 +49,7 @@ const GROUPS: [Part, Part, string, Part, Part][] = [
   [['Czarodziej', '🧙'], ['Wampir', '🧛'], 'gotuje', ['zupę', '🍲'], ['jajko', '🥚']],
   [['Chłopiec', '👦'], ['Dziewczynka', '👧'], 'niesie', ['plecak', '🎒'], ['prezent', '🎁']],
   [['Policjant', '👮'], ['Żołnierz', '💂'], 'prowadzi', ['traktor', '🚜'], ['taksówkę', '🚕']],
-  [['Wróżka', '🧚'], ['Syrenka', '🧜'], 'szuka', ['gwiazdy', '⭐'], ['klucza', '🔑']],
+  [['Wróżka', '🧚'], ['Jednorożec', '🦄'], 'szuka', ['gwiazdy', '⭐'], ['klucza', '🔑']],
   [SLON, ['Hipopotam', '🦛'], 'kąpie się w', ['wannie', '🛁'], ['rzece', '🏞️']],
 ]
 

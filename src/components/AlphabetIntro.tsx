@@ -61,8 +61,8 @@ export function AlphabetIntro({
   const touched = useRef(false)
   const read = (e: IntroEntry) => {
     touched.current = true
-    onMark(e.key)
-    say({ key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice })
+    // Litera jest poznana dopiero, gdy dziecko wysłuchało jej do końca, a nie przeklikało strzałką.
+    say({ key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice }, () => onMark(e.key))
   }
 
   // Lektor sam czyta pierwszy znak: małe dziecko nie wie, że ma tapnąć przycisk.

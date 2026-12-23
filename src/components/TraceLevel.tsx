@@ -102,7 +102,7 @@ export function TraceLevel({ onBack }: { onBack: () => void }) {
           {letterPhrase(example, item.key)}
         </p>
 
-        <TracePad key={`${index}-${attempt}`} char={item.key} finished={status === 'done'} onResult={finish} />
+        <TracePad key={`${index}-${attempt}`} char={item.key} finished={status === 'done'} onResult={finish} onUnfinished={() => say({ key: 'trace-finish', text: 'Dokończ literę.' })} />
 
         <div className="flex items-center gap-3 sm:gap-4">
           <button type="button" onClick={() => go(index - 1)} aria-label="Poprzednia litera" style={plain} className={round}>

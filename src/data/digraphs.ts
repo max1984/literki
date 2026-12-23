@@ -64,7 +64,7 @@ const WORD_LIST: DigraphWord[] = [
   { word: 'warzywa', digraph: 'rz', emoji: '🥕🥦' },
   { word: 'rzeźba', digraph: 'rz', emoji: '🗿' },
   { word: 'żołnierze', digraph: 'rz', emoji: '💂💂' },
-  { word: 'grzmot', digraph: 'rz', emoji: '⚡' },
+  { word: 'dobrze', digraph: 'rz', emoji: '👍' },
   { word: 'dzwon', digraph: 'dz', emoji: '🔔' },
   { word: 'kukurydza', digraph: 'dz', emoji: '🌽' },
   { word: 'pieniądze', digraph: 'dz', emoji: '💰' },
@@ -83,6 +83,22 @@ export const DIGRAPH_WORDS: DigraphWord[] = WORD_LIST.map((entry) => ({
 }))
   .sort((a, b) => a.turn - b.turn)
   .map(({ entry }) => entry)
+
+/** Wyrazy, na których dziecko poznaje dwuznak przed pierwszym pytaniem. */
+export function digraphExamples(digraph: Digraph): DigraphWord[] {
+  return WORD_LIST.filter((w) => w.digraph === digraph).slice(0, 3)
+}
+
+/**
+ * Wyraz z tapniętym dwuznakiem zamiast właściwego („szleb”), żeby dziecko usłyszało
+ * pomyłkę. Na końcu wyrazu i przy głosce bezdźwięcznej „rz” brzmi jak „sz”, a „dz”
+ * jak „c”, więc tam nic by to nie dało: wtedy undefined.
+ */
+export function withWrongDigraph(entry: DigraphWord, wrong: string): string | undefined {
+  const { before, after } = splitAtDigraph(entry)
+  const audible = /^[aeiouyóąęlłmnrjwbdgzż]/.test(after) && !/[kptfsch]$/.test(before)
+  return audible ? before + wrong + after : undefined
+}
 
 /** Wyraz rozcięty wokół dwuznaku: „chleb” → { before: '', after: 'leb' }. */
 export function splitAtDigraph(entry: DigraphWord): { before: string; after: string } {

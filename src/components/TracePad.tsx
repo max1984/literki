@@ -1,8 +1,13 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent } from 'react'
 import { FIELD, fillGlyph, layoutGlyph, rasterize, type Glyph } from '../tracing/glyph'
-import { addStroke, createTrace, evaluate, type Trace, type TraceResult } from '../tracing/trace'
+import { addStroke, createTrace, evaluate, missingPixels, type Trace, type TraceResult } from '../tracing/trace'
 
 type Point = [number, number]
+
+/** Dotknięcie, które przesunie się o tyle, pisze. Oparta dłoń stoi w miejscu. */
+const PEN_MOVE = FIELD * 0.03
+/** Po tylu ms bez pisania niedokończona litera pokazuje, czego brakuje. */
+export const UNFINISHED_HINT = 3000
 
 /**
  * Pole z bladą literą, po której dziecko pisze palcem. Po każdym oderwaniu palca
@@ -12,17 +17,24 @@ export function TracePad({
   char,
   finished,
   onResult,
+  onUnfinished,
 }: {
   char: string
   finished: boolean
   onResult: (result: Exclude<TraceResult, 'unfinished'>) => void
+  /** Dziecko przestało pisać, a litera jest niedokończona. */
+  onUnfinished: () => void
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const glyphRef = useRef<Glyph | null>(null)
   const traceRef = useRef<Trace | null>(null)
   const strokes = useRef<Point[][]>([])
-  /** Palec, który pisze. Dłoń oparta na ekranie to inny wskaźnik i jest ignorowana. */
-  const pointer = useRef<number | null>(null)
+  /** Wszystkie dotknięcia na polu. `resting`: było na ekranie, gdy pisał kto inny, więc to dłoń. */
+  const touches = useRef(new Map<number, { start: Point; resting: boolean }>())
+  /** Dotknięcie, które pisze: pierwsze, które się ruszyło. */
+  const pen = useRef<number | null>(null)
+  const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const hinting = useRef(false)
   const reported = useRef(false)
 
   const draw = () => {
@@ -35,6 +47,12 @@ export function TracePad({
     ctx.setTransform(size / FIELD, 0, 0, size / FIELD, 0, 0)
     ctx.clearRect(0, 0, FIELD, FIELD)
     fillGlyph(ctx, glyph, '#cbd5e1')
+    const trace = traceRef.current
+    if (hinting.current && trace) {
+      ctx.fillStyle = '#f59e0b'
+      const { width } = trace.mask
+      for (const p of missingPixels(trace)) ctx.fillRect(p % width, Math.floor(p / width), 1.1, 1.1)
+    }
     ctx.strokeStyle = finished ? '#16a34a' : '#0284c7'
     ctx.lineWidth = (traceRef.current?.radius ?? 8) * 2
     ctx.lineCap = 'round'
@@ -74,40 +92,72 @@ export function TracePad({
   }, [char])
 
   useEffect(() => redraw(), [finished])
+  useEffect(() => () => clearTimeout(hintTimer.current), [])
 
   const at = (e: { clientX: number; clientY: number }): Point => {
     const box = canvasRef.current!.getBoundingClientRect()
     return [((e.clientX - box.left) * FIELD) / box.width, ((e.clientY - box.top) * FIELD) / box.height]
   }
 
+  const begin = (start: Point) => {
+    clearTimeout(hintTimer.current)
+    hinting.current = false
+    strokes.current.push([start])
+    addStroke(traceRef.current!, ...start, ...start)
+  }
+
+  const judge = () => {
+    const result = evaluate(traceRef.current!)
+    if (result !== 'unfinished') {
+      reported.current = true
+      onResult(result)
+      return
+    }
+    hintTimer.current = setTimeout(() => {
+      hinting.current = true
+      draw()
+      onUnfinished()
+    }, UNFINISHED_HINT)
+  }
+
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
-    const trace = traceRef.current
-    if (finished || reported.current || pointer.current !== null || !trace) return
-    pointer.current = e.pointerId
+    if (finished || reported.current || !traceRef.current) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    const p = at(e)
-    strokes.current.push([p])
-    addStroke(trace, ...p, ...p)
-    draw()
+    touches.current.set(e.pointerId, { start: at(e), resting: pen.current !== null })
   }
 
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
     const trace = traceRef.current
-    const stroke = strokes.current.at(-1)
-    if (pointer.current !== e.pointerId || !trace || !stroke) return
+    const touch = touches.current.get(e.pointerId)
+    if (!trace || !touch || touch.resting || reported.current) return
     const p = at(e)
+    if (pen.current === null) {
+      if (Math.hypot(p[0] - touch.start[0], p[1] - touch.start[1]) < PEN_MOVE) return
+      pen.current = e.pointerId
+      for (const [id, other] of touches.current) if (id !== e.pointerId) other.resting = true
+      begin(touch.start)
+    }
+    if (pen.current !== e.pointerId) return
+    const stroke = strokes.current.at(-1)!
     addStroke(trace, ...stroke.at(-1)!, ...p)
     stroke.push(p)
     draw()
   }
 
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (pointer.current !== e.pointerId || !traceRef.current) return
-    pointer.current = null
-    const result = evaluate(traceRef.current)
-    if (result === 'unfinished') return
-    reported.current = true
-    onResult(result)
+    const touch = touches.current.get(e.pointerId)
+    touches.current.delete(e.pointerId)
+    if (!touch || reported.current || !traceRef.current) return
+    if (pen.current === e.pointerId) {
+      pen.current = null
+      judge()
+    } else if (!touch.resting && pen.current === null && e.type !== 'pointercancel') {
+      // Samo stuknięcie: kropka albo kreska nad literą.
+      for (const other of touches.current.values()) other.resting = true
+      begin(touch.start)
+      draw()
+      judge()
+    }
   }
 
   return (

@@ -20,7 +20,13 @@ export const PRAISE_MIN = 1600
 export const AFTER_PRAISE = 500
 const SHAKE_MS = 500
 
-export type Phase = 'question' | 'solved' | 'summary'
+/** Łącznik po pomyłce: „kot. Szukamy: koza”. */
+export const LOOKING_FOR: SpeechPart = { key: 'looking-for', text: 'Szukamy:' }
+/** Łącznik na poziomach z czytaniem: „kot. Tu jest napisane: koza”. */
+export const IT_SAYS: SpeechPart = { key: 'it-says', text: 'Tu jest napisane:' }
+
+/** `demo`: pokaz nowej rzeczy, zanim padnie o nią pytanie (`QuizConfig.demo`). */
+export type Phase = 'demo' | 'question' | 'solved' | 'summary'
 
 interface Question<T, Q> {
   /** Numer pytania od wejścia na ekran; zmienia się przy każdym nowym pytaniu. */
@@ -40,6 +46,12 @@ interface State<T, Q> {
   shaking: string | null
   /** Wyniki rundy: true = za pierwszym razem. */
   results: boolean[]
+  /** Trafione za pierwszym razem w tej rundzie: drugie trafienie liczy się dopiero w następnej. */
+  hits: string[]
+  /** Co już pokazano od wejścia na ekran. */
+  shown: string[]
+  /** Ile razy dziecko poprosiło o powtórzenie pokazu. */
+  replays: number
   retry: { key: string; dueId: number }[]
   recent: string[]
   accessoriesBefore: MascotAccessory[]
@@ -50,8 +62,12 @@ export interface QuizConfig<T, Q> {
   items: T[]
   keyOf: (item: T) => string
   learned: () => string[]
-  /** Gwiazdka: wołane tylko, gdy dziecko odpowiedziało dobrze za pierwszym razem. */
+  /** Nauczone: wołane, gdy dziecko trafiło za pierwszym razem w dwóch różnych rundach. */
   mark: (key: string) => void
+  /** Klucz pierwszych trafień w `firstHits`, np. 'letters'. */
+  quizKey: string
+  /** Pokaz przed pytaniem: co pokazuje ten element (np. dwuznak); bez tego nie ma pokazu. */
+  demo?: (item: T) => string
   /** Ile nieopanowanych elementów jest naraz w grze. */
   window: number
   /** Losowa część pytania (odpowiedzi, przykład). */
@@ -60,32 +76,44 @@ export interface QuizConfig<T, Q> {
   intro: string
   /** Co mówi lektor, gdy pojawia się pytanie i po „Posłuchaj”. */
   prompt: (item: T, data: Q) => SpeechPart[]
-  /** Co mówi po pomyłce; bez tego powtarza `prompt`. */
-  afterMiss?: (item: T, data: Q, misses: number) => SpeechPart[]
+  /** Co mówi po pomyłce, zwykle: co dziecko tapnęło (`answer`) i czego szukamy. Bez tego powtarza `prompt`. */
+  afterMiss?: (item: T, data: Q, answer: string, misses: number) => SpeechPart[]
   /** Co mówi po dobrej odpowiedzi. */
   praise: (item: T, data: Q) => SpeechPart[]
 }
 
 /**
- * Wspólny przebieg wszystkich quizów: rundy po 10 pytań, gwiazdka tylko za
- * odpowiedź za pierwszym razem, szybki powrót pomyłek, podpowiedź po dwóch
+ * Wspólny przebieg wszystkich quizów: rundy po 10 pytań, pokaz nowej rzeczy przed
+ * pierwszym pytaniem o nią, gwiazdka tylko za odpowiedź za pierwszym razem, szybki powrót pomyłek, podpowiedź po dwóch
  * pomyłkach oraz lektor, który sam czyta pytania i na którego koniec czeka
  * przejście dalej.
  */
 export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
-  const { items, keyOf, learned, mark, window, build } = config
+  const { items, keyOf, learned, mark, quizKey, window, build } = config
   const { say, lacksVoice } = useSpeech()
+
+  /** Pokaz należy się rzeczy, której dziecko nie trafiło jeszcze w żadnym elemencie. */
+  const demoOf = (item: T, shown: string[]) => {
+    const topic = config.demo?.(item)
+    if (topic === undefined || shown.includes(topic)) return undefined
+    const known = [...learned(), ...(useProgress.getState().firstHits[quizKey] ?? [])]
+    return items.some((i) => config.demo?.(i) === topic && known.includes(keyOf(i))) ? undefined : topic
+  }
 
   const [state, setState] = useState<State<T, Q>>(() => {
     const item = pickNextEntry(items, learned(), keyOf, [], Math.random, window)
+    const demo = demoOf(item, [])
     return {
       question: { id: 0, item, data: build(item) },
-      phase: 'question',
+      phase: demo === undefined ? 'question' : 'demo',
       misses: [],
       clean: true,
       strikes: 0,
       shaking: null,
       results: [],
+      hits: [],
+      shown: demo === undefined ? [] : [demo],
+      replays: 0,
       retry: [],
       recent: [keyOf(item)],
       accessoriesBefore: earnedAccessories(useProgress.getState()),
@@ -103,29 +131,36 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
     const item =
       items.find((i) => keyOf(i) === due?.key) ??
       pickNextEntry(items, learned(), keyOf, state.recent, Math.random, window)
+    const demo = demoOf(item, state.shown)
     setState({
       ...state,
       question: { id, item, data: build(item, question.data) },
-      phase: 'question',
+      phase: demo === undefined ? 'question' : 'demo',
+      shown: demo === undefined ? state.shown : [...state.shown, demo],
       misses: [],
       clean: true,
       strikes: 0,
       shaking: null,
       retry: state.retry.filter((r) => r !== due),
       recent: [...state.recent, keyOf(item)].slice(-RECENT),
-      ...(phase === 'summary' && { results: [], accessoriesBefore: earnedAccessories(useProgress.getState()) }),
+      ...(phase === 'summary' && { results: [], hits: [], accessoriesBefore: earnedAccessories(useProgress.getState()) }),
     })
   }
 
   const solve = () => {
     if (phase !== 'question') return
     const key = keyOf(question.item)
-    if (clean) mark(key)
+    if (clean && !state.hits.includes(key) && !learned().includes(key)) {
+      const { firstHits, markFirstHit } = useProgress.getState()
+      if (firstHits[quizKey]?.includes(key)) mark(key)
+      else markFirstHit(quizKey, key)
+    }
     setState({
       ...state,
       phase: 'solved',
       shaking: null,
       results: [...results, clean],
+      hits: clean ? [...state.hits, key] : state.hits,
       retry: clean
         ? state.retry
         : [...state.retry.filter((r) => r.key !== key), { key, dueId: question.id + 1 + RETRY_AFTER }],
@@ -137,11 +172,15 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
     setState({ ...state, clean: false, shaking: answer, misses: [...misses, answer], strikes: strikes + 1 })
   }
 
+  /** Koniec pokazu (albo dziecko go pominęło): pora na pytanie. */
+  const finishDemo = () => setState((s) => (s.phase === 'demo' ? { ...s, phase: 'question' } : s))
+
   /** Dobry ruch w pytaniu z kilku części: podpowiedź liczy się od nowa. */
   const progress = () => setState((s) => ({ ...s, strikes: 0 }))
 
-  /** „Posłuchaj” i tapnięcie w sówkę. Bez czytanego pytania („Czytam sam!”) powtarza polecenie. */
+  /** „Posłuchaj” i tapnięcie w sówkę. Pokaz zaczyna się od nowa. Bez czytanego pytania („Czytam sam!”) powtarza polecenie. */
   const repeat = () => {
+    if (phase === 'demo') setState((s) => ({ ...s, replays: s.replays + 1 }))
     if (phase !== 'question') return
     const parts = config.prompt(question.item, question.data)
     say(parts.length > 0 ? parts : { key: 'intro', text: config.intro })
@@ -158,7 +197,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
   })
   const speakMiss = useEffectEvent(() => {
     const parts = config.afterMiss
-      ? config.afterMiss(question.item, question.data, strikes)
+      ? config.afterMiss(question.item, question.data, misses.at(-1) ?? '', strikes)
       : config.prompt(question.item, question.data)
     if (parts.length > 0) say(parts)
   })
@@ -202,7 +241,7 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
     if (phase === 'summary') speakSummary()
   }, [phase])
 
-  const mood: MascotMood = phase === 'question' ? 'idle' : 'excited'
+  const mood: MascotMood = phase === 'question' || phase === 'demo' ? 'idle' : 'excited'
 
   return {
     id: question.id,
@@ -219,6 +258,9 @@ export function useQuiz<T, Q>(config: QuizConfig<T, Q>) {
     say,
     solve,
     miss,
+    finishDemo,
+    /** Klucz komponentu pokazu: nowy zaczyna go od początku. */
+    demoKey: `${question.id}-${state.replays}`,
     progress,
     repeat,
     restart: next,

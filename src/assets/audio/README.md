@@ -10,6 +10,9 @@ Konwencja nazw plików (nazwa pliku = klucz, rozszerzenie `.mp3`):
 
 - `letter-<litera>-<słowo>.mp3` — np. `letter-b-balon.mp3` → wypowiedziane "b jak balon" (każda litera ma kilka przykładów, lista w `src/data/alphabet.ts`)
 - `syllable-<sylaba>.mp3` — np. `syllable-ma.mp3` → wypowiedziana sylaba "ma"
+- `sound-<litera>.mp3` — sama głoska, np. `sound-m.mp3` → „mmm” (nie „em”), `sound-t.mp3` → krótkie „t”. Syntezator nie umie
+  powiedzieć samej spółgłoski, więc to nagranie najbardziej pomaga: pokaz na poziomie „Głoski i sylaby” mówi wtedy „m… a… ma”.
+  Potrzebne litery: a b d e f g i j k l ł m n o p r s t u w y z ż
 - `word-<słowo>.mp3` — np. `word-mama.mp3` → wypowiedziane słowo "mama"
 - `en-word-<word>.mp3` — np. `en-word-cat.mp3` → wypowiedziane po angielsku słowo "cat" (poziom 4)
 

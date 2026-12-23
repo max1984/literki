@@ -52,7 +52,7 @@ export function pickVoiceForLang(
 export interface SpeechPart {
   /** Klucz nagrania, np. "letter-b", "syllable-ma", "en-word-cat". */
   key: string
-  /** Tekst dla syntezatora, gdy nagrania nie ma. */
+  /** Tekst dla syntezatora, gdy nagrania nie ma. Pusty: bez nagrania ta kwestia jest pomijana. */
   text: string
   /** Język głosu, domyślnie polski. */
   lang?: string
@@ -149,7 +149,7 @@ export function useSpeech() {
           return
         }
         // Osobny takt, żeby `onEnd` nie przychodził w środku wywołania `say`.
-        if (!synth) {
+        if (!synth || !part.text) {
           timerRef.current = setTimeout(finish, 0)
           return
         }

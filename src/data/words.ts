@@ -100,6 +100,11 @@ export const SYLLABLE_PARTS: { consonant: string; vowel: string; syllable: strin
 // odpowiedziami w pytaniu o usłyszaną sylabę.
 const SIMILAR_SOUNDS = ['bp', 'dt', 'gk', 'wfł', 'zsż', 'mn', 'lłrj', 'iye', 'ou']
 
+/** Spółgłoska, którą „i” zmiękcza: „si” to ś, nie s, więc taka para nie jest złożeniem dwóch liter. */
+export function softens(consonant: string, vowel: string): boolean {
+  return vowel === 'i' && 'cnsz'.includes(consonant)
+}
+
 /** Głoski podobne do `letter`, razem z nią samą. */
 export function similarSounds(letter: string): string[] {
   return [letter, ...SIMILAR_SOUNDS.filter((group) => group.includes(letter)).flatMap((group) => [...group])]

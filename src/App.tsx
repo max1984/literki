@@ -33,14 +33,18 @@ function App() {
   const { say } = useSpeech()
   // Miejsce w menu, z którego dziecko weszło do poziomu: po „Wróć” ma je zobaczyć znowu.
   const [menuTop, setMenuTop] = useState(0)
+  const [last, setLast] = useState<Level>()
+
+  const help = { key: 'menu-help', text: 'Naciśnij duży zielony przycisk i graj ze mną!' }
 
   const start = () => {
-    say({ key: 'greeting', text: 'Cześć! W co się dziś bawimy?' })
+    say([{ key: 'greeting', text: 'Cześć!' }, help])
     setScreen('menu')
   }
 
   const openLevel = (level: Level) => {
     setMenuTop(scroller.current?.scrollTop ?? 0)
+    setLast(level)
     setScreen(`level${level}`)
   }
 
@@ -77,7 +81,7 @@ function App() {
         >
           <Screen onMount={placeScreen}>
             {screen === 'start' && <StartScreen onStart={start} />}
-            {screen === 'menu' && <LevelMenu onSelect={openLevel} />}
+            {screen === 'menu' && <LevelMenu last={last} onSelect={openLevel} onHelp={() => say(help)} />}
             {screen === 'levelabc' && <PolishAlphabet onBack={() => setScreen('menu')} />}
             {screen === 'levelpisanie' && <TraceLevel onBack={() => setScreen('menu')} />}
             {screen === 'levelzdania' && <SentencesLevel onBack={() => setScreen('menu')} />}

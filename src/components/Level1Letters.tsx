@@ -1,11 +1,12 @@
 import { LETTERS_BY_DIFFICULTY, letterPhrase, pickExample, type LetterEntry, type LetterExample } from '../data/alphabet'
 import { levelInfo } from '../data/levels'
 import { pickDistractors, shuffle } from '../data/quiz'
-import { useQuiz } from '../quiz/useQuiz'
+import { LOOKING_FOR, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, tileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
 import { ListenButton } from './ListenButton'
+import { Demo } from './Demo'
 import { Praise, QuizScreen } from './QuizScreen'
 
 interface LetterQuestion {
@@ -35,7 +36,7 @@ function build(entry: LetterEntry, previous?: LetterQuestion): LetterQuestion {
   return { example, options: shuffle([entry.char, ...pickDistractors(entry.char, 3, Math.random, extraExcluded, lettersInPlay())]) }
 }
 
-const phrase = (entry: LetterEntry, { example }: LetterQuestion) => [
+const phrase = (entry: LetterEntry, { example }: Pick<LetterQuestion, 'example'>) => [
   { key: `letter-${entry.char}-${example.word}`, text: letterPhrase(example, entry.ttsName ?? entry.char) },
 ]
 
@@ -47,14 +48,37 @@ export function Level1Letters({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markLetter,
+    quizKey: 'letters',
     window: WINDOW,
     build,
+    demo: keyOf,
     intro: 'Posłuchaj i znajdź literę.',
     prompt: phrase,
+    afterMiss: (entry, question, answer) => [
+      ...LETTERS_BY_DIFFICULTY.filter((l) => l.char === answer).flatMap((l) => phrase(l, { example: l.examples[0] })),
+      LOOKING_FOR,
+      ...phrase(entry, question),
+    ],
     praise: phrase,
   })
   const { item, data } = quiz
   const { color, shadow } = levelInfo(1)
+
+  if (quiz.phase === 'demo') {
+    return (
+      <QuizScreen level={1} quiz={quiz} onBack={onBack}>
+        <Demo key={quiz.demoKey} first={phrase(item, data)} say={quiz.say} onDone={quiz.finishDemo}>
+          {() => (
+            <>
+              <span className="text-8xl md:text-[10rem] font-bold leading-none" style={{ color }}>{item.upper}{item.char}</span>
+              <span className="text-7xl md:text-9xl" aria-hidden="true"><EmojiPicture emoji={data.example.emoji} /></span>
+              <span className="text-3xl md:text-4xl font-bold text-slate-800">{letterPhrase(data.example, item.char)}</span>
+            </>
+          )}
+        </Demo>
+      </QuizScreen>
+    )
+  }
 
   return (
     <QuizScreen level={1} quiz={quiz} onBack={onBack}>

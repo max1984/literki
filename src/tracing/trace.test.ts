@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addStroke, createTrace, evaluate, type Mask } from './trace'
+import { addStroke, createTrace, evaluate, missingPixels, type Mask } from './trace'
 
 /** Litera „i” 100×100: kreska x 45–55, y 40–90, i kropka x 45–55, y 15–25. */
 function letterI(): Mask {
@@ -21,6 +21,16 @@ describe('pisanie po śladzie', () => {
     expect(evaluate(t)).toBe('unfinished')
     addStroke(t, 50, 20, 50, 20)
     expect(evaluate(t)).toBe('done')
+  })
+
+  it('pokazuje, czego brakuje: bez kropki tylko kropkę, a po skończeniu nic', () => {
+    const t = start()
+    addStroke(t, 50, 40, 50, 90)
+    const rows = missingPixels(t).map((p) => Math.floor(p / 100))
+    expect(rows.length).toBeGreaterThan(50)
+    expect(Math.max(...rows)).toBeLessThanOrEqual(25)
+    addStroke(t, 50, 20, 50, 20)
+    expect(missingPixels(t)).toEqual([])
   })
 
   it('kierunek i liczba pociągnięć nie mają znaczenia', () => {

@@ -1,7 +1,7 @@
 import { levelInfo } from '../data/levels'
 import { shuffle } from '../data/quiz'
 import { READING_WINDOW, READING_WORDS, pickReadingDistractors, type ReadingWord } from '../data/reading'
-import { MISSES_TO_HINT, useQuiz } from '../quiz/useQuiz'
+import { IT_SAYS, MISSES_TO_HINT, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, tileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
@@ -13,8 +13,8 @@ const word = (entry: ReadingWord) => [{ key: `word-${entry.word}`, text: entry.w
 
 /**
  * Poziom „Czytam sam!”: dziecko widzi tylko NAPISANY wyraz — bez obrazka i bez
- * czytania na głos — i wybiera pasujący obrazek z czterech. Lektor czyta wyraz
- * dopiero po trafieniu albo po dwóch pomyłkach, jako pomoc.
+ * czytania na głos — i wybiera pasujący obrazek z czterech. Po pomyłce lektor mówi,
+ * co jest na tapniętym obrazku, a sam wyraz czyta dopiero po trafieniu albo po dwóch pomyłkach.
  */
 export function Level5Reading({ onBack }: { onBack: () => void }) {
   const markReadingWord = useProgress((s) => s.markReadingWord)
@@ -23,11 +23,15 @@ export function Level5Reading({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markReadingWord,
+    quizKey: 'reading',
     window: READING_WINDOW,
     build: (entry) => shuffle([entry, ...pickReadingDistractors(entry, 3)]),
     intro: 'Przeczytaj wyraz i wybierz obrazek.',
     prompt: () => [],
-    afterMiss: (entry, _, misses) => (misses >= MISSES_TO_HINT ? word(entry) : []),
+    afterMiss: (entry, options, answer, misses) => [
+      ...options.filter((o) => o.word === answer).flatMap(word),
+      ...(misses >= MISSES_TO_HINT ? [IT_SAYS, ...word(entry)] : []),
+    ],
     praise: word,
   })
   const { item, data: options } = quiz

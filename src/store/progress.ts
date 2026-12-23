@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 import type { MascotAccessory } from '../components/Mascot'
 
-interface ProgressState {
+export interface ProgressState {
   learnedLetters: string[]
   learnedSyllables: string[]
   learnedWords: string[]
@@ -24,6 +24,11 @@ interface ProgressState {
   learnedSentences: string[]
   /** „Pisanie”: litery napisane palcem, małe i wielkie osobno. */
   tracedLetters: string[]
+  /**
+   * Pierwsze trafienia w quizach, osobno dla każdego poziomu. Nauczone jest dopiero to,
+   * co dziecko trafi jeszcze raz w innej rundzie: jeden traf z czterech bywa przypadkiem.
+   */
+  firstHits: Record<string, string[]>
   markLetter: (char: string) => void
   markSyllable: (syllable: string) => void
   markWord: (word: string) => void
@@ -36,6 +41,7 @@ interface ProgressState {
   markAlphabet: (char: string) => void
   markSentence: (text: string) => void
   markTraced: (letter: string) => void
+  markFirstHit: (quiz: string, key: string) => void
 }
 
 function addUnique(list: string[], value: string): string[] {
@@ -76,6 +82,7 @@ export const useProgress = create<ProgressState>()(
       learnedAlphabet: [],
       learnedSentences: [],
       tracedLetters: [],
+      firstHits: {},
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
       markWord: (word) => set((s) => ({ learnedWords: addUnique(s.learnedWords, word) })),
@@ -91,6 +98,8 @@ export const useProgress = create<ProgressState>()(
       markAlphabet: (char) => set((s) => ({ learnedAlphabet: addUnique(s.learnedAlphabet, char) })),
       markSentence: (text) => set((s) => ({ learnedSentences: addUnique(s.learnedSentences, text) })),
       markTraced: (letter) => set((s) => ({ tracedLetters: addUnique(s.tracedLetters, letter) })),
+      markFirstHit: (quiz, key) =>
+        set((s) => ({ firstHits: { ...s.firstHits, [quiz]: addUnique(s.firstHits[quiz] ?? [], key) } })),
       markForeignLetter: (lang, char) =>
         set((s) => ({
           learnedForeignLetters: { ...s.learnedForeignLetters, [lang]: addUnique(s.learnedForeignLetters[lang] ?? [], char) },

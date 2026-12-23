@@ -11,13 +11,15 @@ const ITEMS = Array.from({ length: 30 }, (_, i) => `w${i}`)
 
 describe('useQuiz', () => {
   const mark = vi.fn()
-  const start = () =>
+  const start = (demo?: (x: string) => string) =>
     renderHook(() =>
       useQuiz<string, null>({
         items: ITEMS,
         keyOf: (x) => x,
         learned: () => mark.mock.calls.map(([key]) => key as string),
         mark,
+        quizKey: 'test',
+        demo,
         window: 8,
         build: () => null,
         intro: 'Polecenie.',
@@ -38,7 +40,7 @@ describe('useQuiz', () => {
     vi.useFakeTimers()
     say.mockClear()
     mark.mockClear()
-    useProgress.setState({ learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [] })
+    useProgress.setState({ learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [], firstHits: {} })
   })
   afterEach(() => {
     cleanup()
@@ -56,7 +58,8 @@ describe('useQuiz', () => {
     expect(spoken()).toEqual([`pytanie ${result.current.item}`])
   })
 
-  it('gwiazdka tylko za odpowiedź za pierwszym razem', () => {
+  it('nauczone jest tylko to, co dziecko trafiło za pierwszym razem i już kiedyś wcześniej', () => {
+    useProgress.setState({ firstHits: { test: ITEMS } })
     const { result } = start()
     const missed = result.current.item
     answer(result, 1)
@@ -68,7 +71,49 @@ describe('useQuiz', () => {
     expect(result.current.results).toEqual([false, true])
   })
 
+  it('pierwsze trafienie jest zapisane osobno, a powtórka w tej samej rundzie jeszcze nie uczy', () => {
+    const { result } = start()
+    const first = result.current.item
+    for (let i = 0; i < ROUND_LENGTH; i++) answer(result)
+    expect(result.current.phase).toBe('summary')
+    expect(mark).not.toHaveBeenCalled()
+    expect(useProgress.getState().firstHits.test).toContain(first)
+
+    act(() => result.current.restart())
+    for (let i = 0; i < ROUND_LENGTH; i++) answer(result)
+    expect(mark).toHaveBeenCalled()
+    for (const [key] of mark.mock.calls) expect(useProgress.getState().firstHits.test).toContain(key)
+  })
+
+  it('nową rzecz najpierw pokazuje, bez pytania i odpowiedzi, i tylko raz', () => {
+    const topic = (x: string) => (Number(x.slice(1)) % 2 ? 'nieparzyste' : 'parzyste')
+    const { result } = start(topic)
+    const seen: string[] = []
+    for (let i = 0; i < ROUND_LENGTH; i++) {
+      if (result.current.phase === 'demo') {
+        seen.push(topic(result.current.item))
+        act(() => result.current.solve())
+        act(() => result.current.miss('x'))
+        act(() => result.current.repeat())
+        wait(PROMPT_DELAY * 2)
+        expect(result.current.phase).toBe('demo')
+        expect(result.current.misses).toEqual([])
+        act(() => result.current.finishDemo())
+      }
+      expect(result.current.phase).toBe('question')
+      answer(result)
+    }
+    expect(seen.length).toBeGreaterThan(0)
+    expect(new Set(seen).size).toBe(seen.length)
+  })
+
+  it('nie pokazuje tego, co dziecko już kiedyś trafiło', () => {
+    useProgress.setState({ firstHits: { test: ['w29'] } })
+    expect(start(() => 'temat').result.current.phase).toBe('question')
+  })
+
   it('pytanie z pomyłką wraca po dwóch innych i można za nie dostać gwiazdkę', () => {
+    useProgress.setState({ firstHits: { test: ITEMS } })
     const { result } = start()
     const missed = result.current.item
     answer(result, 1)
@@ -120,6 +165,7 @@ describe('useQuiz', () => {
   })
 
   it('drugie tapnięcie w dobrą odpowiedź niczego nie podwaja', () => {
+    useProgress.setState({ firstHits: { test: ITEMS } })
     const { result } = start()
     act(() => result.current.solve())
     act(() => result.current.solve())

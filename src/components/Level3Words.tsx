@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { levelInfo } from '../data/levels'
 import { syllableTiles } from '../data/quiz'
 import { LONG_WORDS, SYLLABLES, WORDS, type WordEntry } from '../data/words'
-import { useQuiz } from '../quiz/useQuiz'
+import { LOOKING_FOR, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, type TileState } from './AnswerTile'
 import { EmojiPicture } from './EmojiPicture'
@@ -12,6 +12,7 @@ import { Praise, QuizScreen } from './QuizScreen'
 const ALL_WORDS = [...WORDS, ...LONG_WORDS]
 const keyOf = (entry: WordEntry) => entry.word
 const learned = () => useProgress.getState().learnedWords
+const syllablePart = (syllable: string) => ({ key: `syllable-${syllable}`, text: syllable })
 const wholeWord = (entry: WordEntry) => [{ key: `word-${entry.word}`, text: entry.word }]
 
 /** Poziom „Sylaby i wyrazy”: tapnij sylaby w dobrej kolejności, żeby złożyć cały wyraz. */
@@ -22,10 +23,12 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markWord,
+    quizKey: 'words',
     window: 10,
     build: (entry) => syllableTiles(entry.syllables, SYLLABLES),
     intro: 'Ułóż wyraz z sylab.',
     prompt: wholeWord,
+    afterMiss: (entry, tiles, answer) => [syllablePart(tiles[Number(answer)]), LOOKING_FOR, ...wholeWord(entry)],
     praise: wholeWord,
   })
   const { item, data: tiles } = quiz
@@ -48,7 +51,7 @@ export function Level3Words({ onBack }: { onBack: () => void }) {
       return
     }
     quiz.progress()
-    quiz.say({ key: `syllable-${expected}`, text: expected })
+    quiz.say(syllablePart(expected))
   }
 
   const stateOf = (index: number): TileState => {

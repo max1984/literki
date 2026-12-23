@@ -1,7 +1,7 @@
 import { levelInfo } from '../data/levels'
 import { shuffle } from '../data/quiz'
 import { SENTENCES, sentenceOptions, type Sentence } from '../data/sentences'
-import { MISSES_TO_HINT, useQuiz } from '../quiz/useQuiz'
+import { IT_SAYS, MISSES_TO_HINT, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, tileState } from './AnswerTile'
 import { Praise, QuizScreen } from './QuizScreen'
@@ -11,8 +11,9 @@ const learned = () => useProgress.getState().learnedSentences
 const whole = (s: Sentence) => [{ key: `sentence-${s.text}`, text: s.text }]
 
 /**
- * „Zdania”: dziecko czyta krótkie zdanie i wybiera obrazek „kto i co”. Lektor
- * czyta je dopiero po trafieniu albo po dwóch pomyłkach, jak w „Czytam sam!”.
+ * „Zdania”: dziecko czyta krótkie zdanie i wybiera obrazek „kto i co”. Po pomyłce
+ * lektor mówi zdanie do tapniętego obrazka, a właściwe czyta dopiero po trafieniu albo po dwóch
+ * pomyłkach, jak w „Czytam sam!”.
  */
 export function SentencesLevel({ onBack }: { onBack: () => void }) {
   const markSentence = useProgress((s) => s.markSentence)
@@ -21,11 +22,15 @@ export function SentencesLevel({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markSentence,
+    quizKey: 'sentences',
     window: 8,
     build: (s) => shuffle(sentenceOptions(s)),
     intro: 'Przeczytaj zdanie i wybierz obrazek.',
     prompt: () => [],
-    afterMiss: (s, _, misses) => (misses >= MISSES_TO_HINT ? whole(s) : []),
+    afterMiss: (s, options, answer, misses) => [
+      ...options.filter((o) => o.text === answer).flatMap(whole),
+      ...(misses >= MISSES_TO_HINT ? [IT_SAYS, ...whole(s)] : []),
+    ],
     praise: whole,
   })
   const { item, data: options } = quiz

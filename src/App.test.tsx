@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen, within } from '@testing-library/react'
 import { useProgress } from './store/progress'
+import { say, spoken } from './test/speechMock'
 
 vi.mock('./audio/useSpeech', async () => (await import('./test/speechMock')).speechMock())
 
@@ -13,7 +14,7 @@ describe('nawigacja App', () => {
     useProgress.setState({
       learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
       learnedReadingWords: [], learnedEnglishLetters: [], learnedDigraphWords: [], learnedForeignWords: {},
-      learnedAlphabet: [], learnedSentences: [], tracedLetters: [],
+      learnedAlphabet: [], learnedSentences: [], tracedLetters: [], firstHits: {},
     })
   })
   afterEach(() => cleanup())
@@ -60,6 +61,20 @@ describe('nawigacja App', () => {
     fireEvent.click(screen.getByText('← Wróć'))
     await screen.findByText('Wybierz poziom')
     expect(scroller.scrollTop).toBe(900)
+  })
+
+  it('dziecko, które nie czyta, gra jednym przyciskiem: „Graj” otwiera litery, a sówka mówi, co zrobić', async () => {
+    say.mockClear()
+    render(<App />)
+    fireEvent.click(screen.getByText('Zacznij! 🎉'))
+    expect(spoken()).toEqual(['Cześć!', 'Naciśnij duży zielony przycisk i graj ze mną!'])
+    fireEvent.click(await screen.findByLabelText('Sówka: co robić?'))
+    expect(spoken().at(-1)).toBe('Naciśnij duży zielony przycisk i graj ze mną!')
+    fireEvent.click(screen.getByText('Graj!'))
+    await screen.findByText('Poziom 2 · Litery')
+    // Zaraz po literach coś innego.
+    fireEvent.click(screen.getByText('← Wróć'))
+    expect(await screen.findByLabelText('Graj: Pisanie')).toBeTruthy()
   })
 
   it('menu pokazuje liczbę zdobytych gwiazdek z postępu', async () => {

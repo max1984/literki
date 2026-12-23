@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, fireEvent, cleanup, screen } from '@testing-library/react'
+import { act, render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { useProgress } from '../store/progress'
-import { say } from '../test/speechMock'
+import { finishSpeech, say } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
 
@@ -19,7 +19,8 @@ describe('Level6EnglishABC', () => {
     expect(screen.getByText('A is for apple')).toBeTruthy()
     await vi.waitFor(() => expect(say).toHaveBeenCalledTimes(1))
     fireEvent.click(screen.getByText('🔊 Listen'))
-    expect(say).toHaveBeenCalledWith({ key: 'en-abc-a', text: 'A is for apple', lang: 'en-GB' })
+    expect(say).toHaveBeenCalledWith({ key: 'en-abc-a', text: 'A is for apple', lang: 'en-GB' }, expect.any(Function))
+    act(() => finishSpeech())
     expect(useProgress.getState().learnedEnglishLetters).toEqual(['a'])
   })
 
@@ -27,7 +28,8 @@ describe('Level6EnglishABC', () => {
     render(<Level6EnglishABC onBack={() => {}} />)
     fireEvent.click(screen.getByLabelText('Następna litera'))
     expect(await screen.findByText('B is for ball')).toBeTruthy()
-    expect(say).toHaveBeenLastCalledWith({ key: 'en-abc-b', text: 'B is for ball', lang: 'en-GB' })
+    expect(say).toHaveBeenLastCalledWith({ key: 'en-abc-b', text: 'B is for ball', lang: 'en-GB' }, expect.any(Function))
+    act(() => finishSpeech())
     expect(useProgress.getState().learnedEnglishLetters).toEqual(['b'])
   })
 

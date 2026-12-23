@@ -99,6 +99,27 @@ export function addStroke(trace: Trace, x0: number, y0: number, x1: number, y1: 
 
 export type TraceResult = 'unfinished' | 'done' | 'scribble'
 
+/** Ile pikseli części o rozmiarze `size` trzeba zamalować. */
+function needed({ partSizes }: Trace, size: number): number {
+  const total = partSizes.reduce((sum, s) => sum + s, 0)
+  return size * (size < total * MARK_SHARE ? MIN_MARK_COVERAGE : MIN_COVERAGE)
+}
+
+/** Piksele, których brakuje do całej litery: miejsca, gdzie palca nie było, i niezamalowana reszta części. */
+export function missingPixels(trace: Trace): number[] {
+  const hit = trace.partSizes.map(() => 0)
+  trace.parts.forEach((id, p) => {
+    if (id && trace.covered[p]) hit[id - 1]++
+  })
+  const out: number[] = []
+  trace.parts.forEach((id, p) => {
+    if (!id || trace.covered[p]) return
+    const size = trace.partSizes[id - 1]
+    if (!trace.reached[p] || (size >= MIN_PART && hit[id - 1] < needed(trace, size))) out.push(p)
+  })
+  return out
+}
+
 export function evaluate(trace: Trace): TraceResult {
   const hit = trace.partSizes.map(() => 0)
   let missed = 0
@@ -107,11 +128,10 @@ export function evaluate(trace: Trace): TraceResult {
     if (id && !trace.reached[p]) missed++
   })
   const total = trace.partSizes.reduce((sum, size) => sum + size, 0)
-  const needed = (size: number) => size * (size < total * MARK_SHARE ? MIN_MARK_COVERAGE : MIN_COVERAGE)
   const complete =
     trace.partSizes.length > 0 &&
     missed <= MAX_MISSED * total &&
-    trace.partSizes.every((size, i) => size < MIN_PART || hit[i] >= needed(size))
+    trace.partSizes.every((size, i) => size < MIN_PART || hit[i] >= needed(trace, size))
   const drawn = trace.onPath + trace.offPath
   const stray = drawn > 0 ? trace.offPath / drawn : 0
   if (complete) return stray <= MAX_STRAY ? 'done' : 'scribble'

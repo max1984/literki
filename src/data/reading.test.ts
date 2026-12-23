@@ -52,8 +52,15 @@ describe('pickReadingDistractors', () => {
         expect(picked, entry.word).toHaveLength(3)
         const all = [entry, ...picked]
         for (const a of all) for (const b of all) if (a !== b) expect(areLookalikes(a, b), `${a.word}/${b.word}`).toBe(false)
-        for (const p of picked) expect(p.word.slice(0, 2)).not.toBe(entry.word.slice(0, 2))
+        expect(picked.some((p) => p.word[0] === entry.word[0]), entry.word).toBe(true)
       }
+    }
+  })
+
+  it('nie wystarczą dwie pierwsze litery, gdy na liście jest inny wyraz z takim samym początkiem', () => {
+    const koza = READING_WORDS.find((w) => w.word === 'koza')!
+    for (let i = 0; i < 100; i++) {
+      expect(pickReadingDistractors(koza, 3).some((p) => p.word.startsWith('ko'))).toBe(true)
     }
   })
 

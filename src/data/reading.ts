@@ -56,7 +56,7 @@ const EXTRA_WORDS: Record<string, string> = {
   stopa: '🦶', kość: '🦴', mózg: '🧠', serce: '❤️', ślady: '👣',
   // postacie
   dziecko: '👶', chłopiec: '👦', dziewczynka: '👧', babcia: '👵', dziadek: '👴', król: '🤴', królowa: '👸',
-  policjant: '👮', żołnierz: '💂', mikołaj: '🎅', elf: '🧝', wróżka: '🧚', syrenka: '🧜', czarodziej: '🧙',
+  policjant: '👮', żołnierz: '💂', mikołaj: '🎅', elf: '🧝', wróżka: '🧚', czarodziej: '🧙',
   wampir: '🧛', klaun: '🤡', duch: '👻', kosmita: '👽', robot: '🤖', lalka: '🪆', miś: '🧸',
   // dom
   dom: '🏠', zamek: '🏰', kościół: '⛪', szkoła: '🏫', szpital: '🏥', fabryka: '🏭', wieża: '🗼', most: '🌉',
@@ -117,7 +117,7 @@ export const LOOKALIKES: string[][] = [
   'mamut słoń',
   'owca baran koza lama',
   'świnia dzik',
-  'koń jednorożec zebra',
+  'koń jednorożec zebra karuzela',
   'małpa goryl leniwiec',
   'niedźwiedź miś panda koala',
   'mysz szczur chomik wiewiórka szop bóbr',
@@ -149,8 +149,8 @@ export const LOOKALIKES: string[][] = [
   'statek łódka motorówka kajak',
   'ufo kosmita rakieta satelita',
   'drzewo las palma choinka',
-  'las drewno',
-  'liść koniczyna',
+  'las drzewo drewno',
+  'liść koniczyna kwiat',
   'kwiat tulipan róża słonecznik',
   'lato słońce plaża wyspa palma',
   'fala plaża wyspa',
@@ -165,7 +165,7 @@ export const LOOKALIKES: string[][] = [
   'oko oczy okulary gogle',
   'ręka palec łapa rękawiczki',
   'noga stopa ślady łapa',
-  'mama tata dziecko chłopiec dziewczynka babcia dziadek król królowa policjant żołnierz mikołaj elf wróżka syrenka czarodziej wampir klaun lalka',
+  'mama tata dziecko chłopiec dziewczynka babcia dziadek król królowa policjant żołnierz mikołaj elf wróżka czarodziej wampir klaun lalka',
   'król królowa korona',
   'dom domy zamek kościół szkoła szpital fabryka wieża',
   'zamek kłódka klucz',
@@ -198,6 +198,8 @@ export const LOOKALIKES: string[][] = [
   'piłka tenis bramka',
   'tenis rakietka',
   'łuk tarcza',
+  'boks rękawiczki',
+  'cyrk namiot',
   'medal puchar',
   'śruba śrubokręt',
   'nóż piła siekiera',
@@ -226,24 +228,28 @@ export function areLookalikes(a: ReadingWord, b: ReadingWord): boolean {
   return (GROUPS.get(a.word) ?? []).some((group) => groupsOfB?.includes(group))
 }
 
+/** Wyrazy, które da się pokazać obok `correct` i które zaczynają się tak samo: dwiema literami albo choć jedną. */
+function sameOpening(correct: ReadingWord, available: ReadingWord[]): ReadingWord[] {
+  const starting = (length: number) => available.filter((w) => w.word.slice(0, length) === correct.word.slice(0, length))
+  const two = starting(2)
+  return two.length > 0 ? two : starting(1)
+}
+
 /**
- * Błędne obrazki. Żaden nie może pasować do czytanego wyrazu ani zaczynać się tak
- * samo (dwie pierwsze litery), żeby trzeba było przeczytać coś więcej niż początek,
- * a zgadywanie z podobnych obrazków nie karało za dobrą odpowiedź.
+ * Błędne obrazki. Żaden nie pasuje do czytanego wyrazu, ale jeden zawsze zaczyna się
+ * tak samo (kot i koza), więc nie da się odpowiedzieć po samej pierwszej literze.
  */
 export function pickReadingDistractors(
   correct: ReadingWord,
   count: number,
   rng: () => number = Math.random
 ): ReadingWord[] {
-  const available = READING_WORDS.filter(
-    (w) => w.word !== correct.word && w.word.slice(0, 2) !== correct.word.slice(0, 2) && !areLookalikes(w, correct)
-  )
-  const picked: ReadingWord[] = []
+  const draw = (from: ReadingWord[]) => from.splice(Math.min(Math.floor(rng() * from.length), from.length - 1), 1)[0]
+  const available = READING_WORDS.filter((w) => w.word !== correct.word && !areLookalikes(w, correct))
+  const picked = [draw(sameOpening(correct, available)) ?? draw(available)]
   while (picked.length < count && available.length > 0) {
-    const idx = Math.min(Math.floor(rng() * available.length), available.length - 1)
-    const [next] = available.splice(idx, 1)
-    if (!picked.some((p) => areLookalikes(p, next))) picked.push(next)
+    const next = draw(available)
+    if (!picked.some((p) => p === next || areLookalikes(p, next))) picked.push(next)
   }
   return picked
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, fireEvent, cleanup, screen } from '@testing-library/react'
+import { act, render, fireEvent, cleanup, screen } from '@testing-library/react'
 import { useProgress } from '../store/progress'
-import { say } from '../test/speechMock'
+import { finishSpeech, say } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
 
@@ -19,9 +19,11 @@ describe('ForeignAlphabet', () => {
     expect(screen.getByText('あ、ありの あ')).toBeTruthy()
     expect(screen.getByText('あ = a · ari — mrówka')).toBeTruthy()
     fireEvent.click(screen.getByText('🔊 きいて'))
-    expect(say).toHaveBeenCalledWith({ key: 'ja-abc-あ', text: 'あ、ありの あ', lang: 'ja-JP' })
+    expect(say).toHaveBeenCalledWith({ key: 'ja-abc-あ', text: 'あ、ありの あ', lang: 'ja-JP' }, expect.any(Function))
+    act(() => finishSpeech())
     fireEvent.click(screen.getByLabelText('Następna litera'))
     expect(await screen.findByText('い、いぬの い')).toBeTruthy()
+    act(() => finishSpeech())
     expect(useProgress.getState().learnedForeignLetters).toEqual({ ja: ['あ', 'い'] })
   })
 
@@ -31,6 +33,6 @@ describe('ForeignAlphabet', () => {
     expect(await screen.findByText('니은, 나비')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Litera ㅎ'))
     expect(await screen.findByText('히읗, 하마')).toBeTruthy()
-    expect(say).toHaveBeenLastCalledWith({ key: 'ko-abc-ㅎ', text: '히읗, 하마', lang: 'ko-KR' })
+    expect(say).toHaveBeenLastCalledWith({ key: 'ko-abc-ㅎ', text: '히읗, 하마', lang: 'ko-KR' }, expect.any(Function))
   })
 })

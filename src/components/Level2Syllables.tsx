@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { levelInfo } from '../data/levels'
 import { sample, shuffle } from '../data/quiz'
-import { SYLLABLE_PARTS, similarSounds } from '../data/words'
-import { useQuiz } from '../quiz/useQuiz'
+import { SYLLABLE_PARTS, similarSounds, softens } from '../data/words'
+import { LOOKING_FOR, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
 import { AnswerTile, tileState } from './AnswerTile'
+import { Demo } from './Demo'
 import { ListenButton } from './ListenButton'
 import { Praise, QuizScreen } from './QuizScreen'
 
@@ -20,23 +22,40 @@ const LETTERS: Record<Slot, string[]> = {
 const keyOf = (part: SyllablePart) => part.syllable
 const learned = () => useProgress.getState().learnedSyllables
 
-/** Dobra litera i dwie, których nie da się z nią pomylić ze słuchu. */
-function optionsFor(slot: Slot, correct: string): string[] {
-  const similar = similarSounds(correct)
-  return shuffle([correct, ...sample(LETTERS[slot].filter((l) => !similar.includes(l)), 2)])
+/** Dobra litera i dwie, których nie da się z nią pomylić ze słuchu; z każdą da się złożyć prawdziwą sylabę. */
+function optionsFor(slot: Slot, part: SyllablePart): string[] {
+  const similar = similarSounds(part[slot])
+  const fits = (l: string) =>
+    !similar.includes(l) && !(slot === 'consonant' ? softens(l, part.vowel) : softens(part.consonant, l))
+  return shuffle([part[slot], ...sample(LETTERS[slot].filter(fits), 2)])
 }
 
-const build = (part: SyllablePart): SyllableQuestion => ({
-  consonant: optionsFor('consonant', part.consonant),
-  vowel: optionsFor('vowel', part.vowel),
+// oxlint-disable-next-line react/only-export-components
+export const buildSyllable = (part: SyllablePart): SyllableQuestion => ({
+  consonant: optionsFor('consonant', part),
+  vowel: optionsFor('vowel', part),
 })
 
-const syllable = (part: SyllablePart) => [{ key: `syllable-${part.syllable}`, text: part.syllable }]
+const spoken = (text: string) => ({ key: `syllable-${text}`, text })
+const syllable = (part: SyllablePart) => [spoken(part.syllable)]
+
+/**
+ * Sama głoska. Syntezator umie powiedzieć tylko samogłoski (i bez „y”, które czyta
+ * „igrek”); spółgłoskę słychać dopiero, gdy jest nagranie `sound-m`.
+ */
+const sound = (letter: string) => ({ key: `sound-${letter}`, text: 'aoeui'.includes(letter) ? letter : '' })
+
+/** Sylaba, która wyszłaby z tapniętą literą: przy „ta” tapnięte „b” to „ba”. */
+function builtWith(part: SyllablePart, answer: string): string {
+  const [slot, letter] = answer.split('-')
+  return slot === 'consonant' ? letter + part.vowel : part.consonant + letter
+}
 
 /**
  * Poziom „Głoski i sylaby”: dziecko słyszy sylabę i samo wybiera, z których
- * dwóch liter ją złożyć. Tapnięte litery są ciche — syntezator wypowiedziałby
- * nazwę spółgłoski ("be"), nie głoskę.
+ * dwóch liter ją złożyć. Nową sylabę najpierw widzi złożoną: dwie litery zjeżdżają
+ * się w jedną sylabę. Litera nie mówi swojej nazwy („be”), tylko to, co z niej
+ * wychodzi: po pomyłce słychać „ba. Szukamy: ta”.
  */
 export function Level2Syllables({ onBack }: { onBack: () => void }) {
   const markSyllable = useProgress((s) => s.markSyllable)
@@ -45,10 +64,13 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
     keyOf,
     learned,
     mark: markSyllable,
+    quizKey: 'syllables',
     window: 10,
-    build,
+    build: buildSyllable,
+    demo: keyOf,
     intro: 'Posłuchaj i ułóż sylabę.',
     prompt: syllable,
+    afterMiss: (part, _, answer) => [spoken(builtWith(part, answer)), LOOKING_FOR, ...syllable(part)],
     praise: syllable,
   })
   const { item, data } = quiz
@@ -63,8 +85,13 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
       return
     }
     setPlaced({ id: quiz.id, slots: [...slots, slot] })
-    if (slots.length === 1) quiz.solve()
-    else quiz.progress()
+    if (slots.length === 1) {
+      quiz.solve()
+      return
+    }
+    quiz.progress()
+    // Z całą sylabą, bo tapnięcie mogło przerwać lektora, zanim ją powiedział.
+    quiz.say([sound(letter), ...syllable(item)])
   }
 
   // Podpowiedź pokazuje jedną literę naraz, zaczynając od pierwszej brakującej.
@@ -72,6 +99,39 @@ export function Level2Syllables({ onBack }: { onBack: () => void }) {
   const tones: Record<Slot, [string, string]> = {
     consonant: ['var(--color-sky-dark)', '#0369a1'],
     vowel: ['#b45309', '#7c2d12'],
+  }
+
+  if (quiz.phase === 'demo') {
+    return (
+      <QuizScreen level={2} quiz={quiz} onBack={onBack}>
+        <Demo
+          key={quiz.demoKey}
+          first={[sound(item.consonant), sound(item.vowel)]}
+          then={syllable(item)}
+          say={quiz.say}
+          onDone={quiz.finishDemo}
+        >
+          {(joined) => (
+            <span className="flex items-center justify-center" aria-hidden="true">
+              {(['consonant', 'vowel'] as const).map((slot, i) => (
+                <motion.span
+                  key={slot}
+                  initial={{ x: i === 0 ? -40 : 40 }}
+                  animate={{ x: joined ? 0 : i === 0 ? -40 : 40 }}
+                  transition={{ duration: 0.45, ease: 'easeIn' }}
+                  className={`w-28 h-36 md:w-40 md:h-48 flex items-center text-8xl md:text-9xl font-bold text-white ${
+                    !joined ? 'justify-center rounded-3xl' : i === 0 ? 'justify-end pr-0.5 rounded-l-3xl' : 'justify-start pl-0.5 rounded-r-3xl'
+                  }`}
+                  style={{ backgroundColor: joined ? 'var(--color-leaf-dark)' : tones[slot][0] }}
+                >
+                  {item[slot]}
+                </motion.span>
+              ))}
+            </span>
+          )}
+        </Demo>
+      </QuizScreen>
+    )
   }
 
   return (

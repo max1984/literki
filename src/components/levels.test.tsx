@@ -6,24 +6,37 @@ import { DIGRAPH_WORDS } from '../data/digraphs'
 import { ENGLISH_WORDS } from '../data/english'
 import { READING_WORDS } from '../data/reading'
 import { SENTENCES } from '../data/sentences'
-import { SYLLABLE_PARTS } from '../data/words'
-import { say, spoken } from '../test/speechMock'
+import { LONG_WORDS, SYLLABLE_PARTS, WORDS } from '../data/words'
+import { finishSpeech, say, spoken } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
 
 const { Level1Letters } = await import('./Level1Letters')
-const { Level2Syllables } = await import('./Level2Syllables')
+const { Level2Syllables, buildSyllable } = await import('./Level2Syllables')
 const { Level3Words } = await import('./Level3Words')
 const { Level4English } = await import('./Level4English')
 const { Level5Reading } = await import('./Level5Reading')
 const { SentencesLevel } = await import('./SentencesLevel')
 const { PolishAlphabet } = await import('./PolishAlphabet')
 const { Level7Digraphs } = await import('./Level7Digraphs')
+const { DEMO_REST, SKIP_DELAY } = await import('./Demo')
+const { MISS_DELAY, PROMPT_DELAY } = await import('../quiz/useQuiz')
 
 const tiles = () => screen.getAllByRole('button').filter((b) => b.classList.contains('tile')) as HTMLButtonElement[]
 const tile = (text: string) => tiles().find((b) => b.textContent === text)!
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const back = () => {}
+
+/** Wszystko trafione już raz: bez pokazów, a dobra odpowiedź od razu uczy. */
+const EVERYTHING_ONCE = {
+  letters: LETTERS_BY_DIFFICULTY.map((l) => l.char),
+  syllables: SYLLABLE_PARTS.map((p) => p.syllable),
+  words: [...WORDS, ...LONG_WORDS].map((w) => w.word),
+  reading: READING_WORDS.map((w) => w.word),
+  sentences: SENTENCES.map((s) => s.text),
+  digraphs: DIGRAPH_WORDS.map((w) => w.word),
+  'en-word': ENGLISH_WORDS.map((w) => w.word),
+}
 
 // Math.random() -> 0: pierwsze pytanie to zawsze pierwszy nieopanowany element.
 beforeEach(() => {
@@ -33,6 +46,7 @@ beforeEach(() => {
   useProgress.setState({
     learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
     learnedReadingWords: [], learnedDigraphWords: [], learnedAlphabet: [], learnedSentences: [],
+    firstHits: EVERYTHING_ONCE,
   })
 })
 afterEach(() => {
@@ -172,6 +186,9 @@ describe('Czytam sam!', () => {
     fireEvent.click(wrong[0])
     wait(1000)
     expect(spoken()).not.toContain(current.word)
+    // Nazywa to, co dziecko tapnęło.
+    const named = READING_WORDS.find((w) => w.emoji === wrong[0].textContent)!.word
+    expect(spoken().at(-1)).toBe(named)
     fireEvent.click(wrong[1])
     wait(1000)
     expect(spoken().at(-1)).toBe(current.word)
@@ -188,6 +205,8 @@ describe('Dwuznaki', () => {
     expect(screen.getByLabelText('luka leb')).toBeTruthy()
     fireEvent.click(tile('sz'))
     expect(screen.queryByText(/Super!/)).toBeNull()
+    wait(1000)
+    expect(spoken().slice(-3)).toEqual(['szleb', 'Szukamy:', 'chleb'])
     fireEvent.click(tile(current.digraph))
     expect(screen.getByLabelText('chleb')).toBeTruthy()
     expect(spoken().at(-1)).toBe('chleb')
@@ -229,12 +248,96 @@ describe('Alfabet', () => {
     expect(spoken()).toEqual(['ą jak w słowie wąż'])
   })
 
+  it('przeklikanie strzałką niczego nie zalicza', () => {
+    render(<PolishAlphabet onBack={back} />)
+    for (let i = 0; i < 31; i++) fireEvent.click(screen.getByLabelText('Następna litera'))
+    expect(useProgress.getState().learnedAlphabet).toEqual([])
+  })
+
   it('sam czyta pierwszą literę, a przy „w” mówi jej nazwę, choć pokazuje sam znak', () => {
     render(<PolishAlphabet onBack={back} />)
     wait(500)
     expect(spoken()).toEqual(['a jak auto'])
+    act(() => finishSpeech())
     fireEvent.click(screen.getByLabelText('Litera w'))
     expect(spoken().at(-1)).toBe('wu jak woda')
+    act(() => finishSpeech())
     expect(useProgress.getState().learnedAlphabet).toEqual(['a', 'w'])
+  })
+})
+
+describe('pokaz przed pierwszym pytaniem', () => {
+  beforeEach(() => useProgress.setState({ firstHits: {} }))
+
+  it('litery zjeżdżają się w sylabę, zanim padnie o nią pytanie', () => {
+    const { vowel, syllable } = SYLLABLE_PARTS[0]
+    render(<Level2Syllables onBack={back} />)
+    expect(screen.getAllByRole('button').filter((b) => b.classList.contains('tile'))).toHaveLength(0)
+    wait(PROMPT_DELAY)
+    // Spółgłoska bez nagrania jest niema (pusty tekst), samogłoskę syntezator umie powiedzieć.
+    expect(spoken()).toEqual(['', vowel])
+    act(() => finishSpeech())
+    wait(PROMPT_DELAY)
+    expect(spoken().at(-1)).toBe(syllable)
+    act(() => finishSpeech())
+    wait(DEMO_REST)
+    expect(tiles()).toHaveLength(6)
+    wait(PROMPT_DELAY)
+    expect(spoken().slice(-2)).toEqual(['Posłuchaj i ułóż sylabę.', syllable])
+  })
+
+  it('dwuznak poznaje się na trzech wyrazach, a tapnięcie pomija pokaz', () => {
+    render(<Level7Digraphs onBack={back} />)
+    wait(PROMPT_DELAY)
+    expect(spoken()).toEqual(['chleb', 'chmura', 'ucho'])
+    // Drugie z dwóch szybkich tapnięć trafia jeszcze w pokaz, a nie w odpowiedź.
+    fireEvent.click(screen.getByLabelText(/^Pokaz/))
+    fireEvent.click(screen.getByLabelText(/^Pokaz/))
+    wait(SKIP_DELAY)
+    expect(tiles()).toHaveLength(5)
+  })
+
+  it('tapnięcie w sówkę powtarza pokaz od początku', () => {
+    render(<Level7Digraphs onBack={back} />)
+    wait(PROMPT_DELAY)
+    fireEvent.click(screen.getByLabelText('Sówka: powtórz'))
+    wait(PROMPT_DELAY)
+    expect(spoken()).toEqual(['chleb', 'chmura', 'ucho', 'chleb', 'chmura', 'ucho'])
+  })
+
+  it('dobra odpowiedź jest zapisana jako pierwsze trafienie, nie jako nauczona', () => {
+    const first = LETTERS_BY_DIFFICULTY[0].char
+    render(<Level1Letters onBack={back} />)
+    fireEvent.click(screen.getByLabelText(/^Pokaz/))
+    wait(SKIP_DELAY)
+    fireEvent.click(tile(first))
+    expect(useProgress.getState().learnedLetters).toEqual([])
+    expect(useProgress.getState().firstHits).toEqual({ letters: [first] })
+  })
+})
+
+describe('pomyłka mówi, co wyszło', () => {
+  const { consonant, vowel, syllable } = SYLLABLE_PARTS[0]
+
+  it('zła spółgłoska i zła samogłoska dają sylabę, która z nich wychodzi', () => {
+    render(<Level2Syllables onBack={back} />)
+    const wrongConsonant = tiles().slice(0, 3).find((b) => b.textContent !== consonant)!
+    const wrongVowel = tiles().slice(3).find((b) => b.textContent !== vowel)!
+    fireEvent.click(wrongConsonant)
+    wait(MISS_DELAY)
+    expect(spoken().slice(-3)).toEqual([wrongConsonant.textContent + vowel, 'Szukamy:', syllable])
+    fireEvent.click(wrongVowel)
+    wait(MISS_DELAY)
+    expect(spoken().slice(-3)).toEqual([consonant + wrongVowel.textContent, 'Szukamy:', syllable])
+  })
+
+  it('żadna odpowiedź nie składa się w zmiękczenie (si, ni, zi)', () => {
+    vi.mocked(Math.random).mockRestore()
+    for (const part of SYLLABLE_PARTS) {
+      const options = buildSyllable(part)
+      for (const letter of options.consonant) expect(letter + part.vowel).not.toMatch(/[cnsz]i/)
+      for (const letter of options.vowel) expect(part.consonant + letter).not.toMatch(/[cnsz]i/)
+      expect([options.consonant.length, options.vowel.length], part.syllable).toEqual([3, 3])
+    }
   })
 })

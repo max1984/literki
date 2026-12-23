@@ -10,8 +10,14 @@ describe('ALPHABET', () => {
     expect(new Set(chars).size).toBe(32)
   })
 
-  it('każda litera ma co najmniej 4 przykłady', () => {
-    for (const l of ALPHABET) expect(l.examples.length, l.char).toBeGreaterThanOrEqual(4)
+  it('każda litera ma co najmniej 4 przykłady (ź trzy: więcej wyrazów z jasnym obrazkiem nie ma)', () => {
+    for (const l of ALPHABET) expect(l.examples.length, l.char).toBeGreaterThanOrEqual(l.char === 'ź' ? 3 : 4)
+  })
+
+  it('ą i ę stoją tylko tam, gdzie słychać je naprawdę (ząb brzmi jak „zomp”, ręka jak „renka”)', () => {
+    for (const { char, word, highlightIndex } of allExamples.filter((e) => 'ąę'.includes(e.char))) {
+      expect('wfszśźż'.includes(word[highlightIndex + 1]), `${char} w ${word}`).toBe(true)
+    }
   })
 
   it('highlightIndex zawsze wskazuje właściwą literę w słowie', () => {
