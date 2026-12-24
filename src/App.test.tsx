@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen, within } from '@testing-library/react'
 import { useProgress } from './store/progress'
-import { say, spoken } from './test/speechMock'
+import { lacksVoice, say, spoken } from './test/speechMock'
 
 vi.mock('./audio/useSpeech', async () => (await import('./test/speechMock')).speechMock())
 
@@ -75,6 +75,19 @@ describe('nawigacja App', () => {
     // Zaraz po literach coś innego.
     fireEvent.click(screen.getByText('← Wróć'))
     expect(await screen.findByLabelText('Graj: Pisanie')).toBeTruthy()
+  })
+
+  it('bez polskiego głosu ekran startowy mówi o tym rodzicowi, a z głosem milczy', () => {
+    render(<App />)
+    expect(screen.queryByText(/nie ma polskiego głosu/)).toBeNull()
+    cleanup()
+    lacksVoice.mockImplementation((lang) => lang === 'pl-PL')
+    try {
+      render(<App />)
+      expect(screen.getByText(/nie ma polskiego głosu/)).toBeTruthy()
+    } finally {
+      lacksVoice.mockImplementation(() => false)
+    }
   })
 
   it('menu pokazuje liczbę zdobytych gwiazdek z postępu', async () => {

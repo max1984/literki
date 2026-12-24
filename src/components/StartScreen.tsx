@@ -1,5 +1,6 @@
 import { useEarnedAccessories } from '../store/progress'
 import { Mascot } from './Mascot'
+import { MissingVoiceNote } from './MissingVoiceNote'
 
 const TITLE = [
   ['L', '#e11d48'],
@@ -14,7 +15,7 @@ const TITLE = [
 /** Ekran startowy. Safari na iOS blokuje mowę poza gestem użytkownika, więc apka
  * nic nie mówi, dopóki dziecko nie tapnie tutaj; `onStart` od razu wita głosem
  * (App), co odblokowuje mowę także w poziomach. */
-export function StartScreen({ onStart }: { onStart: () => void }) {
+export function StartScreen({ onStart, lacksPolish }: { onStart: () => void; lacksPolish: boolean }) {
   const accessories = useEarnedAccessories()
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-4 sm:gap-7 short:gap-4 px-4 py-6 short:py-4 text-center">
@@ -57,6 +58,7 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
       >
         Zacznij! 🎉
       </button>
+      {lacksPolish && <MissingVoiceNote polish />}
     </div>
   )
 }

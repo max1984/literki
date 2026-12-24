@@ -33,7 +33,7 @@ function App() {
   const [screen, setScreen] = useState<ScreenId>('start')
   const scroller = useRef<HTMLElement>(null)
   // Hook na poziomie App, bo powitanie ma brzmieć dalej, gdy ekran startowy już zniknie.
-  const { say } = useSpeech()
+  const { say, lacksVoice } = useSpeech()
   // Miejsce w menu, z którego dziecko weszło do poziomu: po „Wróć” ma je zobaczyć znowu.
   const [menuTop, setMenuTop] = useState(0)
   const [last, setLast] = useState<Level>()
@@ -73,7 +73,7 @@ function App() {
         >
           <OpenLevel value={openLevel}>
           <Screen onMount={placeScreen}>
-            {screen === 'start' && <StartScreen onStart={start} />}
+            {screen === 'start' && <StartScreen onStart={start} lacksPolish={lacksVoice('pl-PL')} />}
             {screen === 'menu' && <LevelMenu last={last} onSelect={openLevel} onHelp={() => say(help)} />}
             {screen === 'levelabc' && <PolishAlphabet onBack={() => setScreen('menu')} />}
             {screen === 'levelpisanie' && <TraceLevel onBack={() => setScreen('menu')} />}

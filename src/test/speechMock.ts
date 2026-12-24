@@ -6,7 +6,10 @@ export const say = vi.fn<(parts: SpeechPart | SpeechPart[], onEnd?: () => void) 
 
 export const stop = vi.fn()
 
-export const speechMock = () => ({ useSpeech: () => ({ say, stop, lacksVoice: () => false }) })
+/** Czy w systemie brakuje głosu; domyślnie są wszystkie. */
+export const lacksVoice = vi.fn((_lang: string) => false)
+
+export const speechMock = () => ({ useSpeech: () => ({ say, stop, lacksVoice }) })
 
 /** Teksty kolejnych kwestii, z wszystkich wywołań. */
 export const spoken = () => say.mock.calls.flatMap(([parts]) => (Array.isArray(parts) ? parts : [parts]).map((p) => p.text))
