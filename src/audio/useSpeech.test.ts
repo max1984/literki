@@ -204,4 +204,27 @@ describe('useSpeech', () => {
     synth.getVoices = () => []
     expect(renderHook(() => useSpeech()).result.current.lacksVoice('ja-JP')).toBe(false)
   })
+
+  it('kwestia z kodem Morse\'a gra ton zamiast mowy i po jego czasie trwania idzie dalej', () => {
+    const onEnd = vi.fn()
+    const { result } = renderHook(() => useSpeech())
+    act(() =>
+      result.current.say([{ key: 'morse-a', text: '', morse: '.-' }, { key: 'word-ala', text: 'Ala' }], onEnd)
+    )
+    expect(synth.spoken).toHaveLength(0)
+    act(() => vi.runAllTimers())
+    expect(synth.spoken.map(text)).toEqual(['ala'])
+    end(synth.spoken[0])
+    act(() => vi.runAllTimers())
+    expect(onEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('stop() przerywa grający ton Morse\'a, zanim zdąży zgłosić koniec', () => {
+    const onEnd = vi.fn()
+    const { result } = renderHook(() => useSpeech())
+    act(() => result.current.say({ key: 'morse-t', text: '', morse: '-' }, onEnd))
+    act(() => result.current.stop())
+    act(() => vi.runAllTimers())
+    expect(onEnd).not.toHaveBeenCalled()
+  })
 })

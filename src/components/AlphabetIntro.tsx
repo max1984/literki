@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useSpeech } from '../audio/useSpeech'
+import { useSpeech, type SpeechPart } from '../audio/useSpeech'
 import { type MascotMood } from './Mascot'
 import { LevelHeader } from './LevelHeader'
 import { MissingVoiceNote } from './MissingVoiceNote'
@@ -21,6 +21,8 @@ export interface IntroEntry {
   speech?: string
   /** Dodatkowa linijka po polsku (zapis łacinką, znaczenie słowa). */
   hint?: string
+  /** Kod Morse'a: po wypowiedzeniu `speech`/`phrase` gra jeszcze ton. */
+  morse?: string
 }
 
 interface Props {
@@ -38,6 +40,10 @@ interface Props {
   learned: string[]
   onMark: (key: string) => void
   onBack: () => void
+  /** Napis przed symbolem w aria-label paska na dole, domyślnie „Litera”. */
+  tileLabel?: string
+  /** aria-label paska wszystkich znaków, domyślnie „Alfabet”. */
+  groupLabel?: string
 }
 
 /**
@@ -47,6 +53,7 @@ interface Props {
  */
 export function AlphabetIntro({
   title, entries, voice, audioPrefix, listenLabel, color, shadow, softBg, softBorder, learned, onMark, onBack,
+  tileLabel = 'Litera', groupLabel = 'Alfabet',
 }: Props) {
   const { say, lacksVoice } = useSpeech()
   // Zaczynamy od pierwszego znaku, którego dziecko jeszcze nie oglądało.
@@ -55,14 +62,19 @@ export function AlphabetIntro({
     return idx === -1 ? 0 : idx
   })
   const [mood, setMood] = useState<MascotMood>('idle')
+  // Rośnie przy każdym odtworzeniu, żeby np. animacja kropki/kreski Morse'a zaczynała się od nowa.
+  const [playCount, setPlayCount] = useState(0)
   const entry = entries[index]
   const isLast = index === entries.length - 1
 
   const touched = useRef(false)
   const read = (e: IntroEntry) => {
     touched.current = true
+    setPlayCount((c) => c + 1)
+    const part: SpeechPart = { key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice }
     // Litera jest poznana dopiero, gdy dziecko wysłuchało jej do końca, a nie przeklikało strzałką.
-    say({ key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice }, () => onMark(e.key))
+    const parts = e.morse ? [part, { key: `${e.key}-morse`, text: '', morse: e.morse }] : part
+    say(parts, () => onMark(e.key))
   }
 
   // Lektor sam czyta pierwszy znak: małe dziecko nie wie, że ma tapnąć przycisk.
@@ -88,7 +100,7 @@ export function AlphabetIntro({
       <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <AnimatePresence mode="wait">
           <motion.div
-            key={entry.key}
+            key={`${entry.key}-${playCount}`}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
@@ -136,7 +148,7 @@ export function AlphabetIntro({
 
         {lacksVoice(voice) && <MissingVoiceNote />}
 
-        <div className="flex flex-wrap justify-center gap-1.5 md:gap-2" role="group" aria-label="Alfabet">
+        <div className="flex flex-wrap justify-center gap-1.5 md:gap-2" role="group" aria-label={groupLabel}>
           {entries.map((e, i) => {
             const active = i === index
             const seen = learned.includes(e.key)
@@ -146,7 +158,7 @@ export function AlphabetIntro({
                 type="button"
                 onClick={() => show(i)}
                 aria-pressed={active}
-                aria-label={`Litera ${e.tile}`}
+                aria-label={`${tileLabel} ${e.tile}`}
                 className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 tall:w-13 tall:h-13 rounded-xl text-lg md:text-xl tall:text-2xl font-bold cursor-pointer border-2 transition-colors"
                 style={{
                   backgroundColor: active ? color : seen ? softBg : 'white',

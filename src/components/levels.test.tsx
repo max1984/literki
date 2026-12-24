@@ -7,6 +7,7 @@ import { ENGLISH_WORDS } from '../data/english'
 import { READING_WORDS } from '../data/reading'
 import { SENTENCES } from '../data/sentences'
 import { LONG_WORDS, SYLLABLE_PARTS, WORDS } from '../data/words'
+import { MORSE_ALPHABET, morsePhrase } from '../data/morse'
 import { finishSpeech, say, spoken } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
@@ -20,6 +21,7 @@ const { SentencesLevel } = await import('./SentencesLevel')
 const { PolishAlphabet } = await import('./PolishAlphabet')
 const { Level7Digraphs } = await import('./Level7Digraphs')
 const { MathLevel } = await import('./MathLevel')
+const { MorseQuiz } = await import('./MorseQuiz')
 const { DEMO_REST, SKIP_DELAY } = await import('./Demo')
 const { MISS_DELAY, PROMPT_DELAY } = await import('../quiz/useQuiz')
 
@@ -37,6 +39,7 @@ const EVERYTHING_ONCE = {
   sentences: SENTENCES.map((s) => s.text),
   digraphs: DIGRAPH_WORDS.map((w) => w.word),
   'en-word': ENGLISH_WORDS.map((w) => w.word),
+  'morse-quiz': MORSE_ALPHABET.map((l) => l.letter),
 }
 
 // Math.random() -> 0: pierwsze pytanie to zawsze pierwszy nieopanowany element.
@@ -47,6 +50,7 @@ beforeEach(() => {
   useProgress.setState({
     learnedLetters: [], learnedSyllables: [], learnedWords: [], learnedEnglishWords: [],
     learnedReadingWords: [], learnedDigraphWords: [], learnedAlphabet: [], learnedSentences: [], learnedMath: {},
+    learnedMorseLetters: [], learnedMorseQuiz: [],
     firstHits: EVERYTHING_ONCE,
   })
 })
@@ -215,6 +219,27 @@ describe('Dwuznaki', () => {
   })
 })
 
+describe("Alfabet Morse'a — quiz", () => {
+  const first = MORSE_ALPHABET[0]
+
+  it('sam mówi polecenie i gra ton (bez nazwy litery), a dobra odpowiedź daje gwiazdkę', () => {
+    render(<MorseQuiz onBack={back} />)
+    wait(500)
+    expect(spoken()).toEqual(['Posłuchaj kodu i znajdź literę.', ''])
+    fireEvent.click(tile(first.letter.toUpperCase()))
+    expect(useProgress.getState().learnedMorseQuiz).toEqual([first.letter])
+    expect(screen.getByText(`${morsePhrase(first)}!`)).toBeTruthy()
+  })
+
+  it('pomyłka nie zdradza litery: mówi tylko „Szukamy:” i powtarza ton', () => {
+    render(<MorseQuiz onBack={back} />)
+    const wrong = tiles().find((b) => b.textContent !== first.letter.toUpperCase())!
+    fireEvent.click(wrong)
+    wait(MISS_DELAY)
+    expect(spoken().slice(-2)).toEqual(['Szukamy:', ''])
+  })
+})
+
 describe('Zdania', () => {
   it('nie czyta zdania przed odpowiedzią, a dobry obrazek je zalicza', () => {
     const current = SENTENCES[0]
@@ -315,6 +340,19 @@ describe('pokaz przed pierwszym pytaniem', () => {
     fireEvent.click(tile(first))
     expect(useProgress.getState().learnedLetters).toEqual([])
     expect(useProgress.getState().firstHits).toEqual({ letters: [first] })
+  })
+
+  it('kod Morse\'a poznaje się na pokazie: najpierw sam ton, potem nazwa litery', () => {
+    const first = MORSE_ALPHABET[0]
+    render(<MorseQuiz onBack={back} />)
+    wait(PROMPT_DELAY)
+    expect(spoken()).toEqual([''])
+    act(() => finishSpeech())
+    wait(PROMPT_DELAY)
+    expect(spoken().at(-1)).toBe(morsePhrase(first))
+    act(() => finishSpeech())
+    wait(DEMO_REST)
+    expect(tiles()).toHaveLength(4)
   })
 })
 

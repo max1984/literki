@@ -2,7 +2,10 @@ import { FOREIGN_LANGUAGES } from './languages'
 import type { MathOp } from './math'
 
 /** Identyfikator ekranu ćwiczenia (liczby: poziomy polskie i angielskie, kody: kolejne języki). */
-export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie' | MathOp
+export type Level =
+  | 1 | 2 | 3 | 4 | 5 | 6 | 7
+  | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie' | MathOp
+  | 'morse' | 'morse-quiz'
 
 export interface LevelCard {
   id: Level
@@ -52,6 +55,14 @@ export const SECTIONS: Section[] = [
     levels: [
       { id: 6, label: 'ABC', subtitle: 'Litery po kolei: A is for apple', color: '#0f766e', shadow: '#134e4a' },
       { id: 4, label: 'Słówka', subtitle: 'Posłuchaj i wybierz obrazek', color: 'var(--color-berry-dark)', shadow: '#be123c' },
+    ],
+  },
+  {
+    name: 'Alfabet Morse\'a',
+    flag: '📡',
+    levels: [
+      { id: 'morse', label: 'Alfabet', subtitle: 'Litery po kolei: kropki i kreski', color: '#b45309', shadow: '#78350f' },
+      { id: 'morse-quiz', label: 'Quiz', subtitle: 'Usłysz kod, znajdź literę', color: '#b45309', shadow: '#78350f' },
     ],
   },
   ...FOREIGN_LANGUAGES.map((lang) => ({

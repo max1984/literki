@@ -4,6 +4,7 @@ import { ENGLISH_ALPHABET, ENGLISH_WORDS } from '../data/english'
 import { FOREIGN_LANGUAGES, vocabFor } from '../data/languages'
 import type { Level } from '../data/levels'
 import { MATH_FACTS, type MathOp } from '../data/math'
+import { MORSE_ALPHABET } from '../data/morse'
 import { READING_WORDS } from '../data/reading'
 import { HANGUL, HIRAGANA } from '../data/scripts'
 import { SENTENCES } from '../data/sentences'
@@ -39,6 +40,8 @@ const KEYS: Record<Level, Set<string>> = {
   dzielenie: mathKeys('dzielenie'),
   'ja-abc': new Set(HIRAGANA.map((l) => l.char)),
   'ko-abc': new Set(HANGUL.map((l) => l.char)),
+  morse: new Set(MORSE_ALPHABET.map((l) => l.letter)),
+  'morse-quiz': new Set(MORSE_ALPHABET.map((l) => l.letter)),
 }
 
 /**
@@ -67,6 +70,8 @@ export function levelCounts(s: ProgressState): LevelCounts {
     dzielenie: s.learnedMath.dzielenie,
     'ja-abc': s.learnedForeignLetters.ja,
     'ko-abc': s.learnedForeignLetters.ko,
+    morse: s.learnedMorseLetters,
+    'morse-quiz': s.learnedMorseQuiz,
   }
   return Object.fromEntries(
     Object.entries(KEYS).map(([level, keys]) => [
@@ -81,6 +86,7 @@ export function starCount(s: ProgressState): number {
   const lists = [
     s.learnedLetters, s.learnedSyllables, s.learnedWords, s.learnedEnglishWords, s.learnedReadingWords,
     s.learnedEnglishLetters, s.learnedDigraphWords, s.learnedAlphabet, s.learnedSentences, s.tracedLetters,
+    s.learnedMorseLetters, s.learnedMorseQuiz,
     ...Object.values(s.learnedForeignWords),
     ...Object.values(s.learnedForeignLetters),
     ...Object.values(s.learnedMath),

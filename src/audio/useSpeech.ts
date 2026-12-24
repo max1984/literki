@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { forSpeech } from './pronunciation'
+import { playMorse } from './morseTone'
 
 // Nagrania (jeśli kiedyś się pojawią) — zob. src/assets/audio/README.md.
 // import.meta.glob buduje mapę w czasie builda, więc działa też z `base`
@@ -63,6 +64,8 @@ export interface SpeechPart {
   text: string
   /** Język głosu, domyślnie polski. */
   lang?: string
+  /** Kod Morse'a (np. ".-") do zagrania tonem zamiast/przed `text`. */
+  morse?: string
 }
 
 /** Po tylu ms uznajemy kwestię za skończoną, nawet gdy przeglądarka nie zgłosiła końca. */
@@ -91,6 +94,7 @@ export function useSpeech() {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Numer bieżącego `say`: spóźnione zdarzenia przerwanych kwestii mają inny i są ignorowane.
   const runRef = useRef(0)
+  const stopToneRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -106,6 +110,8 @@ export function useSpeech() {
     timerRef.current = null
     audioRef.current?.pause()
     audioRef.current = null
+    stopToneRef.current?.()
+    stopToneRef.current = null
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && utteranceRef.current) {
       window.speechSynthesis.cancel()
     }
@@ -127,6 +133,8 @@ export function useSpeech() {
       timerRef.current = null
       audioRef.current?.pause()
       audioRef.current = null
+      stopToneRef.current?.()
+      stopToneRef.current = null
       if (interrupted) synth?.cancel()
 
       const playFrom = (index: number) => {
@@ -143,7 +151,13 @@ export function useSpeech() {
           if (timerRef.current) clearTimeout(timerRef.current)
           timerRef.current = null
           utteranceRef.current = null
+          stopToneRef.current = null
           playFrom(index + 1)
+        }
+
+        if (part.morse) {
+          stopToneRef.current = playMorse(part.morse, finish)
+          return
         }
 
         const recorded = AUDIO_MANIFEST[part.key]

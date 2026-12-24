@@ -187,6 +187,21 @@ const ART: Record<Level, ReactNode> = {
       <path d="M101 50Q102 44 107 43" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
     </>
   ),
+  morse: (
+    <>
+      <Glyph x={50} y={64} size={56} color="#b45309">A</Glyph>
+      <circle cx={100} cy={50} r={8} fill="#fff8ea" />
+      <rect x={118} y={42} width={30} height={16} rx={8} fill="#fff8ea" />
+    </>
+  ),
+  'morse-quiz': (
+    <>
+      <circle cx={58} cy={13} r={5} fill="#fff8ea" />
+      <rect x={69} y={8} width={20} height={10} rx={5} fill="#fff8ea" />
+      <circle cx={100} cy={13} r={5} fill="#fff8ea" />
+      <Headphones />
+    </>
+  ),
   liczenie: (
     <>
       <Block x={36} y={62} turn={-4} color={RED}>1</Block>

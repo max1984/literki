@@ -20,6 +20,10 @@ export interface ProgressState {
   learnedForeignLetters: Record<string, string[]>
   /** „Alfabet”: obejrzane polskie litery. */
   learnedAlphabet: string[]
+  /** „Alfabet Morse'a”: obejrzane litery (kod + ton), tylko oglądane, jak pozostałe alfabety „po kolei”. */
+  learnedMorseLetters: string[]
+  /** „Alfabet Morse'a · Quiz”: litery opanowane w quizie (usłysz kod, wybierz literę). */
+  learnedMorseQuiz: string[]
   /** „Zdania”: zdania przeczytane za pierwszym razem. */
   learnedSentences: string[]
   /** Matematyka: działania z każdego poziomu osobno (klucz: „dodawanie”…, wartości: „2+3”). */
@@ -41,6 +45,8 @@ export interface ProgressState {
   markForeignWord: (lang: string, word: string) => void
   markForeignLetter: (lang: string, char: string) => void
   markAlphabet: (char: string) => void
+  markMorseLetter: (letter: string) => void
+  markMorseQuiz: (letter: string) => void
   markSentence: (text: string) => void
   markMath: (op: string, key: string) => void
   markTraced: (letter: string) => void
@@ -83,6 +89,8 @@ export const useProgress = create<ProgressState>()(
       learnedForeignWords: {},
       learnedForeignLetters: {},
       learnedAlphabet: [],
+      learnedMorseLetters: [],
+      learnedMorseQuiz: [],
       learnedSentences: [],
       learnedMath: {},
       tracedLetters: [],
@@ -100,6 +108,8 @@ export const useProgress = create<ProgressState>()(
           learnedForeignWords: { ...s.learnedForeignWords, [lang]: addUnique(s.learnedForeignWords[lang] ?? [], word) },
         })),
       markAlphabet: (char) => set((s) => ({ learnedAlphabet: addUnique(s.learnedAlphabet, char) })),
+      markMorseLetter: (letter) => set((s) => ({ learnedMorseLetters: addUnique(s.learnedMorseLetters, letter) })),
+      markMorseQuiz: (letter) => set((s) => ({ learnedMorseQuiz: addUnique(s.learnedMorseQuiz, letter) })),
       markSentence: (text) => set((s) => ({ learnedSentences: addUnique(s.learnedSentences, text) })),
       markMath: (op, key) =>
         set((s) => ({ learnedMath: { ...s.learnedMath, [op]: addUnique(s.learnedMath[op] ?? [], key) } })),
@@ -130,6 +140,7 @@ type AccessoryProgress = Pick<
   | 'learnedSentences'
   | 'learnedMath'
   | 'tracedLetters'
+  | 'learnedMorseQuiz'
 >
 
 /** Nagrody za wszystko razem, gdy skończą się te z pojedynczych poziomów. */
@@ -141,7 +152,7 @@ const MILESTONES: [number, MascotAccessory][] = [
 function learnedCount(s: AccessoryProgress): number {
   return [
     s.learnedLetters, s.learnedSyllables, s.learnedWords, s.learnedEnglishWords, s.learnedReadingWords,
-    s.learnedDigraphWords, s.learnedSentences, s.tracedLetters, ...Object.values(s.learnedForeignWords),
+    s.learnedDigraphWords, s.learnedSentences, s.tracedLetters, s.learnedMorseQuiz, ...Object.values(s.learnedForeignWords),
     ...Object.values(s.learnedMath),
   ].reduce((sum, list) => sum + list.length, 0)
 }

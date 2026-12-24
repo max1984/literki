@@ -5,6 +5,7 @@ import { Scenery } from './components/Scenery'
 import { StartScreen } from './components/StartScreen'
 import { LevelMenu } from './components/LevelMenu'
 import { useSpeech } from './audio/useSpeech'
+import { ensureMorseContext, resumeMorseContext } from './audio/morseTone'
 import type { Level } from './data/levels'
 import { Level1Letters } from './components/Level1Letters'
 import { Level2Syllables } from './components/Level2Syllables'
@@ -19,6 +20,8 @@ import { SentencesLevel } from './components/SentencesLevel'
 import { TraceLevel } from './components/TraceLevel'
 import { ForeignVocabulary } from './components/ForeignVocabulary'
 import { ForeignAlphabet } from './components/ForeignAlphabet'
+import { MorseIntro } from './components/MorseIntro'
+import { MorseQuiz } from './components/MorseQuiz'
 
 type ScreenId = 'start' | 'menu' | `level${Level}`
 
@@ -41,11 +44,14 @@ function App() {
   const help = { key: 'menu-help', text: 'Naciśnij duży zielony przycisk i graj ze mną!' }
 
   const start = () => {
+    // Pierwsze tapnięcie: odblokowuje syntezator mowy (wyżej) i ton Morse'a (iOS wymaga obu w geście).
+    ensureMorseContext()
     say([{ key: 'greeting', text: 'Cześć!' }, help])
     setScreen('menu')
   }
 
   const openLevel = (level: Level) => {
+    resumeMorseContext()
     if (screen === 'menu') setMenuTop(scroller.current?.scrollTop ?? 0)
     setLast(level)
     setScreen(`level${level}`)
@@ -95,6 +101,8 @@ function App() {
             {screen === 'levelko' && <ForeignVocabulary code="ko" onBack={() => setScreen('menu')} />}
             {screen === 'levelja-abc' && <ForeignAlphabet code="ja" onBack={() => setScreen('menu')} />}
             {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
+            {screen === 'levelmorse' && <MorseIntro onBack={() => setScreen('menu')} />}
+            {screen === 'levelmorse-quiz' && <MorseQuiz onBack={() => setScreen('menu')} />}
           </Screen>
           </OpenLevel>
         </motion.div>
