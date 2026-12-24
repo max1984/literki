@@ -7,7 +7,7 @@ import { ENGLISH_WORDS } from '../data/english'
 import { READING_WORDS } from '../data/reading'
 import { SENTENCES } from '../data/sentences'
 import { LONG_WORDS, SYLLABLE_PARTS, WORDS } from '../data/words'
-import { MORSE_ALPHABET, morsePhrase } from '../data/morse'
+import { MORSE_ALPHABET, morseDisplay, morsePhrase } from '../data/morse'
 import { finishSpeech, say, spoken } from '../test/speechMock'
 
 vi.mock('../audio/useSpeech', async () => (await import('../test/speechMock')).speechMock())
@@ -228,7 +228,7 @@ describe("Alfabet Morse'a — quiz", () => {
     expect(spoken()).toEqual(['Posłuchaj kodu i znajdź literę.', ''])
     fireEvent.click(tile(first.letter.toUpperCase()))
     expect(useProgress.getState().learnedMorseQuiz).toEqual([first.letter])
-    expect(screen.getByText(`${morsePhrase(first)}!`)).toBeTruthy()
+    expect(screen.getByText(`${morseDisplay(first)}!`)).toBeTruthy()
   })
 
   it('pomyłka nie zdradza litery: mówi tylko „Szukamy:” i powtarza ton', () => {

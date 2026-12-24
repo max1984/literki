@@ -22,9 +22,12 @@ export function ensureMorseContext(): AudioContext | undefined {
   return context
 }
 
-/** Wznawia kontekst zawieszony przez przeglądarkę (reguła autoplay) — wołać w geście dotyku. */
+/**
+ * Wznawia kontekst, gdy nie gra ('suspended' po regule autoplay, ale też 'interrupted'
+ * po powrocie z tła na iOS) — wołać w geście dotyku.
+ */
 export function resumeMorseContext(): void {
-  if (context?.state === 'suspended') void context.resume()
+  if (context && context.state !== 'running') void context.resume()
 }
 
 const symbols = (code: string) => [...code].filter((s) => s === '.' || s === '-') as ('.' | '-')[]
@@ -38,30 +41,54 @@ export function morseDurationMs(code: string): number {
   return syms.reduce((sum, s) => sum + symbolMs(s), 0) + Math.max(0, syms.length - 1) * GAP_MS
 }
 
+type PlayListener = (code: string) => void
+const listeners = new Set<PlayListener>()
+
+/** Powiadamia, gdy zaczyna grać `code` — `MorsePattern` tego słucha, żeby zsynchronizować animację z dźwiękiem. */
+export function onMorsePlay(listener: PlayListener): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 /**
  * Gra `code` jako ciąg krótkich/długich tonów. `onDone` przychodzi po stałym czasie
  * (`morseDurationMs`), niezależnie od tego, czy dźwięk naprawdę zagrał — zawieszony
  * kontekst (bez gestu) albo brak Web Audio (test) nie mogą zawiesić quizu. Zwraca
- * funkcję przerywającą (czyszczy timer; oscylatory i tak wygasną same).
+ * funkcję przerywającą: wszystkie oscylatory tego odtworzenia idą przez jeden węzeł
+ * `gain`, więc jego odłączenie od razu je wycisza, zamiast czekać, aż same wygasną.
  */
 export function playMorse(code: string, onDone: () => void): () => void {
   const ctx = ensureMorseContext()
+  const oscillators: OscillatorNode[] = []
+  let gain: GainNode | undefined
   if (ctx) {
     resumeMorseContext()
+    gain = ctx.createGain()
+    gain.gain.value = 0.2
+    gain.connect(ctx.destination)
     let t = ctx.currentTime + 0.05
     for (const s of symbols(code)) {
       const length = symbolMs(s) / 1000
       const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
       osc.frequency.value = FREQUENCY_HZ
       osc.connect(gain)
-      gain.connect(ctx.destination)
-      gain.gain.setValueAtTime(0.2, t)
       osc.start(t)
       osc.stop(t + length)
+      oscillators.push(osc)
       t += length + GAP_MS / 1000
     }
   }
+  for (const listener of listeners) listener(code)
   const timer = setTimeout(onDone, morseDurationMs(code))
-  return () => clearTimeout(timer)
+  return () => {
+    clearTimeout(timer)
+    gain?.disconnect()
+    for (const osc of oscillators) {
+      try {
+        osc.stop()
+      } catch {
+        // już zatrzymany
+      }
+    }
+  }
 }

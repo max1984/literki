@@ -12,7 +12,7 @@ export interface IntroEntry {
   glyph: ReactNode
   /** Napis na przycisku w pasku wszystkich znaków. */
   tile: string
-  emoji: string
+  emoji: ReactNode
   /** Zdanie pokazywane pod obrazkiem i czytane przez lektora. */
   phrase: string
   /** Klucz nagrania, gdy to samo zdanie ma już nagranie gdzie indziej. */
@@ -62,15 +62,12 @@ export function AlphabetIntro({
     return idx === -1 ? 0 : idx
   })
   const [mood, setMood] = useState<MascotMood>('idle')
-  // Rośnie przy każdym odtworzeniu, żeby np. animacja kropki/kreski Morse'a zaczynała się od nowa.
-  const [playCount, setPlayCount] = useState(0)
   const entry = entries[index]
   const isLast = index === entries.length - 1
 
   const touched = useRef(false)
   const read = (e: IntroEntry) => {
     touched.current = true
-    setPlayCount((c) => c + 1)
     const part: SpeechPart = { key: e.audioKey ?? `${audioPrefix}-${e.key}`, text: e.speech ?? e.phrase, lang: voice }
     // Litera jest poznana dopiero, gdy dziecko wysłuchało jej do końca, a nie przeklikało strzałką.
     const parts = e.morse ? [part, { key: `${e.key}-morse`, text: '', morse: e.morse }] : part
@@ -100,7 +97,7 @@ export function AlphabetIntro({
       <div className="m-auto w-full max-w-3xl stage-card rounded-[2rem] px-5 py-7 sm:p-8 flex flex-col items-center gap-6">
         <AnimatePresence mode="wait">
           <motion.div
-            key={`${entry.key}-${playCount}`}
+            key={entry.key}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}

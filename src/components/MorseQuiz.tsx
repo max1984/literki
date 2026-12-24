@@ -1,5 +1,5 @@
 import type { SpeechPart } from '../audio/useSpeech'
-import { MORSE_ALPHABET, morsePhrase, type MorseEntry } from '../data/morse'
+import { MORSE_ALPHABET, morseDisplay, morsePhrase, type MorseEntry } from '../data/morse'
 import { pickDistractors, shuffle } from '../data/quiz'
 import { LOOKING_FOR, useQuiz } from '../quiz/useQuiz'
 import { useProgress } from '../store/progress'
@@ -66,7 +66,7 @@ export function MorseQuiz({ onBack }: { onBack: () => void }) {
               <MorsePattern code={item.code} color={COLOR} />
               {joined && (
                 <span className="text-4xl sm:text-5xl tall:text-6xl font-bold text-slate-800 text-center">
-                  {morsePhrase(item)}
+                  {morseDisplay(item)}
                 </span>
               )}
             </>
@@ -78,8 +78,8 @@ export function MorseQuiz({ onBack }: { onBack: () => void }) {
 
   return (
     <QuizScreen level="morse-quiz" quiz={quiz} onBack={onBack}>
-      <div className="flex items-center gap-4">
-        <div className="min-w-40 h-24 md:min-w-56 md:h-36 tall:min-w-64 tall:h-44 px-4 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center shadow-inner">
+      <div className="flex flex-col items-center gap-3 w-full">
+        <div className="w-full max-w-xl h-20 md:h-28 tall:h-32 px-4 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center shadow-inner overflow-x-auto">
           <MorsePattern code={item.code} color={COLOR} />
         </div>
         <ListenButton color={COLOR} shadow="#78350f" onClick={quiz.repeat} />
@@ -101,7 +101,7 @@ export function MorseQuiz({ onBack }: { onBack: () => void }) {
         ))}
       </div>
 
-      <Praise show={quiz.phase === 'solved'}>{morsePhrase(item)}!</Praise>
+      <Praise show={quiz.phase === 'solved'}>{morseDisplay(item)}!</Praise>
     </QuizScreen>
   )
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MORSE_UNIT_MS, morseDurationMs, playMorse, resumeMorseContext } from './morseTone'
+import { MORSE_UNIT_MS, morseDurationMs, onMorsePlay, playMorse, resumeMorseContext } from './morseTone'
 
 describe('morseDurationMs', () => {
   it('kropka to jedna jednostka, kreska trzy, plus odstęp po każdym symbolu oprócz ostatniego', () => {
@@ -35,24 +35,36 @@ describe('playMorse bez Web Audio (np. jsdom w testach)', () => {
   it('resumeMorseContext bez kontekstu nic nie psuje', () => {
     expect(() => resumeMorseContext()).not.toThrow()
   })
+
+  it('powiadamia słuchaczy, który kod zaczyna grać, dopóki się nie wypiszą', () => {
+    const heard: string[] = []
+    const unsubscribe = onMorsePlay((code) => heard.push(code))
+    playMorse('.-', () => {})
+    expect(heard).toEqual(['.-'])
+    unsubscribe()
+    playMorse('-', () => {})
+    expect(heard).toEqual(['.-'])
+  })
 })
 
 describe('playMorse z podstawioną AudioContext', () => {
   let started: number[]
-  let stopped: number[]
+  let stopped: unknown[]
+  let gains: FakeGain[]
   class FakeOscillator {
     frequency = { value: 0 }
     connect() {}
     start(t: number) {
       started.push(t)
     }
-    stop(t: number) {
+    stop(t?: number) {
       stopped.push(t)
     }
   }
   class FakeGain {
-    gain = { setValueAtTime: vi.fn() }
-    connect() {}
+    gain = { value: 0 }
+    connect = vi.fn()
+    disconnect = vi.fn()
   }
   class FakeAudioContext {
     currentTime = 10
@@ -62,7 +74,9 @@ describe('playMorse z podstawioną AudioContext', () => {
       return new FakeOscillator()
     }
     createGain() {
-      return new FakeGain()
+      const gain = new FakeGain()
+      gains.push(gain)
+      return gain
     }
     resume = vi.fn()
   }
@@ -71,6 +85,7 @@ describe('playMorse z podstawioną AudioContext', () => {
     vi.useFakeTimers()
     started = []
     stopped = []
+    gains = []
     vi.stubGlobal('AudioContext', FakeAudioContext)
   })
   afterEach(() => {
@@ -78,14 +93,15 @@ describe('playMorse z podstawioną AudioContext', () => {
     vi.unstubAllGlobals()
   })
 
-  it('zaczyna tyle oscylatorów, ile jest kropek i kresek w kodzie', () => {
+  it('zaczyna tyle oscylatorów, ile jest kropek i kresek w kodzie, wszystkie przez jeden wspólny gain', () => {
     const onDone = vi.fn()
     playMorse('.-.', onDone)
     expect(started).toHaveLength(3)
     expect(stopped).toHaveLength(3)
+    expect(gains).toHaveLength(1)
     // Kreska (środkowy symbol) trwa trzy razy dłużej niż kropka.
-    const dotLength = stopped[0] - started[0]
-    const dashLength = stopped[1] - started[1]
+    const dotLength = (stopped[0] as number) - started[0]
+    const dashLength = (stopped[1] as number) - started[1]
     expect(dashLength).toBeCloseTo(dotLength * 3, 5)
   })
 
@@ -94,5 +110,13 @@ describe('playMorse z podstawioną AudioContext', () => {
     playMorse('..', onDone)
     vi.advanceTimersByTime(morseDurationMs('..'))
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('przerwanie odłącza wspólny gain od razu, więc żaden zaplanowany dźwięk nie zabrzmi później', () => {
+    const onDone = vi.fn()
+    const stop = playMorse('-.-.', onDone)
+    stop()
+    expect(gains).toHaveLength(1)
+    expect(gains[0].disconnect).toHaveBeenCalledTimes(1)
   })
 })

@@ -27,7 +27,8 @@ describe('MORSE_ALPHABET', () => {
 
   it('słowo-klucz podzielone na sylaby daje ten sam kod: sylaba z „o”/„ó” to kreska, bez — kropka', () => {
     for (const entry of MORSE_ALPHABET.filter((e) => e.mnemonic)) {
-      const fromWord = entry.mnemonic!.map((syl) => (/[oó]/.test(syl) ? '-' : '.')).join('')
+      // Nazwy własne (Ełk, Sahara…) mają wielką literę w pierwszej sylabie, stąd /i.
+      const fromWord = entry.mnemonic!.map((syl) => (/[oó]/i.test(syl) ? '-' : '.')).join('')
       expect(fromWord, `${entry.letter}: ${entry.mnemonic!.join('-')}`).toBe(entry.code)
     }
   })

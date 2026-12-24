@@ -1,4 +1,4 @@
-import { MORSE_ALPHABET, morsePhrase } from '../data/morse'
+import { MORSE_ALPHABET, morseDisplay, morsePhrase } from '../data/morse'
 import { useProgress } from '../store/progress'
 import { AlphabetIntro, type IntroEntry } from './AlphabetIntro'
 import { MorsePattern } from './MorsePattern'
@@ -7,11 +7,12 @@ const COLOR = '#b45309'
 
 const ENTRIES: IntroEntry[] = MORSE_ALPHABET.map((e) => ({
   key: e.letter,
-  glyph: <MorsePattern code={e.code} color={COLOR} />,
+  glyph: e.letter.toUpperCase(),
   tile: e.letter.toUpperCase(),
-  emoji: '📡',
-  phrase: morsePhrase(e),
-  hint: e.code,
+  emoji: <MorsePattern code={e.code} color={COLOR} />,
+  phrase: morseDisplay(e),
+  speech: morsePhrase(e),
+  hint: e.mnemonic?.join('-'),
   morse: e.code,
 }))
 
