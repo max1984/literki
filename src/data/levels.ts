@@ -1,3 +1,4 @@
+import type { FactTopic } from './facts'
 import { FOREIGN_LANGUAGES } from './languages'
 import type { MathOp } from './math'
 
@@ -5,7 +6,7 @@ import type { MathOp } from './math'
 export type Level =
   | 1 | 2 | 3 | 4 | 5 | 6 | 7
   | 'it' | 'ja' | 'ko' | 'ja-abc' | 'ko-abc' | 'abc' | 'zdania' | 'pisanie' | MathOp
-  | 'morse' | 'morse-quiz'
+  | 'morse' | 'morse-quiz' | FactTopic
 
 export interface LevelCard {
   id: Level
@@ -63,6 +64,15 @@ export const SECTIONS: Section[] = [
     levels: [
       { id: 'morse', label: 'Alfabet', subtitle: 'Litery po kolei: kropki i kreski', color: '#b45309', shadow: '#78350f' },
       { id: 'morse-quiz', label: 'Quiz', subtitle: 'Usłysz kod, znajdź literę', color: '#b45309', shadow: '#78350f' },
+    ],
+  },
+  {
+    name: 'Ciekawostki',
+    flag: '🔬',
+    levels: [
+      { id: 'zwierzeta', label: 'Zwierzęta', subtitle: 'Ciekawostki o zwierzętach', color: '#15803d', shadow: '#14532d' },
+      { id: 'kosmos', label: 'Kosmos', subtitle: 'Ciekawostki o kosmosie', color: '#4338ca', shadow: '#312e81' },
+      { id: 'cialo', label: 'Ciało', subtitle: 'Ciekawostki o twoim ciele', color: '#be185d', shadow: '#831843' },
     ],
   },
   ...FOREIGN_LANGUAGES.map((lang) => ({

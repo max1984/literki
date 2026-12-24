@@ -80,7 +80,7 @@ export function MorseQuiz({ onBack }: { onBack: () => void }) {
     <QuizScreen level="morse-quiz" quiz={quiz} onBack={onBack}>
       <div className="flex flex-col items-center gap-3 w-full">
         <div className="w-full max-w-xl h-20 md:h-28 tall:h-32 px-4 rounded-3xl bg-sky/15 border-2 border-sky/40 flex items-center justify-center shadow-inner overflow-x-auto">
-          <MorsePattern code={item.code} color={COLOR} />
+          <MorsePattern key={quiz.id} code={item.code} color={COLOR} />
         </div>
         <ListenButton color={COLOR} shadow="#78350f" onClick={quiz.repeat} />
       </div>

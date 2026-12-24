@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Level } from '../data/levels'
-import { levelCounts, nextLevel, starCount } from './counts'
+import { levelCounts, nextLevel, onPath, starCount } from './counts'
 import { useProgress } from './progress'
 
 const initial = useProgress.getInitialState()
@@ -16,8 +16,18 @@ describe('levelCounts', () => {
     expect(state().learnedReadingWords).toContain('syrenka')
   })
 
+  it('ciekawostki nie są na drodze „Graj” — to tylko oglądane, jak alfabety „po kolei”', () => {
+    expect(onPath('zwierzeta')).toBe(false)
+    expect(onPath('kosmos')).toBe(false)
+    expect(onPath('cialo')).toBe(false)
+  })
+
   it('każdy poziom ma się czego uczyć', () => {
-    for (const { total } of Object.values(levelCounts(state()))) expect(total).toBeGreaterThan(20)
+    // Ciekawostki to niewielka, ręcznie zweryfikowana lista (nie słownik słówek), stąd niższy próg.
+    const FACT_TOPICS: Level[] = ['zwierzeta', 'kosmos', 'cialo']
+    for (const [level, { total }] of Object.entries(levelCounts(state()))) {
+      expect(total).toBeGreaterThan(FACT_TOPICS.includes(level as Level) ? 5 : 20)
+    }
   })
 })
 

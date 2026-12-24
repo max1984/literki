@@ -110,6 +110,8 @@ describe('nawigacja App', () => {
     fireEvent.click(screen.getByText('Zacznij! 🎉'))
     await screen.findByText('Wybierz poziom')
     const sections = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
-    expect(sections).toEqual(['Polski', 'Matematyka', 'Angielski', "Alfabet Morse'a", 'Włoski', 'Japoński', 'Koreański'])
+    expect(sections).toEqual([
+      'Polski', 'Matematyka', 'Angielski', "Alfabet Morse'a", 'Ciekawostki', 'Włoski', 'Japoński', 'Koreański',
+    ])
   })
 })

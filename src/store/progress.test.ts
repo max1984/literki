@@ -81,6 +81,11 @@ describe('useEarnedAccessories', () => {
     expect(earnedAccessories(useProgress.getState())).toEqual([])
   })
 
+  it('does not count facts that were only listened to', () => {
+    useProgress.setState({ learnedFacts: range(700, 'f') })
+    expect(earnedAccessories(useProgress.getState())).toEqual([])
+  })
+
   it('keeps the last gift within reach', () => {
     const counts = levelCounts(useProgress.getState())
     const learnable = ([1, 2, 3, 4, 5, 7, 'zdania', 'pisanie', 'it', 'ja', 'ko'] as const).reduce((n, l) => n + counts[l].total, 0)

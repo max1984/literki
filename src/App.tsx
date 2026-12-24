@@ -22,6 +22,7 @@ import { ForeignVocabulary } from './components/ForeignVocabulary'
 import { ForeignAlphabet } from './components/ForeignAlphabet'
 import { MorseIntro } from './components/MorseIntro'
 import { MorseQuiz } from './components/MorseQuiz'
+import { FactsLevel } from './components/FactsLevel'
 
 type ScreenId = 'start' | 'menu' | `level${Level}`
 
@@ -103,6 +104,9 @@ function App() {
             {screen === 'levelko-abc' && <ForeignAlphabet code="ko" onBack={() => setScreen('menu')} />}
             {screen === 'levelmorse' && <MorseIntro onBack={() => setScreen('menu')} />}
             {screen === 'levelmorse-quiz' && <MorseQuiz onBack={() => setScreen('menu')} />}
+            {screen === 'levelzwierzeta' && <FactsLevel topic="zwierzeta" onBack={() => setScreen('menu')} />}
+            {screen === 'levelkosmos' && <FactsLevel topic="kosmos" onBack={() => setScreen('menu')} />}
+            {screen === 'levelcialo' && <FactsLevel topic="cialo" onBack={() => setScreen('menu')} />}
           </Screen>
           </OpenLevel>
         </motion.div>

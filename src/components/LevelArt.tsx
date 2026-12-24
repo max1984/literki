@@ -202,6 +202,37 @@ const ART: Record<Level, ReactNode> = {
       <Headphones />
     </>
   ),
+  zwierzeta: (
+    <>
+      <circle cx={80} cy={58} r={32} fill="#fff8ea" />
+      <circle cx={52} cy={28} r={13} fill="#fff8ea" />
+      <circle cx={108} cy={28} r={13} fill="#fff8ea" />
+      <circle cx={67} cy={54} r={5.5} fill="#15803d" />
+      <circle cx={93} cy={54} r={5.5} fill="#15803d" />
+      <path d="M72 70Q80 78 88 70" fill="none" stroke="#15803d" strokeWidth="4" strokeLinecap="round" />
+      <ellipse cx={80} cy={64} rx={6} ry={4} fill="#15803d" />
+    </>
+  ),
+  kosmos: (
+    <>
+      <circle cx={30} cy={20} r={3} fill="#fff8ea" />
+      <circle cx={132} cy={18} r={2.3} fill="#fff8ea" />
+      <circle cx={140} cy={74} r={2.8} fill="#fff8ea" />
+      <circle cx={80} cy={54} r={28} fill="#fff8ea" />
+      <ellipse cx={80} cy={58} rx={46} ry={11} fill="none" stroke="#fff8ea" strokeWidth="5" transform="rotate(-8 80 58)" />
+      <circle cx={70} cy={46} r={5} fill="#4338ca" opacity="0.5" />
+      <circle cx={92} cy={62} r={4} fill="#4338ca" opacity="0.5" />
+    </>
+  ),
+  cialo: (
+    <>
+      <path
+        d="M80 82C40 58 34 32 56 22C68 17 78 26 80 34C82 26 92 17 104 22C126 32 120 58 80 82Z"
+        fill="#fff8ea"
+      />
+      <path d="M58 48Q68 36 78 48T98 48" fill="none" stroke="#be185d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
   liczenie: (
     <>
       <Block x={36} y={62} turn={-4} color={RED}>1</Block>

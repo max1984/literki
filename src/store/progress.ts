@@ -30,6 +30,8 @@ export interface ProgressState {
   learnedMath: Record<string, string[]>
   /** „Pisanie”: litery napisane palcem, małe i wielkie osobno. */
   tracedLetters: string[]
+  /** „Ciekawostki”: ciekawostki wysłuchane do końca, tylko oglądane, jak alfabety „po kolei”. */
+  learnedFacts: string[]
   /**
    * Pierwsze trafienia w quizach, osobno dla każdego poziomu. Nauczone jest dopiero to,
    * co dziecko trafi jeszcze raz w innej rundzie: jeden traf z czterech bywa przypadkiem.
@@ -50,6 +52,7 @@ export interface ProgressState {
   markSentence: (text: string) => void
   markMath: (op: string, key: string) => void
   markTraced: (letter: string) => void
+  markFact: (id: string) => void
   markFirstHit: (quiz: string, key: string) => void
 }
 
@@ -94,6 +97,7 @@ export const useProgress = create<ProgressState>()(
       learnedSentences: [],
       learnedMath: {},
       tracedLetters: [],
+      learnedFacts: [],
       firstHits: {},
       markLetter: (char) => set((s) => ({ learnedLetters: addUnique(s.learnedLetters, char) })),
       markSyllable: (syllable) => set((s) => ({ learnedSyllables: addUnique(s.learnedSyllables, syllable) })),
@@ -114,6 +118,7 @@ export const useProgress = create<ProgressState>()(
       markMath: (op, key) =>
         set((s) => ({ learnedMath: { ...s.learnedMath, [op]: addUnique(s.learnedMath[op] ?? [], key) } })),
       markTraced: (letter) => set((s) => ({ tracedLetters: addUnique(s.tracedLetters, letter) })),
+      markFact: (id) => set((s) => ({ learnedFacts: addUnique(s.learnedFacts, id) })),
       markFirstHit: (quiz, key) =>
         set((s) => ({ firstHits: { ...s.firstHits, [quiz]: addUnique(s.firstHits[quiz] ?? [], key) } })),
       markForeignLetter: (lang, char) =>
