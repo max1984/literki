@@ -61,6 +61,12 @@ describe('pickVoiceForLang: głosy systemowe Apple', () => {
   it('rozumie zapis języka z Androida (en_GB)', () => {
     expect(pickVoiceForLang([voice('en_US', true), voice('en_GB', true)], 'en-GB')?.lang).toBe('en_GB')
   })
+
+  it('rozumie zapis języka z Firefoksa na Androidzie (eng-GB-f000)', () => {
+    const voices = ['eng-US-f000', 'eng-GB-f000', 'pol-PL-f000', 'ita-IT-f000', 'jpn-JP-f000', 'kor-KR-f000'].map((l) => voice(l, true))
+    const picked = ['pl-PL', 'en-GB', 'it-IT', 'ja-JP', 'ko-KR'].map((l) => pickVoiceForLang(voices, l)?.lang)
+    expect(picked).toEqual(['pol-PL-f000', 'eng-GB-f000', 'ita-IT-f000', 'jpn-JP-f000', 'kor-KR-f000'])
+  })
 })
 
 describe('useSpeech', () => {

@@ -29,6 +29,14 @@ function voiceRank(voice: SpeechSynthesisVoice): number {
   return (robotic ? 4 : 0) + (voice.localService ? 0 : 2) + (BETTER.test(id) ? 0 : 1)
 }
 
+const LONG_CODES: Record<string, string> = { pol: 'pl', eng: 'en', ita: 'it', jpn: 'ja', kor: 'ko' }
+
+/** Język głosu jako „en-gb”: Chrome na Androidzie podaje „en_GB”, a Firefox „eng-GB-f000”. */
+function languageTag(raw: string): string {
+  const [language, region] = raw.toLowerCase().split(/[-_]/)
+  return [LONG_CODES[language] ?? language, region].filter(Boolean).join('-')
+}
+
 /**
  * Wybiera głos dla `lang` z listy `voices`. Głosy sieciowe
  * (`localService: false`) bywają zawodne na niektórych przeglądarkach/
@@ -40,8 +48,7 @@ export function pickVoiceForLang(
   voices: SpeechSynthesisVoice[],
   lang: string
 ): SpeechSynthesisVoice | undefined {
-  // Android podaje „en_GB” zamiast „en-GB”.
-  const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace('_', '-')
+  const tag = (v: SpeechSynthesisVoice) => languageTag(v.lang)
   const base = lang.split('-')[0].toLowerCase()
   const exact = voices.filter((v) => tag(v) === lang.toLowerCase())
   const candidates = exact.length > 0 ? exact : voices.filter((v) => tag(v).split('-')[0] === base)
