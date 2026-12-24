@@ -8,7 +8,7 @@ describe('FACTS', () => {
   })
 
   it('każdy temat w FACT_TOPICS ma przynajmniej kilka ciekawostek', () => {
-    for (const topic of FACT_TOPICS) expect(factsFor(topic).length).toBeGreaterThanOrEqual(5)
+    for (const topic of FACT_TOPICS) expect(factsFor(topic).length).toBeGreaterThanOrEqual(6)
   })
 
   it('każda ciekawostka należy do jednego z FACT_TOPICS', () => {

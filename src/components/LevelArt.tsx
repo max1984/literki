@@ -189,7 +189,7 @@ const ART: Record<Level, ReactNode> = {
   ),
   morse: (
     <>
-      <Glyph x={50} y={64} size={56} color="#b45309">A</Glyph>
+      <Glyph x={50} y={64} size={56} color="#fff8ea">A</Glyph>
       <circle cx={100} cy={50} r={8} fill="#fff8ea" />
       <rect x={118} y={42} width={30} height={16} rx={8} fill="#fff8ea" />
     </>
